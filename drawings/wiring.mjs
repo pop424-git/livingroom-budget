@@ -68,12 +68,20 @@ function cable(x0, x1, y, label, color) {
   parts.push(text((x0 + x1) / 2, y - 9, label, { size: 11.5, fill: soft }));
 }
 
-// ---- C1 room lights + toilet -------------------------------------------
+// ---- C1 everything but the air conditioner ------------------------------
+// The room uses little power, so one RCBO carries the lights, the toilet,
+// every outlet and the deck. A 20A breaker means 2.5 mm² all the way,
+// the light runs included. The riser at x = 410 splits it into three runs.
+const riser = 410;
+const branchLabel = (y, label) => parts.push(text(470, y, label, { size: 12, weight: 600, fill: soft, anchor: "start" }));
 {
   const y = 300; // S1
   const y3 = 520; // S3
-  breaker(y, "C1", "RCBO 10A", lamp);
-  cable(350, 470, y, "THW 1.5 mm²", lamp);
+  breaker(y, "C1", "RCBO 20A", ink);
+  parts.push(line([[350, y], [riser, y], [riser, 880]], ink, 3));
+  parts.push(`<text x="${riser - 8}" y="590" font-size="11.5" fill="${soft}" text-anchor="middle" transform="rotate(-90 ${riser - 8} 590)">THW 2.5 mm² ทั้งวงจร</text>`);
+  parts.push(line([[riser, y], [470, y]], lamp, 3));
+  branchLabel(y - 40, "ไฟในห้อง + ห้องน้ำ");
   parts.push(line([[440, y], [440, y3], [470, y3]], lamp, 3));
   sw(470, y, 140, "S1 · Tuya 3 ช่อง", "ระหว่างประตูกับทีวี");
   // gangs
@@ -99,15 +107,13 @@ function cable(x0, x1, y, label, color) {
   load(720, y3 + 35, 210, "พัดลมดูดอากาศ", "ผนังห้องน้ำ เหนือโถ");
 }
 
-// ---- C2 everything outdoors: deck lights and the two deck outlets ------
-// One RCBO for all that sees the weather, so a wet fitting outside never
-// takes the room down with it. Wired 2.5 throughout for the outlets.
+// ---- C1 outdoors: deck lights and the two deck outlets -------------------
 // The lights are a plain two-way pair, S2 inside and S4 outside, so either
 // works with the internet down.
 {
   const y = 700;
-  breaker(y, "C2", "RCBO 16A", lamp);
-  cable(350, 470, y, "THW 2.5 mm²", lamp);
+  parts.push(line([[riser, y], [470, y]], lamp, 3));
+  branchLabel(y - 40, "นอกบ้าน");
   // The deck outlets off the same circuit.
   parts.push(line([[440, y], [440, 790], [470, 790]], pw, 3));
   chip(470, 790, 140, "P6", "ระเบียง ใต้ S4");
@@ -126,27 +132,30 @@ function cable(x0, x1, y, label, color) {
   load(880, y + 35, 300, "โคมกล่องไม้ ×2 ใต้แป", "LED batten 220V ไม่ต้องมี driver");
 }
 
-// ---- outlet circuits: a daisy chain of outlets ----------------------
-function chain(y, code, kind, wire, items, w = 128) {
-  breaker(y, code, kind, pw);
+// ---- outlets: a daisy chain ---------------------------------------------
+function chain(y, x0, items, w = 128) {
   let x = 470;
-  cable(350, x, y, wire, pw);
+  parts.push(line([[x0, y], [x, y]], pw, 3));
   items.forEach(([t, s], i) => {
     if (i) parts.push(line([[x - 22, y], [x, y]], pw, 3));
     chip(x, y, w, t, s);
     x += w + 22;
   });
 }
-// Every indoor outlet, kitchen included, on one 20A circuit: the worst
-// realistic load (fridge, kettle, hot pot, TV) is about 17A.
-chain(880, "C3", "RCBO 20A", "THW 2.5 mm²", [
+// Every indoor outlet, kitchen included, off C1 too: the worst realistic
+// load (fridge, kettle, hot pot, TV) is about 17A on the 20A breaker.
+branchLabel(845, "ปลั๊กในห้อง");
+chain(880, riser, [
   ["P2", "ใต้สวิตช์หลัก"],
   ["P1", "หลังทีวี"],
   ["P5", "หลังอาร์มแชร์"],
   ["P4", "ปลายโต๊ะกินข้าว"],
   ["P3", "ตู้เย็น + ไมโครเวฟ"],
 ]);
-chain(970, "C4", "MCB 20A", "THW 4 mm²", [
+// ---- C2 the air conditioner, straight off its own breaker ---------------
+breaker(970, "C2", "MCB 20A", pw);
+cable(350, 470, 970, "THW 4 mm²", pw);
+chain(970, 470, [
   ["แอร์ 18,000 BTU", "ต่อตรง ไม่มีปลั๊ก"],
 ], 170);
 
@@ -164,6 +173,6 @@ parts.push(`<rect x="330" y="${ky - 14}" width="30" height="18" rx="4" fill="#ef
 parts.push(text(370, ky, "driver แปลงไฟ 24V", { size: 13, anchor: "start" }));
 parts.push(`<rect x="540" y="${ky - 14}" width="30" height="18" rx="4" fill="${pwFill}" stroke="${pw}" stroke-width="1.4"/>`);
 parts.push(text(580, ky, "ปลั๊ก (ต่อพ่วงกันเป็นสาย ตามลำดับที่เดินรอบห้อง)", { size: 13, anchor: "start" }));
-parts.push(text(40, ky + 40, "สายทั้งหมดเดินในท่อ ร้อยในผนังเบา/บนฝ้า · ขนาดสายและเบรกเกอร์เป็นค่าแนะนำ ให้ช่างไฟยืนยันตามระยะสายเมนจากบ้าน · 22 พ.ย. 2026", { size: 13, anchor: "start", fill: soft }));
+parts.push(text(40, ky + 40, "สายทั้งหมดเดินในท่อ ร้อยในผนังเบา/บนฝ้า · ไฟรั่วจุดไหนใน C1 ตัดทั้งห้องยกเว้นแอร์ · ขนาดสายและเบรกเกอร์เป็นค่าแนะนำ ให้ช่างไฟยืนยันตามระยะสายเมนจากบ้าน · 29 พ.ย. 2026", { size: 13, anchor: "start", fill: soft }));
 
 export const wiring = svgDoc({ x: 0, y: 0, w: W, h: H, body: parts.join("\n"), font: FONT });

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1688" width="720" height="1688" font-family="Leelawadee UI, Tahoma, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1616" width="720" height="1616" font-family="Leelawadee UI, Tahoma, sans-serif">
 <defs></defs>
-<rect x="0" y="0" width="720" height="1688" fill="#f5f2ed"/>
+<rect x="0" y="0" width="720" height="1616" fill="#f5f2ed"/>
 <text x="28" y="58" font-size="30" font-weight="600" text-anchor="start" fill="#2b2825">รายการของ · ระบบไฟฟ้า</text>
 <text x="692" y="58" font-size="18" font-weight="400" text-anchor="end" fill="#68625c">2/2</text>
 <text x="28" y="88" font-size="16" font-weight="400" text-anchor="start" fill="#68625c">ห้องนั่งเล่น 4 × 9.6 ม. + ระเบียง</text>
@@ -48,41 +48,37 @@
 <rect x="28" y="880" width="7" height="380" rx="3.5" fill="#846340"/>
 <text x="52" y="915" font-size="19" font-weight="600" text-anchor="start" fill="#2b2825">ตู้ไฟ</text>
 <line x1="44" y1="934" x2="676" y2="934" stroke="#eae6e0" stroke-width="1"/>
-<text x="52" y="966" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">ตู้ไฟ อย่างน้อย 6 ช่อง</text>
-<text x="52" y="988" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">ผนังครัว เหนือตู้เย็น · เมน + 4 วงจร + เผื่อ 1</text>
+<text x="52" y="966" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">ตู้ไฟ อย่างน้อย 4 ช่อง</text>
+<text x="52" y="988" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">ผนังครัว เหนือตู้เย็น · เมน + 2 วงจร + เผื่อ 1</text>
 <text x="672" y="968" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">1</text>
 <line x1="52" y1="1006" x2="676" y2="1006" stroke="#eae6e0" stroke-width="1"/>
 <text x="52" y="1038" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">เมนเบรกเกอร์ 32A</text>
 <text x="672" y="1040" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">1</text>
 <line x1="52" y1="1058" x2="676" y2="1058" stroke="#eae6e0" stroke-width="1"/>
-<text x="52" y="1090" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">RCBO 30 mA</text>
-<text x="52" y="1112" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">10A (C1) · 16A (C2) · 20A (C3)</text>
-<text x="672" y="1092" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">3</text>
+<text x="52" y="1090" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">RCBO 30 mA 20A</text>
+<text x="52" y="1112" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">C1 ทุกอย่างยกเว้นแอร์</text>
+<text x="672" y="1092" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">1</text>
 <line x1="52" y1="1130" x2="676" y2="1130" stroke="#eae6e0" stroke-width="1"/>
 <text x="52" y="1162" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">MCB 20A</text>
-<text x="52" y="1184" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">C4 แอร์ ต่อตรง</text>
+<text x="52" y="1184" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">C2 แอร์ ต่อตรง</text>
 <text x="672" y="1164" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">1</text>
 <line x1="52" y1="1202" x2="676" y2="1202" stroke="#eae6e0" stroke-width="1"/>
 <text x="52" y="1234" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">หลักดิน 5/8" × 2.4 ม.</text>
 <text x="672" y="1236" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">1</text>
-<rect x="28" y="1280" width="664" height="348" rx="12" fill="#fcfbf8" stroke="#ddd8d0" stroke-width="1.2"/>
-<rect x="28" y="1280" width="7" height="348" rx="3.5" fill="#846340"/>
+<rect x="28" y="1280" width="664" height="276" rx="12" fill="#fcfbf8" stroke="#ddd8d0" stroke-width="1.2"/>
+<rect x="28" y="1280" width="7" height="276" rx="3.5" fill="#846340"/>
 <text x="52" y="1315" font-size="19" font-weight="600" text-anchor="start" fill="#2b2825">สายไฟ · ให้ช่างถอดความยาวจากแบบ</text>
 <line x1="44" y1="1334" x2="676" y2="1334" stroke="#eae6e0" stroke-width="1"/>
-<text x="52" y="1366" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">THW 1.5 mm²</text>
-<text x="52" y="1388" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">ไฟในห้อง C1</text>
+<text x="52" y="1366" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">THW 2.5 mm²</text>
+<text x="52" y="1388" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">C1 ทั้งหมด ไฟ ปลั๊ก นอกบ้าน รวมสายโยง S2–S4 · เบรกเกอร์ 20A ห้ามใช้สาย 1.5</text>
 <text x="672" y="1368" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">—</text>
 <line x1="52" y1="1406" x2="676" y2="1406" stroke="#eae6e0" stroke-width="1"/>
-<text x="52" y="1438" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">THW 2.5 mm²</text>
-<text x="52" y="1460" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">นอกบ้าน C2 (รวมสายโยง S2–S4) · ปลั๊กในห้อง C3</text>
+<text x="52" y="1438" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">THW 4 mm²</text>
+<text x="52" y="1460" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">แอร์ C2</text>
 <text x="672" y="1440" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">—</text>
 <line x1="52" y1="1478" x2="676" y2="1478" stroke="#eae6e0" stroke-width="1"/>
-<text x="52" y="1510" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">THW 4 mm²</text>
-<text x="52" y="1532" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">แอร์ C4</text>
+<text x="52" y="1510" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">สายดินสีเขียว</text>
+<text x="52" y="1532" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">เดินคู่ทุกวงจร</text>
 <text x="672" y="1512" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">—</text>
-<line x1="52" y1="1550" x2="676" y2="1550" stroke="#eae6e0" stroke-width="1"/>
-<text x="52" y="1582" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">สายดินสีเขียว</text>
-<text x="52" y="1604" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">เดินคู่ทุกวงจร</text>
-<text x="672" y="1584" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">—</text>
-<text x="28" y="1666" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">สรุป 22 พ.ย. 2026 · ความยาวเป็นตัวเลขประมาณ ให้ช่างวัดก่อนสั่ง</text>
+<text x="28" y="1594" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">สรุป 22 พ.ย. 2026 · ความยาวเป็นตัวเลขประมาณ ให้ช่างวัดก่อนสั่ง</text>
 </svg>
