@@ -133,7 +133,7 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
           <Cell
             label="ไม่นับรวม"
             value={formatRange(excluded)}
-            tone="text-orange-600"
+            tone="font-semibold text-orange-600"
             className="col-span-2 border-t border-line sm:col-span-1 sm:border-t-0 sm:border-l"
           />
         </dl>
