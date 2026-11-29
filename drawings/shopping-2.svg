@@ -12,8 +12,8 @@
 <text x="52" y="234" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">L1 โซนโซฟา · L2 โต๊ะกินข้าว · ฝ้าเฉียง ใช้ฝาครอบเอียงได้ สายห้อย ~1.3 ม.</text>
 <text x="672" y="214" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">2</text>
 <line x1="52" y1="252" x2="676" y2="252" stroke="#eae6e0" stroke-width="1"/>
-<text x="52" y="284" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">LED strip 24V 2700K +</text>
-<text x="52" y="306" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">รางอะลูมิเนียม · ไฟซ่อนในห้อง</text>
+<text x="52" y="284" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">LED COB 24V 2700K CRI 90+</text>
+<text x="52" y="306" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">ไม่มีฝาครอบ + ฉากอะลูมิเนียม 135° ขา 20 มม. · ไฟซ่อนในห้อง</text>
 <text x="52" y="328" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">ฝั่งประตู 9.6 + ฝั่งห้องน้ำ 8.0</text>
 <text x="672" y="286" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">~17.6 ม.</text>
 <line x1="52" y1="346" x2="676" y2="346" stroke="#eae6e0" stroke-width="1"/>

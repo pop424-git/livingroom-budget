@@ -71,8 +71,9 @@ export const ROOF = {
  * every hanger is the same length: 355 at the door wall down to 230 at the sofa
  * wall. Along each long wall the board stops 12 short, leaving a slot whose
  * back is the rafters' underside, so the board edge turns up a return as deep
- * as the drop. The LED channel sits on the slot side of that return, tilted
- * 45 degrees to throw light across onto the wall. The toilet has its own flat
+ * as the drop. The return stays plumb; a 135 degree aluminium angle near its
+ * top carries a COB strip aimed 45 degrees down across onto the wall (see
+ * light-slot.mjs). The toilet has its own flat
  * ceiling at 230.
  */
 const DROP = 10;

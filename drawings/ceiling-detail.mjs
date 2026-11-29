@@ -7,6 +7,7 @@
  * marked as such in red.
  */
 import { CEILING, ROOF, svgDoc, text, dimH, dimV } from "./lib.mjs";
+import { slotAngle } from "./light-slot.mjs";
 
 const ink = "#2f2e2b";
 const soft = "#8a877f";
@@ -24,7 +25,6 @@ const SHEET = 3; // PU foam with its metal skin
 const K = 6; // drawing units per centimetre
 const BOARD = 0.9; // 9 mm gypsum
 const CLINE = 2; // C-line profile depth
-const CHANNEL = 1.7; // aluminium LED channel
 
 const s = (ROOF.ridge - ROOF.wallHead) / ROOF.width; // room-side slope
 const cos = Math.cos(Math.atan(s));
@@ -34,12 +34,8 @@ const thick = (x, t) => t / (x >= 0 ? cos : cosDeck); // vertical depth of a lay
 const { hi, lo, slot, at } = CEILING;
 const m = (cm) => (cm / 100).toFixed(2);
 
-/** Centre of the LED channel on the slot side of the board's edge return. */
-function ledAt(side) {
-  const dir = side === "door" ? 1 : -1;
-  const edge = side === "door" ? slot : ROOF.width - slot;
-  return [edge - dir * (CHANNEL / 2 + 0.6), under(edge) - BOARD / cos - CHANNEL / 2 - 0.8];
-}
+/** The COB strip under the 135° angle, as drawn in the light-slot detail. */
+const ledAt = (side) => slotAngle(side).led;
 
 function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins, title, levels, notes, gapX }) {
   const X = (x) => ox + (x - xmin) * K;
@@ -86,7 +82,7 @@ function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins
   const dir = side === "door" ? 1 : -1; // into the room
   const edge = face + dir * slot;
   const far = side === "door" ? xmax + 2 : xmin - 2;
-  const top = under(edge); // slot back at the return, where the channel sits
+  const top = under(edge); // slot back at the return, where the angle sits
   const back = BOARD / cos; // the closing board under the rafters, measured plumb
   const cx0 = Math.min(face, edge);
   const cx1 = Math.max(face, edge);
@@ -105,17 +101,14 @@ function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins
     g.push(`<line x1="${X(cx0)}" y1="${Y(under(cx0) - back) + 1.5}" x2="${X(cx1)}" y2="${Y(under(cx1) - back) + 1.5}" stroke="${dark}" stroke-width="3"/>`);
   }
 
-  // LED channel on the slot side of the return, tilted 45° to throw light
-  // across the slot onto the wall and down it.
+  // 135° aluminium angle near the top of the return: one leg hangs on it, the
+  // other rises towards the wall with the COB strip underneath, aimed 45° down.
   {
-    const [lx, lh] = ledAt(side);
+    const r = slotAngle(side);
+    const [lx, lh] = r.led;
     g.push(`<polygon points="${poly([[lx, lh], [face, lh - 6], [face, lh - 75], [face + dir * 2, lh - 75]])}" fill="url(#wash-${id})"/>`);
-    const c = CHANNEL * K;
-    const px = X(lx);
-    const py = Y(lh);
-    // Unrotated, the lit face is the one towards the wall; turning it 45° aims it down at the wall.
-    const lit = dir > 0 ? `<rect x="${px - c / 2}" y="${py - c / 2 + 2}" width="3" height="${c - 4}" fill="${lamp}"/>` : `<rect x="${px + c / 2 - 3}" y="${py - c / 2 + 2}" width="3" height="${c - 4}" fill="${lamp}"/>`;
-    g.push(`<g transform="rotate(${dir > 0 ? -45 : 45} ${px} ${py})"><rect x="${px - c / 2}" y="${py - c / 2}" width="${c}" height="${c}" fill="#e3e4e6" stroke="${ink}" stroke-width="1"/>${lit}</g>`);
+    g.push(`<polyline points="${poly([r.foot, r.joint, r.tip])}" fill="none" stroke="#8d949b" stroke-width="2.5" stroke-linejoin="miter"/>`);
+    g.push(`<circle cx="${X(lx).toFixed(1)}" cy="${Y(lh).toFixed(1)}" r="2.6" fill="${lamp}"/>`);
   }
 
   // C-line profiles across the rafters, each on a hanger up to the rafter.
@@ -207,7 +200,7 @@ const door = panel({
   notes: [
     { x: 30, h: 312, to: [22, at(22) + BOARD + 1], label: ["C-line ห่าง ~60", "แขวนกับจันทัน ตัวแขวนยาวเท่ากัน"] },
     { x: 46, h: 325, to: [60, at(60)], label: "ยิปซัมกันชื้น 9 มม." },
-    { x: 18, h: 296, to: ledAt("door"), label: ["LED COB 24V 2700K รางเอียง 45°", "ติดหลังขอบฝ้า ยิงเฉียงใส่ผนัง"], color: lamp },
+    { x: 18, h: 296, to: ledAt("door"), label: ["LED COB 24V 2700K บนฉากอะลูมิเนียม 135°", "หลังขอบฝ้า ยิงลง 45° ใส่ผนัง"], color: lamp },
     { x: -20, h: 288, to: [0.2, 330], label: ["ผนังสว่างเป็นแถบกว้าง", "รอยต่อแผ่นไม่ขึ้นเงา"], color: lamp },
   ],
 });
@@ -233,13 +226,13 @@ const sofa = panel({
   ],
   notes: [
     { x: ROOF.width - 66, h: 222, to: [ROOF.width - 5, under(ROOF.width - 5) - 2], label: ["หลังร่องคือใต้จันทันพอดี", "ฝ้าฝั่งนี้เลยต้องลงมาที่ 2.30", "ทาสีเข้มด้านใน ปิดด้านหลังร่อง"] },
-    { x: ROOF.width - 66, h: 198, to: ledAt("sofa"), label: ["LED รางเอียง 45° หลังขอบฝ้า", "ยิงเฉียงใส่ผนัง"], color: lamp },
+    { x: ROOF.width - 66, h: 198, to: ledAt("sofa"), label: ["LED COB บนฉาก 135° หลังขอบฝ้า", "ยิงลง 45° ใส่ผนัง"], color: lamp },
   ],
 });
 
 const notes = [
   [`ฝ้าแขวนขนานกับจันทัน ต่ำกว่าใต้จันทัน ${CEILING.drop} ซม. เท่ากันตลอดแนว: ตัวแขวนยาวเท่ากันทุกตัว · เหนือแผ่นฝ้าเหลือ ~${Math.round(CEILING.drop - BOARD / cos)} พอแค่ C-line กับตัวแขวน`, ink],
-  ["LED ติดด้านในขอบฝ้า ยิงเฉียงข้ามร่องใส่ผนัง: แสงเกลี่ยกว่าส่องเลียผนังลงตรงๆ รอยต่อแผ่นไม่ขึ้นเงา และมองไม่เห็นเม็ด LED จากในห้อง", lamp],
+  ["LED COB ไม่มีฝาครอบ บนฉากอะลูมิเนียม 135° ติดบนขอบฝ้าด้านในร่อง ยิงลง 45° ข้ามร่องใส่ผนัง: แสงเกลี่ยกว่าส่องเลียผนัง รอยต่อแผ่นไม่ขึ้นเงา · ขอบฝ้าตั้งดิ่ง ห้ามทำตั้งฉากกับแผ่นฝ้า · ดูรูปรายละเอียดร่องไฟ", lamp],
   ["ไม่ใส่ฉนวนบนฝ้า (29 พ.ย.) ใช้โฟม PU ของหลังคาแทน · ฉนวนม้วนที่มีเอาไปใส่หน้าจั่วฝั่งห้องน้ำ", ink],
   ["ตัวแดง = ยังไม่ได้วัด ประมาณจากรูป · ความสูงจากพื้นตามแบบฝ้า (CEILING) และหลังคาในรูปตัด", red],
   ["คานเหล็กเทาที่วิ่งตามยาวใต้จันทันยังไม่อยู่ในรูปนี้: วัดก่อนตีโครง ถ้าท้องคานต่ำกว่าหลังแผ่นฝ้า ต้องลดฝ้าหรือทำกล่องหุ้มคาน", red],

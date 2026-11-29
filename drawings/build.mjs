@@ -15,6 +15,7 @@ import { plan, electrical } from "./plan.mjs";
 import { elevation } from "./elevation.mjs";
 import { section } from "./section.mjs";
 import { ceilingDetail } from "./ceiling-detail.mjs";
+import { lightSlot } from "./light-slot.mjs";
 import { wiring } from "./wiring.mjs";
 import { wallEast } from "./wall-east.mjs";
 import { wallSouth } from "./wall-south.mjs";
@@ -47,3 +48,4 @@ await render("shopping-2", shoppingPages[1], "electrical-shopping-2.png", "png")
 await render("elevation", elevation, "elevation-dimensions.jpg", "jpeg");
 await render("section", section, "section-dimensions.jpg", "jpeg");
 await render("ceiling-detail", ceilingDetail, "ceiling-detail.png", "png");
+await render("light-slot", lightSlot, "light-slot-detail.png", "png");
