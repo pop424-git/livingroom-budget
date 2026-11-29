@@ -6,8 +6,7 @@
  * thickness) has not been measured: those figures are estimates and are
  * marked as such in red.
  */
-import { CEILING, svgDoc, text, dimH, dimV } from "./lib.mjs";
-import { ROOF } from "./section.mjs";
+import { CEILING, ROOF, svgDoc, text, dimH, dimV } from "./lib.mjs";
 
 const ink = "#2f2e2b";
 const soft = "#8a877f";
@@ -29,12 +28,18 @@ const CHANNEL = 1.7; // aluminium LED channel
 
 const s = (ROOF.ridge - ROOF.wallHead) / ROOF.width; // room-side slope
 const cos = Math.cos(Math.atan(s));
-const cosDeck = Math.cos(Math.atan(ROOF.deckSlope));
-/** Underside of the rafters at x across the room, 0 at the door wall. */
-const under = (x) => (x >= 0 ? ROOF.ridge - x * s : ROOF.ridge + x * ROOF.deckSlope);
+const cosDeck = Math.cos(Math.atan((ROOF.ridge - ROOF.wallHead) / ROOF.deck));
+const under = ROOF.under;
 const thick = (x, t) => t / (x >= 0 ? cos : cosDeck); // vertical depth of a layer t thick
-const { hi, lo, slot, depth, at } = CEILING;
+const { hi, lo, slot, at } = CEILING;
 const m = (cm) => (cm / 100).toFixed(2);
+
+/** Centre of the LED channel on the slot side of the board's edge return. */
+function ledAt(side) {
+  const dir = side === "door" ? 1 : -1;
+  const edge = side === "door" ? slot : ROOF.width - slot;
+  return [edge - dir * (CHANNEL / 2 + 0.6), under(edge) - BOARD / cos - CHANNEL / 2 - 0.8];
+}
 
 function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins, title, levels, notes, gapX }) {
   const X = (x) => ox + (x - xmin) * K;
@@ -81,30 +86,36 @@ function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins
   const dir = side === "door" ? 1 : -1; // into the room
   const edge = face + dir * slot;
   const far = side === "door" ? xmax + 2 : xmin - 2;
-  const top = side === "door" ? hi + depth : lo + depth;
+  const top = under(edge); // slot back at the return, where the channel sits
+  const back = BOARD / cos; // the closing board under the rafters, measured plumb
+  const cx0 = Math.min(face, edge);
+  const cx1 = Math.max(face, edge);
   {
     const a = Math.min(edge, far);
     const b = Math.max(edge, far);
     g.push(`<polygon points="${poly([[a, at(a)], [b, at(b)], [b, at(b) + BOARD / cos], [a, at(a) + BOARD / cos]])}" fill="${board}" stroke="${ink}" stroke-width="1.6"/>`);
-    // Edge return up to the slot top, and the board closing the slot's back.
+    // Board closing the slot's back, straight under the rafters, and the edge
+    // return up to it: as deep as the drop.
+    g.push(`<polygon points="${poly([[cx0, under(cx0)], [cx1, under(cx1)], [cx1, under(cx1) - back], [cx0, under(cx0) - back]])}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
     const rx = side === "door" ? edge : edge - BOARD;
-    g.push(`<rect x="${X(rx)}" y="${Y(top)}" width="${BOARD * K}" height="${(top - at(edge)) * K}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
-    const cx0 = Math.min(face, edge);
-    const cx1 = Math.max(face, edge);
-    g.push(`<rect x="${X(cx0)}" y="${Y(top + BOARD)}" width="${(cx1 - cx0) * K}" height="${BOARD * K}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
+    g.push(`<rect x="${X(rx)}" y="${Y(top - back)}" width="${BOARD * K}" height="${(top - back - at(edge)) * K}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
     // Dark paint inside the slot.
     const ix = side === "door" ? edge : edge - BOARD;
-    g.push(`<line x1="${X(ix)}" y1="${Y(top) + 2}" x2="${X(ix)}" y2="${Y(at(edge)) - 1}" stroke="${dark}" stroke-width="3"/>`);
-    g.push(`<line x1="${X(cx0)}" y1="${Y(top) + 1.5}" x2="${X(cx1)}" y2="${Y(top) + 1.5}" stroke="${dark}" stroke-width="3"/>`);
+    g.push(`<line x1="${X(ix) - dir * 1.5}" y1="${Y(top - back) + 1}" x2="${X(ix) - dir * 1.5}" y2="${Y(at(edge)) - 1}" stroke="${dark}" stroke-width="3"/>`);
+    g.push(`<line x1="${X(cx0)}" y1="${Y(under(cx0) - back) + 1.5}" x2="${X(cx1)}" y2="${Y(under(cx1) - back) + 1.5}" stroke="${dark}" stroke-width="3"/>`);
   }
 
-  // LED channel tight to the wall at the slot top, washing the wall below.
+  // LED channel on the slot side of the return, tilted 45° to throw light
+  // across the slot onto the wall and down it.
   {
-    const cx = side === "door" ? face + 0.3 : face - 0.3 - CHANNEL;
-    const cy = top;
-    g.push(`<polygon points="${poly([[face, cy - CHANNEL], [face + dir * 8, cy - 40], [face, cy - 55]])}" fill="url(#wash-${id})"/>`);
-    g.push(`<rect x="${X(cx)}" y="${Y(cy)}" width="${CHANNEL * K}" height="${CHANNEL * K}" fill="#e3e4e6" stroke="${ink}" stroke-width="1"/>`);
-    g.push(`<rect x="${X(cx) + 2}" y="${Y(cy - CHANNEL) - 3}" width="${CHANNEL * K - 4}" height="3" fill="${lamp}"/>`);
+    const [lx, lh] = ledAt(side);
+    g.push(`<polygon points="${poly([[lx, lh], [face, lh - 6], [face, lh - 75], [face + dir * 2, lh - 75]])}" fill="url(#wash-${id})"/>`);
+    const c = CHANNEL * K;
+    const px = X(lx);
+    const py = Y(lh);
+    // Unrotated, the lit face is the one towards the wall; turning it 45° aims it down at the wall.
+    const lit = dir > 0 ? `<rect x="${px - c / 2}" y="${py - c / 2 + 2}" width="3" height="${c - 4}" fill="${lamp}"/>` : `<rect x="${px + c / 2 - 3}" y="${py - c / 2 + 2}" width="3" height="${c - 4}" fill="${lamp}"/>`;
+    g.push(`<g transform="rotate(${dir > 0 ? -45 : 45} ${px} ${py})"><rect x="${px - c / 2}" y="${py - c / 2}" width="${c}" height="${c}" fill="#e3e4e6" stroke="${ink}" stroke-width="1"/>${lit}</g>`);
   }
 
   // C-line profiles across the rafters, each on a hanger up to the rafter.
@@ -128,12 +139,8 @@ function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins
     over.push(along(lx, RAFTER + PURLIN + SHEET + 1.2, `เมทัลชีท PU หนา ~${SHEET} (ประมาณ)`));
   }
 
-  // Gap between the rafters' underside and the back of the board.
-  {
-    const b = at(gapX) + BOARD / cos;
-    const gap = under(gapX) - b;
-    over.push(dimV(Y(under(gapX)), Y(b), X(gapX) + 2, `~${Math.round(gap)}`));
-  }
+  // The drop: ceiling to rafters' underside, the same everywhere.
+  over.push(dimV(Y(under(gapX)), Y(at(gapX)), X(gapX) + 2, [`${CEILING.drop}`, "เท่ากันตลอด"]));
 
   // Slot width and depth.
   over.push(dimH(X(Math.min(face, edge)), X(Math.max(face, edge)), Y(at(edge)) + 40, `ร่อง ${slot}`));
@@ -162,7 +169,7 @@ function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins
   <pattern id="hatch-${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
     <rect width="10" height="10" fill="#f6f5f2"/><line x1="0" y1="0" x2="0" y2="10" stroke="#cfcbc2" stroke-width="2"/>
   </pattern>
-  <linearGradient id="wash-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${Y(top)}" x2="0" y2="${Y(top - 55)}">
+  <linearGradient id="wash-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${Y(top - 4)}" x2="0" y2="${Y(top - 80)}">
     <stop offset="0" stop-color="#ffc85a" stop-opacity="0.85"/>
     <stop offset="1" stop-color="#ffc85a" stop-opacity="0"/>
   </linearGradient>`;
@@ -194,13 +201,14 @@ const door = panel({
   title: "① ผนังฝั่งประตูใหญ่ (ฝั่งสูง ใต้สันหลังคา)",
   levels: [
     { h: under(0), x: 0, label: `${m(under(0))} ใต้จันทันที่ผนัง` },
-    { h: hi + depth, x: slot, label: `${m(hi + depth)} ท้องปิดร่องไฟ` },
+    { h: hi, x: slot, label: `${m(hi)} ระดับฝ้าที่แนวผนัง`, color: soft },
     { h: at(slot), x: slot + 1, label: `${m(at(slot))} ขอบฝ้า` },
   ],
   notes: [
-    { x: 30, h: 322, to: [22, at(22) + BOARD + 1], label: ["C-line ห่าง ~60", "แขวนกับจันทัน"] },
-    { x: 46, h: 312, to: [60, at(60)], label: "ยิปซัมกันชื้น 9 มม." },
-    { x: 6, h: 296, to: [1.2, hi + depth - 1], label: ["LED COB 24V 2700K", "รางอลูฯ ฝาขุ่น ส่องล้างผนัง"], color: lamp },
+    { x: 30, h: 312, to: [22, at(22) + BOARD + 1], label: ["C-line ห่าง ~60", "แขวนกับจันทัน ตัวแขวนยาวเท่ากัน"] },
+    { x: 46, h: 325, to: [60, at(60)], label: "ยิปซัมกันชื้น 9 มม." },
+    { x: 18, h: 296, to: ledAt("door"), label: ["LED COB 24V 2700K รางเอียง 45°", "ติดหลังขอบฝ้า ยิงเฉียงใส่ผนัง"], color: lamp },
+    { x: -20, h: 288, to: [0.2, 330], label: ["ผนังสว่างเป็นแถบกว้าง", "รอยต่อแผ่นไม่ขึ้นเงา"], color: lamp },
   ],
 });
 
@@ -219,18 +227,19 @@ const sofa = panel({
   gapX: ROOF.width - 42,
   title: "② ผนังฝั่งโซฟา (ฝั่งต่ำ จันทันวางบนหัวผนัง)",
   levels: [
-    { h: ROOF.wallHead, x: ROOF.width, label: `${m(ROOF.wallHead)} หัวผนัง = ท้องปิดร่องไฟ` },
+    { h: ROOF.wallHead, x: ROOF.width, label: `${m(ROOF.wallHead)} หัวผนัง = ใต้จันทัน` },
     { h: at(ROOF.width - slot), x: ROOF.width - slot - 1, label: `${m(at(ROOF.width - slot))} ขอบฝ้า` },
     { h: lo, x: ROOF.width - slot, label: `${m(lo)} ระดับฝ้าที่แนวผนัง`, color: soft },
   ],
   notes: [
-    { x: ROOF.width - 66, h: 222, to: [ROOF.width - 6, ROOF.wallHead - 2], label: ["ร่องไฟสูงได้แค่ถึงใต้จันทัน", "ฝ้าฝั่งนี้เลยต้องลงมาที่ 2.30", "ทาสีเข้มด้านใน ปิดด้านหลังร่อง"] },
-    { x: ROOF.width - 66, h: 198, to: [ROOF.width - 1, ROOF.wallHead - 1], label: "LED ชิดผนัง ส่องล้างผนังลง", color: lamp },
+    { x: ROOF.width - 66, h: 222, to: [ROOF.width - 5, under(ROOF.width - 5) - 2], label: ["หลังร่องคือใต้จันทันพอดี", "ฝ้าฝั่งนี้เลยต้องลงมาที่ 2.30", "ทาสีเข้มด้านใน ปิดด้านหลังร่อง"] },
+    { x: ROOF.width - 66, h: 198, to: ledAt("sofa"), label: ["LED รางเอียง 45° หลังขอบฝ้า", "ยิงเฉียงใส่ผนัง"], color: lamp },
   ],
 });
 
 const notes = [
-  [`ช่องว่างระหว่างใต้จันทันกับหลังแผ่นฝ้า ~${Math.round(under(42) - at(42) - BOARD / cos)} ฝั่งประตู → ~${Math.round(under(ROOF.width - 42) - at(ROOF.width - 42) - BOARD / cos)} ฝั่งโซฟา: พอแค่ C-line กับตัวแขวน ฝ้าชิดโครงเหล็กอยู่แล้ว`, ink],
+  [`ฝ้าแขวนขนานกับจันทัน ต่ำกว่าใต้จันทัน ${CEILING.drop} ซม. เท่ากันตลอดแนว: ตัวแขวนยาวเท่ากันทุกตัว · เหนือแผ่นฝ้าเหลือ ~${Math.round(CEILING.drop - BOARD / cos)} พอแค่ C-line กับตัวแขวน`, ink],
+  ["LED ติดด้านในขอบฝ้า ยิงเฉียงข้ามร่องใส่ผนัง: แสงเกลี่ยกว่าส่องเลียผนังลงตรงๆ รอยต่อแผ่นไม่ขึ้นเงา และมองไม่เห็นเม็ด LED จากในห้อง", lamp],
   ["ไม่ใส่ฉนวนบนฝ้า (29 พ.ย.) ใช้โฟม PU ของหลังคาแทน · ฉนวนม้วนที่มีเอาไปใส่หน้าจั่วฝั่งห้องน้ำ", ink],
   ["ตัวแดง = ยังไม่ได้วัด ประมาณจากรูป · ความสูงจากพื้นตามแบบฝ้า (CEILING) และหลังคาในรูปตัด", red],
   ["คานเหล็กเทาที่วิ่งตามยาวใต้จันทันยังไม่อยู่ในรูปนี้: วัดก่อนตีโครง ถ้าท้องคานต่ำกว่าหลังแผ่นฝ้า ต้องลดฝ้าหรือทำกล่องหุ้มคาน", red],

@@ -45,23 +45,46 @@ ${body}
 }
 
 /**
+ * Underside of the rafters, shared by every drawing that shows the roof.
+ *
+ * As built, estimated from site photos (Nov 2026): the ridge came down from
+ * 4.00 to about 3.65 and sits over the door wall; the deck post heads and the
+ * sofa wall head stay at 2.40. Replace with measured figures when they come in.
+ */
+const RIDGE = 365;
+const WALL_HEAD = 240;
+const WIDTH = 400;
+const DECK = 200;
+export const ROOF = {
+  ridge: RIDGE,
+  wallHead: WALL_HEAD,
+  width: WIDTH,
+  deck: DECK,
+  /** Underside of the rafters at x: 0 at the door wall, the room to 400, the deck negative. */
+  under: (x) => (x >= 0 ? RIDGE - ((RIDGE - WALL_HEAD) * x) / WIDTH : RIDGE + ((RIDGE - WALL_HEAD) * x) / DECK),
+};
+
+/**
  * The room's ceiling, shared by the section and the wall elevations.
  *
- * It slopes with the roof, one way across the 400 width: 350 at the door wall
- * (x = 0, under the ridge) down to 230 at the sofa wall (x = 400). Along each
- * long wall the board stops 12 short, leaving a slot 10 deep up to the rafters
- * for the hidden LED strip. At the sofa wall the rafters sit on the wall head
- * at 240, which is why the ceiling comes down to 230 there: the slot needs the
- * depth. The toilet has its own flat ceiling at 230.
+ * It hangs a fixed drop under the rafters, so it runs parallel to the roof and
+ * every hanger is the same length: 355 at the door wall down to 230 at the sofa
+ * wall. Along each long wall the board stops 12 short, leaving a slot whose
+ * back is the rafters' underside, so the board edge turns up a return as deep
+ * as the drop. The LED channel sits on the slot side of that return, tilted
+ * 45 degrees to throw light across onto the wall. The toilet has its own flat
+ * ceiling at 230.
  */
+const DROP = 10;
 export const CEILING = {
-  hi: 350,
-  lo: 230,
+  drop: DROP,
+  hi: RIDGE - DROP,
+  lo: WALL_HEAD - DROP,
   slot: 12, // gap between board edge and wall
-  depth: 10, // slot depth above the board
+  depth: DROP, // height of the board's edge return; hi + depth and lo + depth are the rafters at each wall
   bath: 230,
   /** Ceiling height at x across the room, 0 at the door wall. */
-  at: (x) => 350 - ((350 - 230) * x) / 400,
+  at: (x) => ROOF.under(x) - DROP,
 };
 
 /**

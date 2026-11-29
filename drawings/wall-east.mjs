@@ -38,7 +38,7 @@ parts.push(text(L + 8, up(CEIL) + 20, "ฝั่งสูง", { size: 11, fill:
 // Hidden strip in the slot between the ceiling's edge and the wall, above the ceiling line.
 parts.push(`<rect x="0" y="${up(SLOT)}" width="${L}" height="${CEILING.depth}" fill="#fff6e0" stroke="${faint}" stroke-width="1"/>`);
 parts.push(`<line x1="4" y1="${up(SLOT - 3)}" x2="${L - 4}" y2="${up(SLOT - 3)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
-parts.push(text(480, up(CEIL) + 18, "ไฟซ่อนในร่องฝ้า เว้นห่างผนัง 12 ลึก 10 · ตลอดแนวผนัง", { size: 12, fill: lamp }));
+parts.push(text(480, up(CEIL) + 18, "ไฟซ่อนในร่องฝ้า เว้นห่างผนัง 12 · LED หลังขอบฝ้า ยิงเฉียงใส่ผนัง ตลอดแนว", { size: 12, fill: lamp }));
 
 // Sliding door: opening 340–620 in plan, which mirrors to the same span here; 200 high, four panels.
 const d0 = X(620);

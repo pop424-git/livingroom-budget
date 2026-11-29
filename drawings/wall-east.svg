@@ -3,13 +3,13 @@
 <rect x="-80" y="-470" width="1140" height="1140" fill="#fbfaf6"/>
 <text x="-60" y="-430" font-size="24" font-weight="600" text-anchor="start" fill="#3b3a36">ผนังยาวฝั่งประตู · มองจากในห้องออกไปทางระเบียง</text>
 <text x="-60" y="-404" font-size="14" font-weight="400" text-anchor="start" fill="#8a877f">ซ้าย = ทิศเหนือ (ฝั่งทีวี) · ขวา = ทิศใต้ (ฝั่งครัว) · ความสูงวัดจากพื้นในห้อง</text>
-<rect x="0" y="-350" width="960" height="350" fill="#ffffff" stroke="#3b3a36" stroke-width="1.6"/>
+<rect x="0" y="-355" width="960" height="355" fill="#ffffff" stroke="#3b3a36" stroke-width="1.6"/>
 <line x1="-30" y1="0" x2="990" y2="0" stroke="#3b3a36" stroke-width="2.4"/>
-<text x="968" y="-345" font-size="12" font-weight="400" text-anchor="start" fill="#8a877f">ฝ้า 350</text>
-<text x="968" y="-330" font-size="11" font-weight="400" text-anchor="start" fill="#8a877f">ฝั่งสูง</text>
-<rect x="0" y="-360" width="960" height="10" fill="#fff6e0" stroke="#c9c6bd" stroke-width="1"/>
-<line x1="4" y1="-357" x2="956" y2="-357" stroke="#d9931f" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>
-<text x="480" y="-332" font-size="12" font-weight="400" text-anchor="middle" fill="#d9931f">ไฟซ่อนในร่องฝ้า เว้นห่างผนัง 12 ลึก 10 · ตลอดแนวผนัง</text>
+<text x="968" y="-350" font-size="12" font-weight="400" text-anchor="start" fill="#8a877f">ฝ้า 355</text>
+<text x="968" y="-335" font-size="11" font-weight="400" text-anchor="start" fill="#8a877f">ฝั่งสูง</text>
+<rect x="0" y="-365" width="960" height="10" fill="#fff6e0" stroke="#c9c6bd" stroke-width="1"/>
+<line x1="4" y1="-362" x2="956" y2="-362" stroke="#d9931f" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>
+<text x="480" y="-337" font-size="12" font-weight="400" text-anchor="middle" fill="#d9931f">ไฟซ่อนในร่องฝ้า เว้นห่างผนัง 12 · LED หลังขอบฝ้า ยิงเฉียงใส่ผนัง ตลอดแนว</text>
 <rect x="340" y="-200" width="280" height="200" fill="#eef3f4" stroke="#3b3a36" stroke-width="1.6"/>
 <line x1="410" y1="-200" x2="410" y2="0" stroke="#c9c6bd" stroke-width="1.2"/>
 <line x1="480" y1="-200" x2="480" y2="0" stroke="#c9c6bd" stroke-width="1.2"/>
@@ -39,9 +39,9 @@
 <text x="-30" y="-116" font-size="12" font-weight="400" text-anchor="end" fill="#3b3a36">120</text>
 <line x1="-26" y1="-200" x2="-14" y2="-200" stroke="#3b3a36" stroke-width="1"/>
 <text x="-30" y="-196" font-size="12" font-weight="400" text-anchor="end" fill="#3b3a36">200</text>
-<line x1="-26" y1="-350" x2="-14" y2="-350" stroke="#3b3a36" stroke-width="1"/>
-<text x="-30" y="-346" font-size="12" font-weight="400" text-anchor="end" fill="#3b3a36">350</text>
-<line x1="-20" y1="0" x2="-20" y2="-350" stroke="#3b3a36" stroke-width="0.8"/>
+<line x1="-26" y1="-355" x2="-14" y2="-355" stroke="#3b3a36" stroke-width="1"/>
+<text x="-30" y="-351" font-size="12" font-weight="400" text-anchor="end" fill="#3b3a36">355</text>
+<line x1="-20" y1="0" x2="-20" y2="-355" stroke="#3b3a36" stroke-width="0.8"/>
 <g><line x1="0" y1="40" x2="60" y2="40" stroke="#3b3a36" stroke-width="0.9"/><line x1="-5" y1="45" x2="5" y2="35" stroke="#3b3a36" stroke-width="1.3"/><line x1="55" y1="45" x2="65" y2="35" stroke="#3b3a36" stroke-width="1.3"/><text x="30" y="31" font-size="20" font-weight="500" text-anchor="middle" fill="#3b3a36">60</text></g>
 <g><line x1="60" y1="40" x2="240" y2="40" stroke="#3b3a36" stroke-width="0.9"/><line x1="55" y1="45" x2="65" y2="35" stroke="#3b3a36" stroke-width="1.3"/><line x1="235" y1="45" x2="245" y2="35" stroke="#3b3a36" stroke-width="1.3"/><text x="150" y="31" font-size="20" font-weight="500" text-anchor="middle" fill="#3b3a36">ทีวี 180</text></g>
 <g><line x1="240" y1="40" x2="310" y2="40" stroke="#3b3a36" stroke-width="0.9"/><line x1="235" y1="45" x2="245" y2="35" stroke="#3b3a36" stroke-width="1.3"/><line x1="305" y1="45" x2="315" y2="35" stroke="#3b3a36" stroke-width="1.3"/><text x="275" y="31" font-size="20" font-weight="500" text-anchor="middle" fill="#3b3a36">70</text></g>

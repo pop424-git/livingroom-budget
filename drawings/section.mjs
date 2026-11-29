@@ -8,23 +8,18 @@
  * left this is strictly the view looking south, so the north wall is shown
  * mirrored; looking north for real would put the deck on the right.
  */
-import { CEILING, FONT, STAIR, dimH, dimV, text, svgDoc } from "./lib.mjs";
+import { CEILING, FONT, ROOF, STAIR, dimH, dimV, text, svgDoc } from "./lib.mjs";
 
 const up = (h) => -h; // height above floor → SVG y
 
-const W = 400; // room width
-const DECK = 200;
+const W = ROOF.width; // room width
+const DECK = ROOF.deck;
 const EAVE_L = 50; // overhang past the deck post
 const EAVE_R = 100; // overhang past the west wall
-// As built, estimated from site photos (Nov 2026): the ridge came down from
-// 4.00 to about 3.65, the deck post heads and the west wall head stay at 2.40.
-// Replace with measured figures when they come in.
-const RIDGE = 365;
-const WALL_H = 240; // deck post head and west wall head
+// As built, estimated from site photos: see ROOF in lib.mjs.
+const RIDGE = ROOF.ridge;
+const WALL_H = ROOF.wallHead; // deck post head and west wall head
 const FLOOR = 45; // floor raised above the ground
-
-/** Underside of the rafters over the room, for the ceiling detail. */
-export const ROOF = { ridge: RIDGE, wallHead: WALL_H, width: W, deckSlope: (RIDGE - WALL_H) / DECK };
 
 const ink = "#2f2e2b";
 const soft = "#8a877f";
@@ -83,21 +78,22 @@ parts.push(
   `<path d="M0 0 V${up(RIDGE)} L${W} ${up(roofAt(W))} V0 Z" fill="#fafaf9" stroke="${ink}" stroke-width="1.5"/>`
 );
 
-// Sloped ceiling under the rafters, the void above it shaded, a slot for the
-// hidden strip along each long wall. The strip sits at the top of the slot on
-// the wall side and washes the wall below.
+// Sloped ceiling hung parallel under the rafters, the void above it shaded, a
+// slot for the hidden strip along each long wall. The strip sits on the slot
+// side of the board's edge return, tilted to throw light across onto the wall.
 {
-  const { hi, lo, slot, depth, at } = CEILING;
+  const { hi, lo, slot, at } = CEILING;
   parts.push(
-    `<path d="M0 ${up(roofAt(0))} L${W} ${up(roofAt(W))} V${up(lo + depth)} H${W - slot} V${up(at(W - slot))} L${slot} ${up(at(slot))} V${up(hi + depth)} H0 Z" fill="#ebe7dc"/>`
+    `<path d="M${slot} ${up(roofAt(slot))} L${W - slot} ${up(roofAt(W - slot))} V${up(at(W - slot))} L${slot} ${up(at(slot))} Z" fill="#ebe7dc"/>`
   );
   parts.push(
-    `<path d="M${slot} ${up(hi + depth)} V${up(at(slot))} L${W - slot} ${up(at(W - slot))} V${up(lo + depth)}" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`
+    `<path d="M${slot} ${up(roofAt(slot))} V${up(at(slot))} L${W - slot} ${up(at(W - slot))} V${up(roofAt(W - slot))}" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`
   );
-  for (const [wx, top, dir] of [[0, hi + depth, 1], [W, lo + depth, -1]]) {
-    const sx = wx + dir * 3;
-    parts.push(`<path d="M${sx} ${up(top - 3)} L${wx} ${up(top - 3)} L${wx} ${up(top - 85)} L${wx + dir * 14} ${up(top - 85)} Z" fill="url(#wash)" opacity="0.8"/>`);
-    parts.push(`<rect x="${Math.min(sx, sx + dir * 5)}" y="${up(top - 1)}" width="5" height="3" fill="${lamp}"/>`);
+  for (const [wx, dir] of [[0, 1], [W, -1]]) {
+    const ex = wx + dir * slot; // board edge
+    const ly = roofAt(ex) - 3; // channel near the top of the return
+    parts.push(`<path d="M${ex - dir * 3} ${up(ly)} L${wx} ${up(ly - 4)} L${wx} ${up(ly - 95)} L${wx + dir * 8} ${up(ly - 95)} Z" fill="url(#wash)" opacity="0.8"/>`);
+    parts.push(`<rect x="${dir > 0 ? ex - 5 : ex}" y="${up(ly + 1.5)}" width="5" height="3" fill="${lamp}"/>`);
   }
   const mid = 250;
   const rot = ((Math.atan((hi - lo) / W) * 180) / Math.PI).toFixed(1);
@@ -112,7 +108,7 @@ parts.push(
     );
   };
   parts.push(`<line x1="6" y1="${up(hi + 4)}" x2="22" y2="${up(268)}" stroke="${lamp}" stroke-width="0.9"/>`);
-  parts.push(tag(22, 262, ["ร่องไฟซ่อน กว้าง 12 ลึก 10", "strip ล้างผนังลง"], "start", 140));
+  parts.push(tag(22, 262, ["ร่องไฟซ่อน กว้าง 12", "LED หลังขอบฝ้า ยิงเฉียงใส่ผนัง"], "start", 170));
   parts.push(`<line x1="${W - 6}" y1="${up(lo + 4)}" x2="${W - 18}" y2="${up(196)}" stroke="${lamp}" stroke-width="0.9"/>`);
   parts.push(tag(W - 14, 190, ["ร่องไฟซ่อน", "ถึงใต้จันทัน 2.40"], "end", 84));
   parts.push(dimV(up(hi), 0, 40, m(hi)));
@@ -250,7 +246,7 @@ const notes = [
   ["ก่อนมุงหลังคา: ① เจาะรูร้อยสายจากจันทันแนวเสากลางเข้าแปที่ห่างผนัง 1.00 (ทะลุรอยต่อแป-จันทัน) และจุดลงผนัง ใส่ยางกันบาด", red],
   ["ร้อยลวดนำสายทิ้งไว้  ② ทาสี zinc กันสนิมทุกจุดที่เจาะ · ปูเดค: ไม้ยื่นเลยคานขอบนอก 3–4 ซม. ซ่อน strip IP65 · บันได IP67", red],
   ["โคมกล่องไม้ราง U 12×16 ยาว ~130 ส่องลงตรง · LED batten 120 ซม. 220V ไม่ต้องมี driver · ห่างปลายเดคข้างละ 2.40 · ป้อนไฟกลาง เดินสายเลียบแปไปทั้งสองดวง", ink],
-  ["ฝ้าในห้อง: ยิปซัมกันชื้น 9 มม. โครง C-line ติดใต้จันทัน เฉียง 3.50 (ผนังประตู) → 2.30 (ผนังโซฟา) · ร่องไฟซ่อนเว้นจากผนังยาว 12 ลึก 10 · ห้องน้ำฝ้าเรียบ 2.30", ink],
+  [`ฝ้าในห้อง: ยิปซัมกันชื้น 9 มม. แขวนขนานใต้จันทัน ${CEILING.drop} ซม. ${m(CEILING.hi)} (ผนังประตู) → ${m(CEILING.lo)} (ผนังโซฟา) · ร่องไฟเว้นจากผนังยาว ${CEILING.slot} · LED รางเอียง 45° ยิงเฉียงใส่ผนัง · ห้องน้ำฝ้าเรียบ 2.30`, ink],
 ];
 notes.forEach(([line, fill], i) => parts.push(text(-310, 200 + i * 24, line, { size: 14, anchor: "start", fill })));
 

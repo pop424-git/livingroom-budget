@@ -50,7 +50,7 @@ parts.push(text(30, up(45), "เคาน์เตอร์", { size: 10, fill: 
 // It sits in the slot between the ceiling's edge and the wall, up to the rafters at 240.
 parts.push(`<rect x="160" y="${up(SLOT)}" width="${L - 160}" height="${CEILING.depth}" fill="#fff6e0" stroke="${faint}" stroke-width="1"/>`);
 parts.push(`<line x1="166" y1="${up(SLOT - 3)}" x2="${L - 4}" y2="${up(SLOT - 3)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
-parts.push(text(560, up(CEIL) + 18, "ไฟซ่อนในร่องฝ้า เว้นห่างผนัง 12 ลึกถึงใต้จันทัน 240", { size: 12, fill: lamp }));
+parts.push(text(560, up(CEIL) + 18, "ไฟซ่อนในร่องฝ้า เว้นห่างผนัง 12 ลึกถึงใต้จันทัน 240 · LED หลังขอบฝ้า ยิงเฉียงใส่ผนัง", { size: 12, fill: lamp }));
 
 // Symbols are drawn larger than life so they read at a glance.
 const big = (cx, cyUp, k, body) => `<g transform="translate(${cx} ${cyUp}) scale(${k}) translate(${-cx} ${-cyUp})">${body}</g>`;
