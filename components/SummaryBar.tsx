@@ -105,7 +105,7 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
           <div className="flex items-center justify-between text-xs text-muted">
             <span>
               จ่ายไปแล้ว{" "}
-              <span className="tnum text-ink">
+              <span className="tnum font-semibold text-moss">
                 {Math.round(paidShare * 100)}%
               </span>
             </span>
@@ -117,7 +117,15 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
         </div>
 
         <dl className="grid grid-cols-2 border-t border-ink/80 sm:grid-cols-3">
-          <Cell label="จ่ายแล้ว" value={formatRange(paid)} tone="text-moss" />
+          {/* Paid is the number to feel good about, so it stands out: a green
+              wash behind it and the figure set larger and bold. */}
+          <Cell
+            label="จ่ายแล้ว"
+            value={formatRange(paid)}
+            tone="text-moss font-semibold"
+            size="text-lg"
+            className="bg-moss-soft"
+          />
           <Cell
             label="ค้างจ่าย"
             value={formatRange(unpaid)}
@@ -177,17 +185,19 @@ function Cell({
   label,
   value,
   tone = "text-ink",
+  size = "text-sm",
   className = "",
 }: {
   label: string;
   value: string;
   tone?: string;
+  size?: string;
   className?: string;
 }) {
   return (
     <div className={`px-4 py-3 sm:px-6 ${className}`}>
       <dt className={labelClass}>{label}</dt>
-      <dd className={`tnum mt-1 text-sm ${tone}`}>{value}</dd>
+      <dd className={`tnum mt-1 ${size} ${tone}`}>{value}</dd>
     </div>
   );
 }
