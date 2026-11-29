@@ -100,13 +100,13 @@ export default async function Page() {
           <AddCategoryForm />
         </div>
 
-        <section className="mt-16">
-          <div className="mb-4 flex items-end justify-between gap-4 border-t border-line pt-8">
-            <h2 className="font-serif text-xl text-ink">ภาพแปลน</h2>
-            <span className={labelClass}>ผังพื้น · รูปตัด · รูปด้าน</span>
-          </div>
+        <FoldSection
+          title="ภาพแปลน"
+          meta={`ผังพื้น · รูปตัด · รูปด้าน ${planShots.length} รูป`}
+          defaultOpen
+        >
           <Gallery shots={planShots} />
-        </section>
+        </FoldSection>
 
         <FoldSection title="ภาพอ้างอิง" meta={`เรนเดอร์ · ภาพถ่าย ${referenceShots.length} รูป`}>
           <Gallery shots={referenceShots} />
