@@ -8,7 +8,7 @@ import { Gallery } from "@/components/ReferenceShots";
 import { openings } from "@/lib/openings";
 import { planShots, referenceShots } from "@/lib/shots";
 import { SummaryBar } from "@/components/SummaryBar";
-import { labelClass, monoLabelClass } from "@/components/ui";
+import { labelClass } from "@/components/ui";
 import { categoryTotal, grandTotal } from "@/lib/types";
 import { getCategories } from "@/lib/queries";
 
@@ -31,14 +31,9 @@ export default async function Page() {
     <main className="min-h-dvh pb-24">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <header className="pt-10 pb-8 sm:pt-14">
-          <p className={monoLabelClass}>Living room · Engawa — Budget</p>
-          <h1 className="mt-3 font-serif text-3xl leading-tight text-ink sm:text-4xl">
+          <h1 className="font-serif text-3xl leading-tight text-ink sm:text-4xl">
             สรุปยอดห้องนั่งเล่น
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
-            หลังคาจั่วไม่สมมาตร พร้อมระเบียงไม้เอ็นกาวะ
-            ราคาส่วนใหญ่เป็นช่วงประเมิน ยังไม่ใช่ใบเสนอราคาจริง
-          </p>
 
           <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-4">
             {specs.map(([label, value]) => (
