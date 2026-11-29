@@ -23,6 +23,9 @@ const RIDGE = 365;
 const WALL_H = 240; // deck post head and west wall head
 const FLOOR = 45; // floor raised above the ground
 
+/** Underside of the rafters over the room, for the ceiling detail. */
+export const ROOF = { ridge: RIDGE, wallHead: WALL_H, width: W, deckSlope: (RIDGE - WALL_H) / DECK };
+
 const ink = "#2f2e2b";
 const soft = "#8a877f";
 const red = "#c0453a";
