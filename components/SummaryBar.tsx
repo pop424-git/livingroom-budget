@@ -117,24 +117,23 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
         </div>
 
         <dl className="grid grid-cols-2 border-t border-ink/80 sm:grid-cols-3">
-          {/* Paid is the number to feel good about, so it stands out: a green
-              wash behind it and the figure set larger and bold. */}
+          {/* Each figure in its own colour so the row reads at a glance:
+              paid green, still to pay red, left out orange. */}
           <Cell
             label="จ่ายแล้ว"
             value={formatRange(paid)}
-            tone="text-moss font-semibold"
-            size="text-lg"
-            className="bg-moss-soft"
+            tone="font-semibold text-moss"
           />
           <Cell
             label="ค้างจ่าย"
             value={formatRange(unpaid)}
+            tone="font-semibold text-red-700"
             className="border-l border-line"
           />
           <Cell
             label="ไม่นับรวม"
             value={formatRange(excluded)}
-            tone="text-muted"
+            tone="text-orange-600"
             className="col-span-2 border-t border-line sm:col-span-1 sm:border-t-0 sm:border-l"
           />
         </dl>
@@ -185,19 +184,17 @@ function Cell({
   label,
   value,
   tone = "text-ink",
-  size = "text-sm",
   className = "",
 }: {
   label: string;
   value: string;
   tone?: string;
-  size?: string;
   className?: string;
 }) {
   return (
     <div className={`px-4 py-3 sm:px-6 ${className}`}>
       <dt className={labelClass}>{label}</dt>
-      <dd className={`tnum mt-1 ${size} ${tone}`}>{value}</dd>
+      <dd className={`tnum mt-1 text-xl ${tone}`}>{value}</dd>
     </div>
   );
 }
