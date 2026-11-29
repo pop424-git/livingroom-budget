@@ -38,11 +38,14 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
     )
     .reduce(addRange, ZERO);
 
-  // Same items the ค้างจ่าย total adds up, in list order.
+  // Same items the ค้างจ่าย total adds up, biggest first (by the top of the
+  // range); unpriced items sink to the bottom. sort is stable, so ties keep
+  // list order.
   const unpaidItems = categories
     .filter((category) => category.is_included)
     .flatMap((category) => category.items)
-    .filter((item) => item.is_included && !item.is_paid);
+    .filter((item) => item.is_included && !item.is_paid)
+    .sort((a, b) => itemRange(b).max - itemRange(a).max);
 
   const allItems = categories.flatMap((category) => category.items);
   const missingPrice = allItems.filter((item) => item.amount_min === 0).length;
@@ -131,11 +134,13 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
         {unpaidItems.length > 0 && (
           <div className="border-t border-line px-4 py-3 sm:px-6">
             <p className={labelClass}>ค้างจ่าย · {unpaidItems.length} รายการ</p>
-            <ul className="mt-2 grid gap-x-8 sm:grid-cols-2">
+            {/* Columns fill top to bottom, so the biggest stay at the top of
+                the first column rather than spreading across the row. */}
+            <ul className="mt-2 gap-x-8 sm:columns-2">
               {unpaidItems.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-baseline gap-2 py-0.5 text-xs leading-5"
+                  className="flex break-inside-avoid items-baseline gap-2 py-0.5 text-xs leading-5"
                 >
                   <span className="text-muted" aria-hidden>
                     -
