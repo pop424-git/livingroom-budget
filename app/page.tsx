@@ -1,9 +1,12 @@
 import { AddCategoryForm } from "@/components/AddCategoryForm";
 import { CategoryCard } from "@/components/CategoryCard";
 import { ElectricalSection } from "@/components/Electrical";
+import { FoldSection } from "@/components/FoldSection";
 import { Icon } from "@/components/icons";
 import { Openings } from "@/components/Openings";
-import { ReferenceShots } from "@/components/ReferenceShots";
+import { Gallery } from "@/components/ReferenceShots";
+import { openings } from "@/lib/openings";
+import { planShots, referenceShots } from "@/lib/shots";
 import { SummaryBar } from "@/components/SummaryBar";
 import { labelClass, monoLabelClass } from "@/components/ui";
 import { categoryTotal, grandTotal } from "@/lib/types";
@@ -99,19 +102,19 @@ export default async function Page() {
 
         <section className="mt-16">
           <div className="mb-4 flex items-end justify-between gap-4 border-t border-line pt-8">
-            <h2 className="font-serif text-xl text-ink">ประตู · หน้าต่าง</h2>
-            <span className={labelClass}>ขนาด · สี · ราคา</span>
+            <h2 className="font-serif text-xl text-ink">ภาพแปลน</h2>
+            <span className={labelClass}>ผังพื้น · รูปตัด · รูปด้าน</span>
           </div>
-          <Openings />
+          <Gallery shots={planShots} />
         </section>
 
-        <section className="mt-16">
-          <div className="mb-4 flex items-end justify-between gap-4 border-t border-line pt-8">
-            <h2 className="font-serif text-xl text-ink">ภาพอ้างอิง</h2>
-            <span className={labelClass}>แบบ · เรนเดอร์</span>
-          </div>
-          <ReferenceShots />
-        </section>
+        <FoldSection title="ภาพอ้างอิง" meta={`เรนเดอร์ · ภาพถ่าย ${referenceShots.length} รูป`}>
+          <Gallery shots={referenceShots} />
+        </FoldSection>
+
+        <FoldSection title="ประตู · หน้าต่าง" meta={`${openings.length} รายการ · ขนาด · สี · ราคา`}>
+          <Openings />
+        </FoldSection>
 
         <ElectricalSection />
       </div>
