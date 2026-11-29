@@ -150,11 +150,11 @@
 <text x="-300" y="1149" font-size="13" font-weight="400" text-anchor="start" fill="#3b3a36">สวิตช์ 2 ทางธรรมดา นอกผนังบนระเบียง หลัง S2 · สูง 120 · กล่องกันน้ำมีฝา · สายโยง 2 เส้นกับ S2</text>
 <circle cx="-356" cy="1165" r="8" fill="#fff1cc" stroke="#d9931f" stroke-width="1.6"/><path d="M-361.6 1159.4 L-350.4 1170.6 M-350.4 1159.4 L-361.6 1170.6" stroke="#d9931f" stroke-width="1.3"/>
 <text x="-336" y="1170" font-size="13" font-weight="600" text-anchor="start" fill="#d9931f">L</text>
-<text x="-300" y="1170" font-size="13" font-weight="400" text-anchor="start" fill="#3b3a36">โคมเพดาน · L1 ระหว่างโซฟากับทีวี · L2 เหนือโต๊ะค่อนมากลางห้อง ท้องโคมสูงจากโต๊ะ 70–80 · เผื่อกล่องต่อสายบนฝ้าตรงจุด</text>
+<text x="-300" y="1170" font-size="13" font-weight="400" text-anchor="start" fill="#3b3a36">โคมเพดาน · L1 ระหว่างโซฟากับทีวี · L2 เหนือโต๊ะค่อนมากลางห้อง ท้องโคมสูงจากโต๊ะ 70–80 · ฝ้าเฉียงตรงโคมสูง ~2.78 สายห้อย ~1.3 ม. ฝาครอบแบบเอียงตามฝ้า</text>
 <line x1="-368" y1="1186" x2="-344" y2="1186" stroke="#d9931f" stroke-width="2.4" stroke-dasharray="2 4" stroke-linecap="round"/>
-<text x="-300" y="1191" font-size="13" font-weight="400" text-anchor="start" fill="#3b3a36">ไฟซ่อน LED strip 24V 2700K ในรางซ่อนชิดฝ้า · ผนังฝั่งประตู 9.6 ม. + ผนังฝั่งห้องน้ำ 8.0 ม. (S1-3)</text>
+<text x="-300" y="1191" font-size="13" font-weight="400" text-anchor="start" fill="#3b3a36">ไฟซ่อน LED strip 24V 2700K ในร่องฝ้าเว้นห่างผนัง 12 ลึก 10 · ผนังฝั่งประตู 9.6 ม. (ฝ้า 3.50) + ผนังฝั่งห้องน้ำ 8.0 ม. (ฝ้า 2.30) (S1-3)</text>
 <text x="-300" y="1212" font-size="13" font-weight="400" text-anchor="start" fill="#3b3a36">ห้องน้ำ: ไฟซ่อนผนังทิศใต้ 2.0 ม. ดวงเดียวในห้อง · IP65 (S3-1) · เส้นยาว 8–9.6 ม. ป้อนไฟกลางเส้นหรือสองหัว ไฟไม่ดรอปปลายเส้น</text>
-<text x="-300" y="1233" font-size="13" font-weight="400" text-anchor="start" fill="#3b3a36">driver ไฟซ่อนวางบนฝ้าใกล้จุดป้อน ทำช่องเซอร์วิสเปิดเปลี่ยนได้ · ห้องน้ำวาง driver นอกห้องน้ำ</text>
+<text x="-300" y="1233" font-size="13" font-weight="400" text-anchor="start" fill="#3b3a36">driver ไฟซ่อนวางบนฝ้าใกล้จุดป้อน (ช่องเหนือฝ้าเฉียง 10–15 ซม.) ทำช่องเซอร์วิสเปิดเปลี่ยนได้ · ห้องน้ำวาง driver นอกห้องน้ำ</text>
 <text x="-370" y="1262" font-size="15" font-weight="600" text-anchor="start" fill="#3b3a36">ปลั๊ก · ปลั๊กคู่มีกราวด์ทุกจุด</text>
 <g transform="translate(-356 1281) scale(1.4) translate(356 -1281)"><circle cx="-356" cy="1281" r="6" fill="#e4eff8" stroke="#2f6f9f" stroke-width="1.4"/><g stroke="#2f6f9f" stroke-width="1.3"><line x1="-358.2" y1="1278" x2="-358.2" y2="1284"/><line x1="-353.8" y1="1278" x2="-353.8" y2="1284"/></g></g>
 <text x="-336" y="1286" font-size="13" font-weight="600" text-anchor="start" fill="#2f6f9f">P1</text>

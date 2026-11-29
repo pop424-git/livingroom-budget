@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -320 560 470" width="1120" height="940" font-family="Leelawadee UI, Tahoma, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -440 560 590" width="1120" height="1180" font-family="Leelawadee UI, Tahoma, sans-serif">
 <defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#8a877f" stroke-width="0.8"/></pattern></defs>
-<rect x="-70" y="-320" width="560" height="470" fill="#fbfaf6"/>
-<text x="-55" y="-292" font-size="15" font-weight="600" text-anchor="start" fill="#3b3a36">ผนังครัว ฝั่งที่ล้างจาน · มองจากในห้องไปทางทิศใต้</text>
-<text x="-55" y="-276" font-size="9" font-weight="400" text-anchor="start" fill="#8a877f">ซ้าย = ผนังฝั่งประตู · ขวา = ห้องน้ำ · ความสูงวัดจากพื้นในห้อง</text>
-<rect x="0" y="-240" width="200" height="240" fill="#ffffff" stroke="#3b3a36" stroke-width="1.2"/>
+<rect x="-70" y="-440" width="560" height="590" fill="#fbfaf6"/>
+<text x="-55" y="-412" font-size="15" font-weight="600" text-anchor="start" fill="#3b3a36">ผนังครัว ฝั่งที่ล้างจาน · มองจากในห้องไปทางทิศใต้</text>
+<text x="-55" y="-396" font-size="9" font-weight="400" text-anchor="start" fill="#8a877f">ซ้าย = ผนังฝั่งประตู · ขวา = ห้องน้ำ · ความสูงวัดจากพื้นในห้อง</text>
+<polygon points="0,0 0,-360 12,-360 12,-346.4 200,-290 200,0" fill="#ffffff" stroke="#3b3a36" stroke-width="1.2"/>
 <rect x="79" y="-200" width="100" height="100" fill="#eef3f4" stroke="#3b3a36" stroke-width="1.2"/>
 <line x1="129" y1="-100" x2="129" y2="-200" stroke="#c9c6bd" stroke-width="1"/>
 <text x="129" y="-150" font-size="7.5" font-weight="400" text-anchor="middle" fill="#8a877f">หน้าต่างครัว 100 × 100</text>
@@ -35,10 +35,13 @@
 <rect x="12" y="-210" width="36" height="40" fill="#d8d5cc" stroke="#3b3a36" stroke-width="1.2"/>
 <line x1="12" y1="-210" x2="48" y2="-170" stroke="#3b3a36" stroke-width="0.6"/>
 <text x="6" y="-225" font-size="8" font-weight="600" text-anchor="start" fill="#3b3a36">ตู้ไฟ ขอบล่าง 170 · บน 210</text>
-<rect x="190" y="-240" width="10" height="240" fill="url(#hatch)" stroke="#3b3a36" stroke-width="1"/>
+<polygon points="190,0 190,-293 200,-290 200,0" fill="url(#hatch)" stroke="#3b3a36" stroke-width="1"/>
 <rect x="74" y="-210" width="110" height="8" rx="4" fill="#efe3c6" stroke="#b89a5e" stroke-width="1" stroke-dasharray="3 2"/>
 <text x="129" y="-214" font-size="7" font-weight="400" text-anchor="middle" fill="#8a6d35">มู่ลี่ไม้ไผ่ เลยกรอบข้างละ 5</text>
-<rect x="200" y="-240" width="200" height="240" fill="#f1efe9" stroke="#3b3a36" stroke-width="1.4"/>
+<polygon points="200,0 200,-290 388,-233.6 388,-240 400,-240 400,0" fill="#f1efe9" stroke="#3b3a36" stroke-width="1.4"/>
+<rect x="2" y="-359.5" width="5" height="2.5" fill="#d9931f"/>
+<rect x="393" y="-239.5" width="5" height="2.5" fill="#d9931f"/>
+<g transform="rotate(16.7 110 -317)"><text x="110" y="-307" font-size="7" font-weight="400" text-anchor="middle" fill="#8a877f">ฝ้าเฉียง 350 → 230 · ร่องไฟซ่อนสองข้าง กว้าง 12 ลึก 10</text></g>
 <text x="330" y="-222" font-size="7.5" font-weight="400" text-anchor="middle" fill="#8a877f">ผนังห้องน้ำ (ยื่นออกมาจากผนังครัว 160)</text>
 <rect x="200" y="-205" width="90" height="205" fill="#f6f4ef" stroke="#3b3a36" stroke-width="1.2"/>
 <rect x="205" y="-200" width="80" height="200" fill="#e9d8b8" stroke="#3b3a36" stroke-width="1.2"/>
@@ -50,7 +53,7 @@
 <g transform="translate(308 -119.6) scale(1.8) translate(-308 119.6)"><rect x="302" y="-123.2" width="12" height="7.2" rx="0.8" fill="#fff1cc" stroke="#d9931f" stroke-width="1"/><line x1="308" y1="-116" x2="308" y2="-123.2" stroke="#d9931f" stroke-width="0.6"/></g>
 <text x="322" y="-121" font-size="8" font-weight="600" text-anchor="start" fill="#d9931f">S3 Tuya 2 ช่อง สูง 120</text><text x="322" y="-111" font-size="8" font-weight="400" text-anchor="start" fill="#3b3a36">1 ไฟซ่อนห้องน้ำ</text><text x="322" y="-101" font-size="8" font-weight="400" text-anchor="start" fill="#3b3a36">2 พัดลมดูดอากาศ</text>
 <line x1="-15" y1="0" x2="415" y2="0" stroke="#3b3a36" stroke-width="2"/>
-<text x="404" y="-236" font-size="8" font-weight="400" text-anchor="start" fill="#8a877f">ฝ้า 240</text>
+<text x="404" y="-226" font-size="8" font-weight="400" text-anchor="start" fill="#8a877f">ฝ้า 230</text>
 <line x1="-22" y1="-97" x2="-12" y2="-97" stroke="#3b3a36" stroke-width="0.8"/>
 <text x="-25" y="-94" font-size="8" font-weight="400" text-anchor="end" fill="#3b3a36">97</text>
 <line x1="-22" y1="-110" x2="-12" y2="-110" stroke="#3b3a36" stroke-width="0.8"/>
@@ -59,12 +62,14 @@
 <text x="-25" y="-167" font-size="8" font-weight="400" text-anchor="end" fill="#3b3a36">170</text>
 <line x1="-22" y1="-200" x2="-12" y2="-200" stroke="#3b3a36" stroke-width="0.8"/>
 <text x="-25" y="-197" font-size="8" font-weight="400" text-anchor="end" fill="#3b3a36">200</text>
-<line x1="-22" y1="-240" x2="-12" y2="-240" stroke="#3b3a36" stroke-width="0.8"/>
-<text x="-25" y="-237" font-size="8" font-weight="400" text-anchor="end" fill="#3b3a36">240</text>
-<line x1="-17" y1="0" x2="-17" y2="-240" stroke="#3b3a36" stroke-width="0.6"/>
+<line x1="-22" y1="-230" x2="-12" y2="-230" stroke="#3b3a36" stroke-width="0.8"/>
+<text x="-25" y="-227" font-size="8" font-weight="400" text-anchor="end" fill="#3b3a36">230</text>
+<line x1="-22" y1="-350" x2="-12" y2="-350" stroke="#3b3a36" stroke-width="0.8"/>
+<text x="-25" y="-347" font-size="8" font-weight="400" text-anchor="end" fill="#3b3a36">350</text>
+<line x1="-17" y1="0" x2="-17" y2="-350" stroke="#3b3a36" stroke-width="0.6"/>
 <g><line x1="0" y1="28" x2="68" y2="28" stroke="#3b3a36" stroke-width="0.9"/><line x1="-5" y1="33" x2="5" y2="23" stroke="#3b3a36" stroke-width="1.3"/><line x1="63" y1="33" x2="73" y2="23" stroke="#3b3a36" stroke-width="1.3"/><text x="34" y="19" font-size="10" font-weight="500" text-anchor="middle" fill="#3b3a36">68</text></g><g><line x1="68" y1="28" x2="190" y2="28" stroke="#3b3a36" stroke-width="0.9"/><line x1="63" y1="33" x2="73" y2="23" stroke="#3b3a36" stroke-width="1.3"/><line x1="185" y1="33" x2="195" y2="23" stroke="#3b3a36" stroke-width="1.3"/><text x="129" y="19" font-size="10" font-weight="500" text-anchor="middle" fill="#3b3a36">122</text></g><g><line x1="200" y1="28" x2="290" y2="28" stroke="#3b3a36" stroke-width="0.9"/><line x1="195" y1="33" x2="205" y2="23" stroke="#3b3a36" stroke-width="1.3"/><line x1="285" y1="33" x2="295" y2="23" stroke="#3b3a36" stroke-width="1.3"/><text x="245" y="19" font-size="10" font-weight="500" text-anchor="middle" fill="#3b3a36">วงกบ 90</text></g><g><line x1="290" y1="28" x2="400" y2="28" stroke="#3b3a36" stroke-width="0.9"/><line x1="285" y1="33" x2="295" y2="23" stroke="#3b3a36" stroke-width="1.3"/><line x1="395" y1="33" x2="405" y2="23" stroke="#3b3a36" stroke-width="1.3"/><text x="345" y="19" font-size="10" font-weight="500" text-anchor="middle" fill="#3b3a36">110</text></g>
 <text x="-55" y="70" font-size="8" font-weight="400" text-anchor="start" fill="#3b3a36">· ผนังนี้ไม่มีไฟซ่อน (ไฟซ่อนในห้องอยู่แค่ผนังยาวสองด้าน) · ไฟซ่อนห้องน้ำอยู่หลังผนังห้องน้ำ ชิดผนังทิศใต้</text>
 <text x="-55" y="84" font-size="8" font-weight="400" text-anchor="start" fill="#3b3a36">· ไม่มีปลั๊กบนเคาน์เตอร์ · P3 ปลั๊กคู่จุดเดียวของครัว: ช่องล่างตู้เย็นเสียบค้าง ช่องบนไมโครเวฟ/กาต้มน้ำ · ลิ้นชักย้ายไปช่องซ้าย ซิงก์ช่องขวาโล่ง ท่อน้ำเข้า-ทิ้งเจาะผ่านแผ่นหลังตู้ฝั่งห้องน้ำ</text>
 <text x="-55" y="98" font-size="8" font-weight="400" text-anchor="start" fill="#3b3a36">· หน้าต่างครัวขอบล่าง 100 พ้นเคาน์เตอร์ 85 ได้ 15 ซม. · ที่คว่ำจานสูงเกิน 15 จะบังขอบล่างหน้าต่างนิดหน่อย</text>
-<text x="-55" y="124" font-size="10" font-weight="400" text-anchor="start" fill="#3b3a36">รูปด้านภายใน ผนังครัว · 22 พ.ย. 2026</text>
+<text x="-55" y="124" font-size="10" font-weight="400" text-anchor="start" fill="#3b3a36">รูปด้านภายใน ผนังครัว · ฝ้าเฉียง 29 พ.ย. 2026</text>
 </svg>

@@ -6,10 +6,12 @@
  * north (the sofa) on the right at 960. Vertical is height above the finished
  * room floor, via up().
  */
-import { FONT, dimH, text, svgDoc } from "./lib.mjs";
+import { CEILING, FONT, dimH, text, svgDoc } from "./lib.mjs";
 
 const L = 960;
-const CEIL = 240;
+// The sloped ceiling meets this wall level, at its low side; the toilet's flat ceiling matches.
+const CEIL = CEILING.lo;
+const SLOT = CEIL + CEILING.depth;
 const up = (h) => -h;
 
 const ink = "#3b3a36";
@@ -33,18 +35,22 @@ const label = (x, h, lines, { anchor = "start", fill = pw } = {}) =>
 // Wall face.
 parts.push(rect(0, 0, L, CEIL, `fill="#ffffff" stroke="${ink}" stroke-width="1.6"`));
 parts.push(`<line x1="-30" y1="0" x2="${L + 30}" y2="0" stroke="${ink}" stroke-width="2.4"/>`);
-parts.push(text(L + 8, up(CEIL) + 5, "ฝ้า 240", { size: 12, fill: soft, anchor: "start" }));
+parts.push(text(L + 8, up(CEIL) + 5, `ฝ้า ${CEIL}`, { size: 12, fill: soft, anchor: "start" }));
+parts.push(text(L + 8, up(CEIL) + 20, "ฝั่งต่ำ", { size: 11, fill: soft, anchor: "start" }));
 
 // The toilet box stands in front of this wall at its south end: 0–160.
 parts.push(rect(0, 0, 160, CEIL, `fill="#efede7" stroke="${ink}" stroke-width="1.4"`));
 parts.push(rect(0, 0, 61, 85, furn));
 parts.push(text(80, up(150), "ผนังห้องน้ำ", { size: 13, fill: soft }));
 parts.push(text(80, up(132), "(ไม่มีปลั๊ก)", { size: 11, fill: soft }));
+parts.push(text(80, up(CEIL) + 16, `ฝ้าเรียบ ${CEILING.bath}`, { size: 11, fill: soft }));
 parts.push(text(30, up(45), "เคาน์เตอร์", { size: 10, fill: soft }));
 
 // Hidden strip along the top, from the toilet partition to the north corner.
-parts.push(`<line x1="166" y1="${up(CEIL - 5)}" x2="${L - 4}" y2="${up(CEIL - 5)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
-parts.push(text(560, up(CEIL - 5) + 18, "ไฟซ่อนชิดฝ้า", { size: 12, fill: lamp }));
+// It sits in the slot between the ceiling's edge and the wall, up to the rafters at 240.
+parts.push(`<rect x="160" y="${up(SLOT)}" width="${L - 160}" height="${CEILING.depth}" fill="#fff6e0" stroke="${faint}" stroke-width="1"/>`);
+parts.push(`<line x1="166" y1="${up(SLOT - 3)}" x2="${L - 4}" y2="${up(SLOT - 3)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
+parts.push(text(560, up(CEIL) + 18, "ไฟซ่อนในร่องฝ้า เว้นห่างผนัง 12 ลึกถึงใต้จันทัน 240", { size: 12, fill: lamp }));
 
 // Symbols are drawn larger than life so they read at a glance.
 const big = (cx, cyUp, k, body) => `<g transform="translate(${cx} ${cyUp}) scale(${k}) translate(${-cx} ${-cyUp})">${body}</g>`;
@@ -77,7 +83,7 @@ parts.push(text(800, up(55), "โซฟา 280", { size: 11, fill: soft }));
 parts.push(text(800, up(140), "ไม่มีปลั๊กหลังโซฟา", { size: 11, fill: soft }));
 
 // Height scale.
-for (const h of [40, 60, 70, 240]) {
+for (const h of [40, 60, 70, CEIL]) {
   parts.push(`<line x1="-26" y1="${up(h)}" x2="-14" y2="${up(h)}" stroke="${ink}" stroke-width="1"/>`);
   parts.push(text(-30, up(h) + 4, String(h), { size: 12, anchor: "end" }));
 }
@@ -91,6 +97,6 @@ parts.push(dimH(617, L, 40, "343"));
 
 parts.push(text(-60, 120, "· ปลั๊กผนังนี้มี 2 จุด: P4 กึ่งกลางปลายโต๊ะกินข้าว · P5 กึ่งกลางหลังอาร์มแชร์", { size: 13.5, anchor: "start" }));
 parts.push(text(-60, 144, "· P4 สูง 60 = ต่ำกว่าท็อปโต๊ะ (70) 10 ซม. มองไม่เห็นเหนือโต๊ะ แต่ล้วงมือใต้ขอบโต๊ะเสียบได้ไม่ต้องก้มมุด", { size: 13.5, anchor: "start" }));
-parts.push(text(-60, 186, "รูปด้านภายใน ผนังฝั่งโซฟา-ห้องน้ำ · 22 พ.ย. 2026", { size: 16, anchor: "start" }));
+parts.push(text(-60, 186, "รูปด้านภายใน ผนังฝั่งโซฟา-ห้องน้ำ · ฝ้าเฉียง 29 พ.ย. 2026", { size: 16, anchor: "start" }));
 
 export const wallWest = svgDoc({ x: -80, y: -340, w: 1140, h: 560, body: parts.join("\n"), font: FONT });

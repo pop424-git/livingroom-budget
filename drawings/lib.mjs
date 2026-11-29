@@ -45,6 +45,26 @@ ${body}
 }
 
 /**
+ * The room's ceiling, shared by the section and the wall elevations.
+ *
+ * It slopes with the roof, one way across the 400 width: 350 at the door wall
+ * (x = 0, under the ridge) down to 230 at the sofa wall (x = 400). Along each
+ * long wall the board stops 12 short, leaving a slot 10 deep up to the rafters
+ * for the hidden LED strip. At the sofa wall the rafters sit on the wall head
+ * at 240, which is why the ceiling comes down to 230 there: the slot needs the
+ * depth. The toilet has its own flat ceiling at 230.
+ */
+export const CEILING = {
+  hi: 350,
+  lo: 230,
+  slot: 12, // gap between board edge and wall
+  depth: 10, // slot depth above the board
+  bath: 230,
+  /** Ceiling height at x across the room, 0 at the door wall. */
+  at: (x) => 350 - ((350 - 230) * x) / 400,
+};
+
+/**
  * Steps at each end of the engawa, shared by every drawing.
  *
  * Three treads, so four risers share the 45 drop from deck to ground. Each

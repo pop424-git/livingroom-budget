@@ -6,10 +6,12 @@
  * Vertical: height above the finished room floor, drawn upwards via up().
  * The lower half of the sheet is an enlarged face of the switch stack.
  */
-import { FONT, dimH, text, svgDoc } from "./lib.mjs";
+import { CEILING, FONT, dimH, text, svgDoc } from "./lib.mjs";
 
 const L = 960;
-const CEIL = 240;
+// The sloped ceiling meets this wall level, at its high side.
+const CEIL = CEILING.hi;
+const SLOT = CEIL + CEILING.depth;
 const up = (h) => -h;
 const X = (planY) => L - planY;
 
@@ -22,19 +24,21 @@ const pw = "#2f6f9f";
 const pwFill = "#e4eff8";
 
 const parts = [];
-parts.push(`<rect x="-80" y="-340" width="1140" height="1010" fill="#fbfaf6"/>`);
+parts.push(`<rect x="-80" y="-470" width="1140" height="1140" fill="#fbfaf6"/>`);
 
-parts.push(text(-60, -300, "ผนังยาวฝั่งประตู · มองจากในห้องออกไปทางระเบียง", { size: 24, weight: 600, anchor: "start" }));
-parts.push(text(-60, -274, "ซ้าย = ทิศเหนือ (ฝั่งทีวี) · ขวา = ทิศใต้ (ฝั่งครัว) · ความสูงวัดจากพื้นในห้อง", { size: 14, fill: soft, anchor: "start" }));
+parts.push(text(-60, -430, "ผนังยาวฝั่งประตู · มองจากในห้องออกไปทางระเบียง", { size: 24, weight: 600, anchor: "start" }));
+parts.push(text(-60, -404, "ซ้าย = ทิศเหนือ (ฝั่งทีวี) · ขวา = ทิศใต้ (ฝั่งครัว) · ความสูงวัดจากพื้นในห้อง", { size: 14, fill: soft, anchor: "start" }));
 
 // Wall face, floor and ceiling.
 parts.push(`<rect x="0" y="${up(CEIL)}" width="${L}" height="${CEIL}" fill="#ffffff" stroke="${ink}" stroke-width="1.6"/>`);
 parts.push(`<line x1="-30" y1="0" x2="${L + 30}" y2="0" stroke="${ink}" stroke-width="2.4"/>`);
-parts.push(text(L + 8, up(CEIL) + 5, "ฝ้า 240", { size: 12, fill: soft, anchor: "start" }));
+parts.push(text(L + 8, up(CEIL) + 5, `ฝ้า ${CEIL}`, { size: 12, fill: soft, anchor: "start" }));
+parts.push(text(L + 8, up(CEIL) + 20, "ฝั่งสูง", { size: 11, fill: soft, anchor: "start" }));
 
-// Hidden strip along the top of the wall.
-parts.push(`<line x1="4" y1="${up(CEIL - 5)}" x2="${L - 4}" y2="${up(CEIL - 5)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
-parts.push(text(480, up(CEIL - 5) + 18, "ไฟซ่อนชิดฝ้า ตลอดแนวผนัง", { size: 12, fill: lamp }));
+// Hidden strip in the slot between the ceiling's edge and the wall, above the ceiling line.
+parts.push(`<rect x="0" y="${up(SLOT)}" width="${L}" height="${CEILING.depth}" fill="#fff6e0" stroke="${faint}" stroke-width="1"/>`);
+parts.push(`<line x1="4" y1="${up(SLOT - 3)}" x2="${L - 4}" y2="${up(SLOT - 3)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
+parts.push(text(480, up(CEIL) + 18, "ไฟซ่อนในร่องฝ้า เว้นห่างผนัง 12 ลึก 10 · ตลอดแนวผนัง", { size: 12, fill: lamp }));
 
 // Sliding door: opening 340–620 in plan, which mirrors to the same span here; 200 high, four panels.
 const d0 = X(620);
@@ -111,7 +115,7 @@ parts.push(label(sx - 17, 40, ["P2 ปลั๊กคู่", "ใต้สว�
 
 
 // Heights, on a scale at the left.
-for (const h of [40, 95, 120, 200, 240]) {
+for (const h of [40, 95, 120, 200, CEIL]) {
   parts.push(`<line x1="-26" y1="${up(h)}" x2="-14" y2="${up(h)}" stroke="${ink}" stroke-width="1"/>`);
   parts.push(text(-30, up(h) + 4, String(h), { size: 12, anchor: "end" }));
 }
@@ -181,6 +185,6 @@ const notes = [
   "ด้านนอกผนังนี้ บนระเบียง: S4 สวิตช์ 2 ทางธรรมดา สูง 120 หลัง S2 · P6 ปลั๊กคู่ใต้ S4 สูง 100 ฝาสปริงกันน้ำสาด",
 ];
 notes.forEach((t, i) => parts.push(text(-60, ny + i * 22, "· " + t, { size: 13.5, anchor: "start", fill: i ? ink : "#b3412c" })));
-parts.push(text(-60, ny + notes.length * 22 + 30, "รูปด้านภายใน ผนังฝั่งประตู · 22 พ.ย. 2026", { size: 16, anchor: "start" }));
+parts.push(text(-60, ny + notes.length * 22 + 30, "รูปด้านภายใน ผนังฝั่งประตู · ฝ้าเฉียง 29 พ.ย. 2026", { size: 16, anchor: "start" }));
 
-export const wallEast = svgDoc({ x: -80, y: -340, w: 1140, h: 1010, body: parts.join("\n"), font: FONT });
+export const wallEast = svgDoc({ x: -80, y: -470, w: 1140, h: 1140, body: parts.join("\n"), font: FONT });

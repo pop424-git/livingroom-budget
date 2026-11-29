@@ -7,10 +7,13 @@
  * The toilet's north partition stands 160 in front of the kitchen wall on the
  * west half, so it is drawn as the nearer plane.
  */
-import { FONT, dimH, text, svgDoc } from "./lib.mjs";
+import { CEILING, FONT, dimH, text, svgDoc } from "./lib.mjs";
 
 const W = 400;
-const CEIL = 240;
+// The ceiling slopes across this gable wall, high at the door wall (x = 0)
+// and low at the sofa wall, with a slot notch at each end for the hidden strip.
+const { at, slot, depth } = CEILING;
+const CEIL = CEILING.hi;
 const up = (h) => -h;
 
 const ink = "#3b3a36";
@@ -22,18 +25,20 @@ const pw = "#2f6f9f";
 const pwFill = "#e4eff8";
 
 const parts = [];
-const box = { x: -70, y: -320, w: 560, h: 470 };
+const box = { x: -70, y: -440, w: 560, h: 590 };
 parts.push(`<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" fill="#fbfaf6"/>`);
 
-parts.push(text(-55, -292, "ผนังครัว ฝั่งที่ล้างจาน · มองจากในห้องไปทางทิศใต้", { size: 15, weight: 600, anchor: "start" }));
-parts.push(text(-55, -276, "ซ้าย = ผนังฝั่งประตู · ขวา = ห้องน้ำ · ความสูงวัดจากพื้นในห้อง", { size: 9, fill: soft, anchor: "start" }));
+parts.push(text(-55, -412, "ผนังครัว ฝั่งที่ล้างจาน · มองจากในห้องไปทางทิศใต้", { size: 15, weight: 600, anchor: "start" }));
+parts.push(text(-55, -396, "ซ้าย = ผนังฝั่งประตู · ขวา = ห้องน้ำ · ความสูงวัดจากพื้นในห้อง", { size: 9, fill: soft, anchor: "start" }));
 
 const rect = (x, h0, w, h, attrs) => `<rect x="${x}" y="${up(h0 + h)}" width="${w}" height="${h}" ${attrs}/>`;
+/** Polygon from [x, height] points. */
+const poly = (pts, attrs) => `<polygon points="${pts.map(([x, h]) => `${x},${up(h)}`).join(" ")}" ${attrs}/>`;
 const label = (x, h, lines, { anchor = "start", fill = pw } = {}) =>
   lines.map((t, i) => text(x, up(h) + 3 + i * 10, t, { size: 8, weight: i ? 400 : 600, anchor, fill: i ? ink : fill })).join("");
 
-// Kitchen wall, 0–190, the far plane.
-parts.push(rect(0, 0, 200, CEIL, `fill="#ffffff" stroke="${ink}" stroke-width="1.2"`));
+// Kitchen wall, 0–190, the far plane, up to the sloped ceiling; the slot at the door wall cuts up to 360.
+parts.push(poly([[0, 0], [0, CEILING.hi + depth], [slot, CEILING.hi + depth], [slot, at(slot)], [200, at(200)], [200, 0]], `fill="#ffffff" stroke="${ink}" stroke-width="1.2"`));
 
 // Kitchen window 100 × 100 centred on the counter, sill 100, with room each
 // side and above for a bamboo roll blind.
@@ -86,14 +91,20 @@ parts.push(`<line x1="12" y1="${up(210)}" x2="48" y2="${up(170)}" stroke="${ink}
 parts.push(label(6, 228, ["ตู้ไฟ ขอบล่าง 170 · บน 210"], { fill: ink }));
 
 // Toilet partition end, 190–200.
-parts.push(rect(190, 0, 10, CEIL, `fill="url(#hatch)" stroke="${ink}" stroke-width="1"`));
+parts.push(poly([[190, 0], [190, at(190)], [200, at(200)], [200, 0]], `fill="url(#hatch)" stroke="${ink}" stroke-width="1"`));
 
 // Bamboo roll blind over the window head, 5 past each side.
 parts.push(rect(74, 202, 110, 8, `rx="4" fill="#efe3c6" stroke="#b89a5e" stroke-width="1" stroke-dasharray="3 2"`));
 parts.push(text(129, up(214), "มู่ลี่ไม้ไผ่ เลยกรอบข้างละ 5", { size: 7, fill: "#8a6d35" }));
 
 // Toilet's north partition, the nearer plane, 200–400 with its door 205–285.
-parts.push(rect(200, 0, 200, CEIL, `fill="#f1efe9" stroke="${ink}" stroke-width="1.4"`));
+parts.push(poly([[200, 0], [200, at(200)], [W - slot, at(W - slot)], [W - slot, CEILING.lo + depth], [W, CEILING.lo + depth], [W, 0]], `fill="#f1efe9" stroke="${ink}" stroke-width="1.4"`));
+// The hidden strips run along the long walls, so here they show end on, one in each slot.
+for (const x of [2, W - 7]) parts.push(rect(x, (x < 100 ? CEILING.hi : CEILING.lo) + depth - 3, 5, 2.5, `fill="${lamp}"`));
+{
+  const rot = ((Math.atan((CEILING.hi - CEILING.lo) / W) * 180) / Math.PI).toFixed(1);
+  parts.push(`<g transform="rotate(${rot} 110 ${up(at(110))})">${text(110, up(at(110)) + 10, `ฝ้าเฉียง ${CEILING.hi} → ${CEILING.lo} · ร่องไฟซ่อนสองข้าง กว้าง ${slot} ลึก ${depth}`, { size: 7, fill: soft })}</g>`);
+}
 parts.push(text(330, up(222), "ผนังห้องน้ำ (ยื่นออกมาจากผนังครัว 160)", { size: 7.5, fill: soft }));
 // Frame ~5 each side around an 80 uPVC leaf: light oak grain, two
 // aluminium grooves on the latch side, round knob.
@@ -110,10 +121,10 @@ parts.push(label(322, 124, ["S3 Tuya 2 ช่อง สูง 120", "1 ไฟซ
 
 // Floor and ceiling.
 parts.push(`<line x1="-15" y1="0" x2="${W + 15}" y2="0" stroke="${ink}" stroke-width="2"/>`);
-parts.push(text(W + 4, up(CEIL) + 4, "ฝ้า 240", { size: 8, fill: soft, anchor: "start" }));
+parts.push(text(W + 4, up(CEILING.lo) + 4, `ฝ้า ${CEILING.lo}`, { size: 8, fill: soft, anchor: "start" }));
 
 // Height scale.
-for (const h of [97, 110, 170, 200, 240]) {
+for (const h of [97, 110, 170, 200, CEILING.lo, CEIL]) {
   parts.push(`<line x1="-22" y1="${up(h)}" x2="-12" y2="${up(h)}" stroke="${ink}" stroke-width="0.8"/>`);
   parts.push(text(-25, up(h) + 3, String(h), { size: 8, anchor: "end" }));
 }
@@ -128,7 +139,7 @@ parts.push(dims);
 parts.push(text(-55, 70, "· ผนังนี้ไม่มีไฟซ่อน (ไฟซ่อนในห้องอยู่แค่ผนังยาวสองด้าน) · ไฟซ่อนห้องน้ำอยู่หลังผนังห้องน้ำ ชิดผนังทิศใต้", { size: 8, anchor: "start" }));
 parts.push(text(-55, 84, "· ไม่มีปลั๊กบนเคาน์เตอร์ · P3 ปลั๊กคู่จุดเดียวของครัว: ช่องล่างตู้เย็นเสียบค้าง ช่องบนไมโครเวฟ/กาต้มน้ำ · ลิ้นชักย้ายไปช่องซ้าย ซิงก์ช่องขวาโล่ง ท่อน้ำเข้า-ทิ้งเจาะผ่านแผ่นหลังตู้ฝั่งห้องน้ำ", { size: 8, anchor: "start" }));
 parts.push(text(-55, 98, "· หน้าต่างครัวขอบล่าง 100 พ้นเคาน์เตอร์ 85 ได้ 15 ซม. · ที่คว่ำจานสูงเกิน 15 จะบังขอบล่างหน้าต่างนิดหน่อย", { size: 8, anchor: "start" }));
-parts.push(text(-55, 124, "รูปด้านภายใน ผนังครัว · 22 พ.ย. 2026", { size: 10, anchor: "start" }));
+parts.push(text(-55, 124, "รูปด้านภายใน ผนังครัว · ฝ้าเฉียง 29 พ.ย. 2026", { size: 10, anchor: "start" }));
 
 const defs = `<pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${soft}" stroke-width="0.8"/></pattern>`;
 
