@@ -38,6 +38,12 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
     )
     .reduce(addRange, ZERO);
 
+  // Same items the ค้างจ่าย total adds up, in list order.
+  const unpaidItems = categories
+    .filter((category) => category.is_included)
+    .flatMap((category) => category.items)
+    .filter((item) => item.is_included && !item.is_paid);
+
   const allItems = categories.flatMap((category) => category.items);
   const missingPrice = allItems.filter((item) => item.amount_min === 0).length;
   const paidCount = allItems.filter((item) => item.is_paid).length;
@@ -121,6 +127,28 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
             className="col-span-2 border-t border-line sm:col-span-1 sm:border-t-0 sm:border-l"
           />
         </dl>
+
+        {unpaidItems.length > 0 && (
+          <div className="border-t border-line px-4 py-3 sm:px-6">
+            <p className={labelClass}>ค้างจ่าย · {unpaidItems.length} รายการ</p>
+            <ul className="mt-2 grid gap-x-8 sm:grid-cols-2">
+              {unpaidItems.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-baseline gap-2 py-0.5 text-xs leading-5"
+                >
+                  <span className="text-muted" aria-hidden>
+                    -
+                  </span>
+                  <span className="min-w-0 flex-1 text-ink">{item.name}</span>
+                  <span className="tnum shrink-0 text-muted">
+                    {formatRange(itemRange(item))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </>
   );
