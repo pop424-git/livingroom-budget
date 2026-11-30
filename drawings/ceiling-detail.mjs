@@ -13,7 +13,6 @@ const soft = "#8a877f";
 const red = "#c0453a";
 const steel = "#c8763a"; // the orange-painted roof steel
 const board = "#f4f2ec";
-const dark = "#4a4741";
 
 // Estimates, to replace with site measurements.
 const RAFTER = 10; // box section depth
@@ -91,10 +90,11 @@ function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins
     g.push(`<polygon points="${poly([[cx0, under(cx0)], [cx1, under(cx1)], [cx1, under(cx1) - back], [cx0, under(cx0) - back]])}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
     const rx = side === "door" ? edge : edge - BOARD;
     g.push(`<rect x="${X(rx)}" y="${Y(top - back)}" width="${BOARD * K}" height="${(top - back - at(edge)) * K}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
-    // Dark paint inside the slot.
-    const ix = side === "door" ? edge : edge - BOARD;
-    g.push(`<line x1="${X(ix) - dir * 1.5}" y1="${Y(top - back) + 1}" x2="${X(ix) - dir * 1.5}" y2="${Y(at(edge)) - 1}" stroke="${dark}" stroke-width="3"/>`);
-    g.push(`<line x1="${X(cx0)}" y1="${Y(under(cx0) - back) + 1.5}" x2="${X(cx1)}" y2="${Y(under(cx1) - back) + 1.5}" stroke="${dark}" stroke-width="3"/>`);
+    // Ledge on into the slot, stopping short of the wall, and its lip.
+    const l0 = face + dir * CEILING.opening;
+    const l1 = l0 + dir * BOARD;
+    const lipTop = at(l0) + back + CEILING.lip;
+    g.push(`<polygon points="${poly([[l0, at(l0)], [edge, at(edge)], [edge, at(edge) + back], [l1, at(l1) + back], [l1, lipTop], [l0, lipTop]])}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
   }
 
   // C-line profiles across the rafters, each on a hanger up to the rafter.
@@ -205,13 +205,13 @@ const sofa = panel({
     { h: lo, x: ROOF.width - slot, label: `${m(lo)} ระดับฝ้าที่แนวผนัง`, color: soft },
   ],
   notes: [
-    { x: ROOF.width - 66, h: 222, to: [ROOF.width - 5, under(ROOF.width - 5) - 2], label: ["หลังร่องคือใต้จันทันพอดี", "ฝ้าฝั่งนี้เลยต้องลงมาที่ 2.30", "ทาสีเข้มด้านใน ปิดด้านหลังร่อง"] },
+    { x: ROOF.width - 66, h: 222, to: [ROOF.width - 5, under(ROOF.width - 5) - 2], label: ["หลังร่องคือใต้จันทันพอดี", "ฝ้าฝั่งนี้เลยต้องลงมาที่ 2.30", "ทาขาวด้านใน ปิดด้านหลังร่อง"] },
   ],
 });
 
 const notes = [
   [`ฝ้าแขวนขนานกับจันทัน ต่ำกว่าใต้จันทัน ${CEILING.drop} ซม. เท่ากันตลอดแนว: ตัวแขวนยาวเท่ากันทุกตัว · เหนือแผ่นฝ้าเหลือ ~${Math.round(CEILING.drop - BOARD / cos)} พอแค่ C-line กับตัวแขวน`, ink],
-  ["ขอบฝ้าริมร่องไฟทำตั้งดิ่ง ห้ามทำตั้งฉากกับแผ่นฝ้า · อุปกรณ์ไฟในร่องดูรูปรายละเอียดร่องไฟ", ink],
+  [`ขอบฝ้าริมร่องไฟทำตั้งดิ่ง ห้ามทำตั้งฉากกับแผ่นฝ้า · ตีนขอบฝ้ายื่นเข้าร่องเหลือช่อง ${CEILING.opening} แล้วพับขึ้น ${CEILING.lip} · ไฟในร่องดูรูปรายละเอียดร่องไฟ`, ink],
   ["ไม่ใส่ฉนวนบนฝ้า (29 พ.ย.) ใช้โฟม PU ของหลังคาแทน · ฉนวนม้วนที่มีเอาไปใส่หน้าจั่วฝั่งห้องน้ำ", ink],
   ["ตัวแดง = ยังไม่ได้วัด ประมาณจากรูป · ความสูงจากพื้นตามแบบฝ้า (CEILING) และหลังคาในรูปตัด", red],
   ["คานเหล็กเทาที่วิ่งตามยาวใต้จันทันยังไม่อยู่ในรูปนี้: วัดก่อนตีโครง ถ้าท้องคานต่ำกว่าหลังแผ่นฝ้า ต้องลดฝ้าหรือทำกล่องหุ้มคาน", red],

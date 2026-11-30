@@ -71,10 +71,11 @@ export const ROOF = {
  * every hanger is the same length: 355 at the door wall down to 230 at the sofa
  * wall. Along each long wall the board stops 12 short, leaving a slot whose
  * back is the rafters' underside, so the board edge turns up a return as deep
- * as the drop. The return stays plumb; a 135 degree aluminium angle near its
- * top carries a COB strip aimed 45 degrees down across onto the wall (see
- * light-slot.mjs). The toilet has its own flat
- * ceiling at 230.
+ * as the drop. The return stays plumb. At its foot the board runs on into the
+ * slot as a ledge, leaving a 6 opening at the wall, and turns up a 3 lip; a
+ * COB strip lies on the ledge along the ceiling's slope, hidden behind the lip,
+ * and lights the white inside of the slot, which throws it back down the wall
+ * (see light-slot.mjs). The toilet has its own flat ceiling at 230.
  */
 const DROP = 10;
 export const CEILING = {
@@ -83,6 +84,9 @@ export const CEILING = {
   lo: WALL_HEAD - DROP,
   slot: 12, // gap between board edge and wall
   depth: DROP, // height of the board's edge return; hi + depth and lo + depth are the rafters at each wall
+  opening: 6, // the ledge stops this far from the wall
+  lip: 3, // upstand at the ledge's end, above the ledge; just tall enough that the strip's lowest ray over it lands on the slot back, not the wall
+  strip: 1.8, // strip centre from the return
   bath: 230,
   /** Ceiling height at x across the room, 0 at the door wall. */
   at: (x) => ROOF.under(x) - DROP,

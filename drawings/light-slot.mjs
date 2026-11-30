@@ -1,241 +1,155 @@
 /**
- * Close-up of the hidden light slot along both long walls, at 20× and 80×.
+ * Close-up of the hidden light slot along both long walls, at 26×.
  *
- * The board's edge return is plumb. A stock 135° aluminium angle sits near its
- * top: one leg hangs flat on the return's slot side and is screwed through,
- * the other rises towards the wall at 45°. A bare COB strip under that leg
- * aims 45° down at the wall, face down so dust does not settle on it.
+ * The board's edge return is plumb and runs up to the slot back under the
+ * rafters. At its foot the board carries on into the slot as a ledge, stopping
+ * CEILING.opening short of the wall, and turns up a lip CEILING.lip tall. A
+ * COB strip lies on the ledge along the ceiling's slope, CEILING.strip from the
+ * return, so the ledge and lip hide it from everywhere in the room. It lights
+ * the slot back and the top of the wall; the inside is painted matt white and
+ * throws the light back down the wall.
  *
- * The light figures come from a 2D model of a long strip with a Lambertian
- * spread (wall irradiance ~ cos(beta - aim) * cos^2(beta) / d), so they compare
- * options rather than predict lux.
+ * The lip height is set by one ray: the lowest one from the strip that clears
+ * the lip. If it lands on the wall, the wall shows a hard shadow line where
+ * direct light starts; if it lands on the slot back, the wall gets only
+ * reflected light and stays even. CEILING.lip puts it just onto the slot back.
  */
-import { CEILING, ROOF, svgDoc, text, dimH, dimV } from "./lib.mjs";
+import { CEILING, ROOF, svgDoc, text } from "./lib.mjs";
 
 const ink = "#2f2e2b";
 const soft = "#8a877f";
-const lamp = "#d9931f";
-const alu = "#8d949b";
-const dark = "#4a4741";
-const spacerC = "#3a6aa8";
-const boardFill = "#f4f2ec";
-const glow = "#ffc85a";
+const steel = "#d9a27a";
+const board = "#f7f5f0";
+const lamp = "#e08a1e";
+const glow = "#ffcf6b";
+const ledgeFill = "#f6b98a";
 
-const K = 20;
+const K = 26; // drawing units per centimetre
 const BOARD = 0.9;
-const BAR = 2;
-const BAR_T = 0.2;
-const TILT = 45;
-const EYE = 160;
-const s = (ROOF.ridge - ROOF.wallHead) / ROOF.width;
-const back = BOARD / Math.cos(Math.atan(s));
-const under = ROOF.under;
-const { slot, at } = CEILING;
-const closure = (x) => under(x) - back;
-const t = (TILT * Math.PI) / 180;
+const STRIP_W = 1.2; // a strip 8 mm wide, drawn a little wider to read
+const STRIP_T = 0.35;
+const { slot, opening, lip, strip } = CEILING;
+const T = BOARD / Math.cos(Math.atan((ROOF.ridge - ROOF.wallHead) / ROOF.width)); // board depth, plumb
 
-/** Where the angle and strip sit at one wall, and what the strip does. */
-export function slotAngle(side) {
-  const dir = side === "door" ? 1 : -1;
-  const face = side === "door" ? 0 : ROOF.width;
-  const edge = face + dir * slot;
-  const sp = 0;
-  const u = [-dir * Math.sin(t), Math.cos(t)]; // rising leg, from the joint towards the wall
-  const n = [-dir * Math.cos(t), -Math.sin(t)]; // out of its underside
-  const half = BAR_T / 2;
-  const legX = edge - dir * half;
-  const reachUp = BAR * Math.cos(t);
-  const jH = Math.min(closure(edge), closure(edge - dir * BAR * Math.sin(t))) - 0.5 - reachUp;
-  const joint = [legX, jH];
-  const tip = [legX + u[0] * BAR, jH + u[1] * BAR];
-  const foot = [legX, jH - BAR];
-  const bot = foot;
-  const top = tip;
-  const mid = [joint[0] + u[0] * BAR * 0.55, joint[1] + u[1] * BAR * 0.55];
-  const led = [mid[0] + n[0] * (half + 0.2), mid[1] + n[1] * (half + 0.2)];
-  const d = Math.abs(led[0] - face);
-  const E = (h) => {
-    const b = Math.atan2(led[1] - h, d);
-    const c = Math.cos(b - t);
-    return c > 0 ? (c * Math.cos(b) ** 2) / d : 0;
-  };
-  const drop = led[1] - EYE;
-  const dPlane = drop * Math.tan(t);
-  const e = Math.abs(edge - led[0]);
-  const dCorner = (drop * e) / (led[1] - at(edge));
-  const reach = Math.min(dPlane, dCorner) + d;
-  // The sightline that limits it: through the return's corner or along the strip's plane.
-  const viaCorner = dCorner < dPlane;
-  const bTop = -Math.atan2(closure(face) - led[1], d);
-  const lost = (1 + Math.sin(bTop - t)) / 2;
-  return { dir, face, edge, sp, bot, top, joint, foot, tip, u, n, led, d, E, reach, viaCorner, lost };
+/** Slot geometry at one wall, in u = distance from the wall face. */
+export function slotLedge(side) {
+  const gx = (u) => (side === "door" ? u : ROOF.width - u);
+  const under = (u) => ROOF.under(gx(u));
+  const at = (u) => CEILING.at(gx(u));
+  const back = (u) => under(u) - T; // underside of the slot back
+  const lipTop = at(opening) + T + lip;
+  const su = slot - strip;
+  const led = [su, at(su) + T + 0.2];
+  // The lowest ray over the lip, from the strip past the lip's room-side top corner.
+  const corner = [opening + BOARD, lipTop];
+  const k = (corner[1] - led[1]) / (led[0] - corner[0]); // rise per cm towards the wall
+  const wallHit = corner[1] + k * corner[0];
+  const shadow = wallHit < back(0) ? back(0) - wallHit : 0; // hard line this far below the slot top
+  const need = led[1] + ((back(0) - led[1]) * (led[0] - corner[0])) / led[0] - (at(opening + BOARD) + T);
+  return { gx, under, at, back, lipTop, led, corner, wallHit: Math.min(wallHit, back(0)), shadow, need };
 }
 
-function panel({ side, ox, oy, xmin, xmax, hmin, hmax, title, Emax, k = 20, inset = false }) {
-  const K = k;
-  const X = (x) => ox + (x - xmin) * K;
+function panel(side, ox, oy, title) {
+  const s = slotLedge(side);
+  const { under, at, back, lipTop, led } = s;
+  const flip = side === "sofa"; // draw the wall on the right for the sofa side
+  const U0 = -5;
+  const U1 = 24;
+  const HS = 24;
+  const hmax = Math.max(under(0), under(slot + BOARD)) + 2;
+  const hmin = hmax - HS;
+  const X = (u) => (flip ? ox + (U1 - u) * K : ox + (u - U0) * K);
   const Y = (h) => oy + (hmax - h) * K;
-  const P = ([x, h]) => `${X(x).toFixed(1)},${Y(h).toFixed(1)}`;
-  const poly = (pts, attrs) => `<polygon points="${pts.map(P).join(" ")}" ${attrs}/>`;
-  const line = (a, b, attrs) => `<line x1="${X(a[0]).toFixed(1)}" y1="${Y(a[1]).toFixed(1)}" x2="${X(b[0]).toFixed(1)}" y2="${Y(b[1]).toFixed(1)}" ${attrs}/>`;
-  const w = (xmax - xmin) * K;
-  const h = (hmax - hmin) * K;
-  const r = slotAngle(side);
-  const { dir, face, edge, led } = r;
-  const id = side;
+  const P = (pts) => pts.map(([u, h]) => `${X(u).toFixed(1)},${Y(h).toFixed(1)}`).join(" ");
+  const W = (U1 - U0) * K;
+  const H = HS * K;
   const g = [];
-  const over = [];
+  const o = [];
+  const us = [];
+  for (let u = -8; u <= U1 + 2; u += 0.5) us.push(u);
 
-  g.push(`<rect x="${ox}" y="${oy}" width="${w}" height="${h}" fill="#ffffff"/>`);
-  const xs = [];
-  for (let x = xmin - 1; x <= xmax + 1; x += 0.5) xs.push(x);
-  g.push(poly([...xs.map((x) => [x, under(x)]), ...xs.slice().reverse().map((x) => [x, under(x) + 10])], `fill="#c8763a" fill-opacity="0.45" stroke="${ink}" stroke-width="1.5"`));
-  const wallOut = face - dir * 10;
-  g.push(poly([[face, hmin - 2], [face, under(face)], [wallOut, under(wallOut)], [wallOut, hmin - 2]], `fill="url(#hatch)" stroke="${ink}" stroke-width="1.5"`));
-  g.push(poly([[face, hmin - 2], [face, under(face)], [face - dir * 0.8, under(face - dir * 0.8)], [face - dir * 0.8, hmin - 2]], `fill="#e9e6df" stroke="${ink}" stroke-width="1"`));
-
-  // Light on the wall.
-  const hw0 = closure(face);
-  const stops = [];
-  for (let i = 0; i <= 40; i++) {
-    const hh = hw0 - ((hw0 - (hmin - 2)) * i) / 40;
-    stops.push(`<stop offset="${(i / 40).toFixed(3)}" stop-color="${glow}" stop-opacity="${(0.95 * Math.cbrt(r.E(hh) / Emax)).toFixed(3)}"/>`);
+  g.push(`<rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="#ffffff"/>`);
+  // Light: the white slot glows, spills out of the opening and down the wall.
+  g.push(`<polygon points="${P([[0, back(0)], [slot, back(slot)], [slot, at(slot) + T], [opening + BOARD, at(opening + BOARD) + T], [opening + BOARD, lipTop], [opening, lipTop], [opening, at(opening)], [0, at(opening)]])}" fill="url(#slot-glow)"/>`);
+  g.push(`<polygon points="${P([[0, at(opening)], [opening, at(opening)], [4, hmin - 1], [0, hmin - 1]])}" fill="url(#spill)"/>`);
+  g.push(`<polygon points="${P([[0, back(0)], [1.1, back(0)], [1.1, hmin - 1], [0, hmin - 1]])}" fill="url(#wall-glow)"/>`);
+  // Roof steel and wall.
+  g.push(`<polygon points="${P([...us.map((u) => [u, under(u)]), ...us.slice().reverse().map((u) => [u, under(u) + 12])])}" fill="${steel}" fill-opacity="0.55"/>`);
+  g.push(`<polygon points="${P([[-8, hmin - 2], [-8, under(-8)], [0, under(0)], [0, hmin - 2]])}" fill="url(#hatch)" stroke="${ink}" stroke-width="1.4"/>`);
+  // Slot back, ceiling board, plumb return.
+  g.push(`<polygon points="${P([[0, under(0)], [slot + BOARD, under(slot + BOARD)], [slot + BOARD, back(slot + BOARD)], [0, back(0)]])}" fill="${board}" stroke="${ink}" stroke-width="1.6"/>`);
+  g.push(`<polygon points="${P([[slot, at(slot)], [U1 + 2, at(U1 + 2)], [U1 + 2, at(U1 + 2) + T], [slot, at(slot) + T]])}" fill="${board}" stroke="${ink}" stroke-width="1.8"/>`);
+  g.push(`<polygon points="${P([[slot, at(slot)], [slot, back(slot)], [slot + BOARD, back(slot)], [slot + BOARD, at(slot)]])}" fill="${board}" stroke="${ink}" stroke-width="1.6"/>`);
+  // Ledge and lip, the new part.
+  g.push(`<polygon points="${P([[opening, at(opening)], [slot, at(slot)], [slot, at(slot) + T], [opening + BOARD, at(opening + BOARD) + T], [opening + BOARD, lipTop], [opening, lipTop]])}" fill="${ledgeFill}" stroke="${ink}" stroke-width="1.8"/>`);
+  // The strip, lying along the ledge.
+  {
+    const a = led[0] - STRIP_W / 2;
+    const b = led[0] + STRIP_W / 2;
+    g.push(`<polygon points="${P([[a, at(a) + T], [b, at(b) + T], [b, at(b) + T + STRIP_T], [a, at(a) + T + STRIP_T]])}" fill="${lamp}" stroke="${ink}" stroke-width="0.8"/>`);
+    g.push(`<ellipse cx="${X(led[0])}" cy="${Y(led[1] + 0.4)}" rx="${1.4 * K}" ry="${0.7 * K}" fill="${glow}" fill-opacity="0.55"/>`);
   }
-  const grad = `<linearGradient id="w-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${Y(hw0)}" x2="0" y2="${Y(hmin - 2)}">${stops.join("")}</linearGradient>`;
-  g.push(poly([[face, hw0], [face + dir * 1.2, hw0], [face + dir * 1.2, hmin - 2], [face, hmin - 2]], `fill="url(#w-${id})"`));
-  const ray = (ang) => {
-    const v = [-dir * Math.cos(ang), -Math.sin(ang)];
-    const k = r.d / Math.cos(ang);
-    return [led[0] + v[0] * k, led[1] + v[1] * k];
-  };
-  const lo = ray(Math.min(t + (60 * Math.PI) / 180, (85 * Math.PI) / 180));
-  g.push(poly([led, [face, closure(face)], [face, lo[1]]], `fill="${glow}" fill-opacity="0.12"`));
-  const hit = ray(t);
-  g.push(line(led, hit, `stroke="${lamp}" stroke-width="1.4" stroke-dasharray="6 4"`));
+  // The lowest ray over the lip.
+  g.push(`<line x1="${X(led[0])}" y1="${Y(led[1])}" x2="${X(0)}" y2="${Y(s.wallHit)}" stroke="${lamp}" stroke-width="1.4" stroke-dasharray="5 5" stroke-opacity="0.8"/>`);
 
-  // Ceiling board, plumb return, closure, dark paint.
-  const far = side === "door" ? xmax + 2 : xmin - 2;
-  const [a, b] = [Math.min(edge, far), Math.max(edge, far)];
-  g.push(poly([[a, at(a)], [b, at(b)], [b, at(b) + back], [a, at(a) + back]], `fill="${boardFill}" stroke="${ink}" stroke-width="2"`));
-  const rx1 = edge + dir * BOARD;
-  g.push(poly([[edge, at(edge)], [rx1, at(rx1)], [rx1, closure(rx1)], [edge, closure(edge)]], `fill="${boardFill}" stroke="${ink}" stroke-width="2"`));
-  g.push(poly([[face, under(face)], [rx1, under(rx1)], [rx1, closure(rx1)], [face, closure(face)]], `fill="${boardFill}" stroke="${ink}" stroke-width="2"`));
-  g.push(line([edge - dir * 0.08, closure(edge) - 0.1], [edge - dir * 0.08, at(edge) + 0.1], `stroke="${dark}" stroke-width="4"`));
-  g.push(line([face, closure(face) - 0.08], [edge, closure(edge) - 0.08], `stroke="${dark}" stroke-width="4"`));
+  // A few short labels.
+  const anchor = flip ? "end" : "start";
+  const lab = (u, h, t, opts = {}) => o.push(text(X(u), Y(h), t, { size: 19, weight: 600, anchor, fill: ink, ...opts }));
+  const lead = (a, b) => o.push(`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="${ink}" stroke-width="1.1"/>`);
+  const ly = lipTop + (flip ? 5.5 : 3);
+  lead([opening + BOARD / 2, lipTop + 0.2], [opening + BOARD / 2 + 8.5, ly + 0.2]);
+  lab(opening + BOARD / 2 + 9, ly, `ขอบพับ สูง ${lip}`);
+  lead([led[0], at(led[0]) + T + 0.2], [slot + 5, at(slot) - 3.5]);
+  lab(slot + 5.5, at(slot) - 3.9, "ไฟเส้น แนบพื้นราง", { fill: "#b86a0c" });
+  lab(1.3, back(1.3) - 1.6, "ในร่องทาขาวด้าน", { size: 16, weight: 500, fill: soft });
 
-  // 135 degree angle, screw through the hanging leg, COB under the rising leg.
-  g.push(`<polyline points="${[r.foot, r.joint, r.tip].map(P).join(" ")}" fill="none" stroke="${alu}" stroke-width="${BAR_T * K}" stroke-linejoin="miter" stroke-linecap="butt"/>`);
-  const screwH = r.joint[1] - BAR * 0.6;
-  g.push(line([edge + dir * 0.8, screwH], [r.joint[0] - dir * 0.25, screwH], `stroke="${ink}" stroke-width="2.5"`));
-  g.push(line([edge + dir * 0.95, screwH - 0.25], [edge + dir * 0.95, screwH + 0.25], `stroke="${ink}" stroke-width="3"`));
-  const m0 = [r.joint[0] + r.u[0] * BAR * 0.2 + r.n[0] * (BAR_T / 2 + 0.08), r.joint[1] + r.u[1] * BAR * 0.2 + r.n[1] * (BAR_T / 2 + 0.08)];
-  const m1 = [r.joint[0] + r.u[0] * BAR * 0.9 + r.n[0] * (BAR_T / 2 + 0.08), r.joint[1] + r.u[1] * BAR * 0.9 + r.n[1] * (BAR_T / 2 + 0.08)];
-  g.push(line(m0, m1, `stroke="#ffe9a8" stroke-width="${0.16 * K}" stroke-linecap="butt"`));
-  g.push(`<circle cx="${X(led[0])}" cy="${Y(led[1])}" r="${inset ? 7 : 3.5}" fill="${lamp}"/>`);
-
-  // Limiting sightline from the room.
-  const corner = [edge, at(edge)];
-  const sl = (led[1] - corner[1]) / (led[0] - corner[0]);
-  const end = [corner[0] + (hmin - 2 - corner[1]) / sl, hmin - 2];
-  if (!inset) g.push(line(led, end, `stroke="${soft}" stroke-width="1.4" stroke-dasharray="10 6"`));
-
-  if (inset) {
-    // The 135 degree bend between the hanging leg and the rising leg.
-    const R = BAR * 0.4;
-    const a0 = [r.joint[0], r.joint[1] - R];
-    const a1 = [r.joint[0] + r.u[0] * R, r.joint[1] + r.u[1] * R];
-    g.push(`<path d="M${X(a0[0])} ${Y(a0[1])} A${R * K} ${R * K} 0 0 ${dir > 0 ? 1 : 0} ${X(a1[0])} ${Y(a1[1])}" fill="none" stroke="${ink}" stroke-width="1.5"/>`);
-    const lab = (str, x, y, color, anchor) => `<g style="paint-order:stroke;stroke:#ffffff;stroke-width:5px;stroke-linejoin:round">${text(x, y, str, { size: 15, anchor, fill: color })}</g>`;
-    const an = dir > 0 ? "end" : "start";
-    over.push(lab("135°", X(r.joint[0] - dir * R * 1.3), Y(r.joint[1] - R * 0.9), ink, an));
-    over.push(lab("ฉากอะลูมิเนียม 135° ขา 20 มม.", X(r.tip[0] - dir * 0.3), Y(r.tip[1] + 0.25), ink, an));
-    over.push(lab("COB ใต้ขาเงย → ยิงลง 45° เข้าผนัง", X(led[0] - dir * 0.6), Y(led[1] - 0.45), lamp, an));
-    over.push(lab("สกรู", X(edge + dir * 1.15), Y(screwH + 0.35), ink, dir > 0 ? "start" : "end"));
-    over.push(lab("ขอบฝ้า", X(edge + dir * 1.15), Y(r.foot[1] - 0.6), ink, dir > 0 ? "start" : "end"));
-    const body =
-      text(ox, oy - 12, title, { size: 17, weight: 600, anchor: "start", fill: ink }) +
-      `<g clip-path="url(#clip-${id}i)">${g.join("")}</g>` +
-      `<rect x="${ox}" y="${oy}" width="${w}" height="${h}" fill="none" stroke="${soft}" stroke-width="1"/>` +
-      over.join("");
-    return { defs: `<clipPath id="clip-${id}i"><rect x="${ox}" y="${oy}" width="${w}" height="${h}"/></clipPath>${grad.replace(`id="w-${id}"`, `id="w-${id}i"`).replace("", "")}`, body: body.replace(`url(#w-${id})`, `url(#w-${id}i)`), r };
-  }
-  // Dimensions.
-  over.push(dimH(X(Math.min(face, edge)), X(Math.max(face, edge)), Y(at(edge)) + 50, `ร่อง ${slot}`));
-  const rd = side === "door" ? X(edge) + 120 : X(edge) - 120;
-  over.push(dimV(Y(under(edge)), Y(at(edge)), rd, "10"));
-
-  const call = (lines, to, tx, th, color = ink) => {
-    const anchor = side === "door" ? "start" : "end";
-    return (
-      `<line x1="${X(tx)}" y1="${Y(th) - 6}" x2="${X(to[0])}" y2="${Y(to[1])}" stroke="${color}" stroke-width="1"/>` +
-      `<circle cx="${X(to[0])}" cy="${Y(to[1])}" r="3.5" fill="${color}"/>` +
-      `<g style="paint-order:stroke;stroke:#ffffff;stroke-width:5px;stroke-linejoin:round">` +
-      lines.map((tx2, i) => text(X(tx), Y(th) + i * 20, tx2, { size: 15, anchor, fill: color })).join("") +
-      "</g>"
+  const dim = (u0, u1, y, label) => {
+    const ya = Y(y);
+    o.push(
+      `<line x1="${X(u0)}" y1="${ya}" x2="${X(u1)}" y2="${ya}" stroke="${ink}" stroke-width="1"/>` +
+        `<line x1="${X(u0) - 5}" y1="${ya + 5}" x2="${X(u0) + 5}" y2="${ya - 5}" stroke="${ink}" stroke-width="1.4"/>` +
+        `<line x1="${X(u1) - 5}" y1="${ya + 5}" x2="${X(u1) + 5}" y2="${ya - 5}" stroke="${ink}" stroke-width="1.4"/>` +
+        text((X(u0) + X(u1)) / 2, ya + 26, label, { size: 19, weight: 600, fill: ink }),
     );
   };
-  const lx = edge + dir * 1.8;
-  const base = at(edge);
-  const legMid = [r.joint[0] + r.u[0] * BAR * 0.95, r.joint[1] + r.u[1] * BAR * 0.95];
-  over.push(call(["สกรูขาห้อยเข้าขอบฝ้า", "ทุก ~30 ซม."], [edge + dir * 0.4, r.joint[1] - BAR * 0.6], lx, base - 3.5, ink));
-  over.push(call(["ฉากอะลูมิเนียม 135° ขา 20 มม.", "ติดบนๆ ขาหนึ่งเงยเข้าผนัง"], legMid, lx, base - 7.5, ink));
-  over.push(call(["ไฟเส้น COB 24V 2700K ≤10 W/ม.", `ไม่มีฝาครอบ · ยิงลง ${TILT}° เข้าผนัง`], led, lx, base - 11.5, lamp));
-  over.push(call(["ขอบฝ้าตั้งดิ่ง สูง 10", "(ห้ามทำตั้งฉากกับแผ่นฝ้า)"], [edge + dir * 0.45, base + 2.5], lx, base - 15.5, ink));
-  const onSight = [led[0] + (end[0] - led[0]) * 0.8, led[1] + (end[1] - led[1]) * 0.8];
-  over.push(call([`ยืนห่างผนังเกิน ~${Math.round(r.reach / 5) * 5} ซม.`, "มองไม่เห็นเส้นไฟ"], onSight, lx, base - 19.5, soft));
-  over.push(call(["ผนังทาสีด้าน"], [face + dir * 0.6, base - 6], face + dir * 1.6, base - 23, lamp));
+  const low = Math.min(at(0), at(slot + BOARD));
+  dim(0, opening, low - 2.2, `ช่อง ${opening}`);
+  dim(0, slot + BOARD, low - 5.2, `ร่อง ${slot}`);
+
+  const ex = flip ? ox : ox + W;
+  o.push(`<line x1="${X(slot + BOARD)}" y1="${Y(at(slot))}" x2="${ex}" y2="${Y(at(slot))}" stroke="${soft}" stroke-width="1" stroke-dasharray="5 4"/>`);
+  o.push(text(flip ? ex - 10 : ex + 10, Y(at(slot)) + 7, (at(slot) / 100).toFixed(2), { size: 19, weight: 600, anchor: flip ? "end" : "start", fill: ink }));
+  o.push(text(flip ? ex - 10 : ex + 10, Y(at(slot)) + 29, "ขอบฝ้า", { size: 15, anchor: flip ? "end" : "start", fill: soft }));
 
   const body =
-    text(ox, oy - 22, title, { size: 22, weight: 600, anchor: "start", fill: ink }) +
-    `<g clip-path="url(#clip-${id})">${g.join("")}</g>` +
-    `<rect x="${ox}" y="${oy}" width="${w}" height="${h}" fill="none" stroke="${soft}" stroke-width="1"/>` +
-    over.join("");
-  const defs = `<clipPath id="clip-${id}"><rect x="${ox}" y="${oy}" width="${w}" height="${h}"/></clipPath>${grad}`;
-  return { defs, body, r };
+    text(flip ? ox + W : ox, oy - 20, title, { size: 24, weight: 700, anchor: flip ? "end" : "start", fill: ink }) +
+    `<g clip-path="url(#clip-${side})">${g.join("")}</g>` +
+    `<rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="none" stroke="#d6d3cc"/>` +
+    o.join("");
+  return { W, H, s, body, defs: `<clipPath id="clip-${side}"><rect x="${ox}" y="${oy}" width="${W}" height="${H}"/></clipPath>` };
 }
 
-let Emax = 0;
-for (const side of ["door", "sofa"]) {
-  const r = slotAngle(side);
-  for (let hh = r.led[1] + 3; hh > r.led[1] - 40; hh -= 0.25) Emax = Math.max(Emax, r.E(hh));
-}
-
-const PW = 36;
-const PH = 36;
-const baseDoor = at(slot);
-const baseSofa = at(ROOF.width - slot);
-const door = panel({ side: "door", ox: 40, oy: 150, xmin: -6, xmax: -6 + PW, hmin: baseDoor - 25, hmax: baseDoor - 25 + PH, title: "① ผนังฝั่งประตู (ฝ้า 3.55)", Emax });
-const sofa = panel({ side: "sofa", ox: 40 + PW * K + 80, oy: 150, xmin: ROOF.width + 6 - PW, xmax: ROOF.width + 6, hmin: baseSofa - 25, hmax: baseSofa - 25 + PH, title: "② ผนังฝั่งโซฟา (ฝ้า 2.30)", Emax });
-
-const W = 40 + 2 * PW * K + 80 + 40;
-const IY = 150 + PH * K + 70;
-const IW = 7.5;
-const IH = 5.4;
-const IK = 80;
-const insets = ["door", "sofa"].map((side, i) => {
-  const r = slotAngle(side);
-  const cx = r.edge - r.dir * 2.6;
-  const xmin = cx - IW / 2;
-  const hmin = r.foot[1] - 0.6;
-  const ox = (i === 0 ? 40 : 40 + PW * K + 80) + (PW * K - IW * IK) / 2;
-  return panel({ side, ox, oy: IY, xmin, xmax: xmin + IW, hmin, hmax: hmin + IH, title: `ขยาย 80 เท่า · ${side === "door" ? "ฝั่งประตู" : "ฝั่งโซฟา"}`, Emax, k: IK, inset: true });
-});
+const L = 110;
+const T0 = 110;
+const GAP = 200;
+const door = panel("door", L, T0, "ฝั่งประตู");
+const sofa = panel("sofa", L + door.W + GAP, T0, "ฝั่งโซฟา");
+const need = Math.max(door.s.need, sofa.s.need);
+const W = L * 2 + door.W * 2 + GAP;
 const notes = [
-  `ขอบฝ้าตั้งดิ่ง + ฉากอะลูมิเนียม 135° ติดบน · ไฟเส้น COB ไม่มีฝาครอบ · ขยาย 20 เท่า · หน่วย ซม. · เส้นประเทา = แนวสายตาที่เฉียดขอบฝ้า · เส้นประส้ม = กลางลำแสง`,
-  "• ฉาก 135° แบบขายสำเร็จ: ขาหนึ่งห้อยแนบขอบฝ้าด้านในร่อง สกรูยึด อีกขาเงยเข้าผนัง 45° · แปะ COB ใต้ขาเงย หน้าไฟคว่ำ ฝุ่นไม่เกาะ · อะลูมิเนียมช่วยระบายความร้อน",
-  `• แสงขึ้นไปโดนหลังร่องสีเข้ม: ฝั่งประตู ~${Math.round(door.r.lost * 100)}% · ฝั่งโซฟา ~${Math.round(sofa.r.lost * 100)}% · เลือก 45° แทนแผ่นหนุน 15°: แสงลงผนังลึกกว่า ~2 เท่า เสียแสงน้อยกว่า แลกกับเห็นเส้นไฟได้ไกลกว่าหน่อย`,
-  "• COB ไม่มีเม็ด ถ้าเห็นจะเป็นเส้นสว่างเส้นเดียว · เลือก CRI 90+ · ยาว 9.6 ม. ที่ 24V ป้อนไฟกลางเส้น กันปลายเส้นหรี่ · ยึดฉากให้ตรงแนว ไม่งั้นแสงบนผนังเป็นคลื่น",
+  `เส้นประ = แสงตรงเส้นต่ำสุดที่ข้ามขอบพับ ตกเข้ามุมบนพอดี ผนังจึงได้แต่แสงสะท้อน เรียบเสมอ ไม่มีเส้นเงาคม · ขอบพับต้องสูงอย่างน้อย ~${need.toFixed(1)} ใช้ ${lip} เผื่อคลาด`,
+  `ไฟซ่อนมิดจากทุกมุมในห้อง · ไฟเส้นห่างขอบตั้งดิ่ง ${strip} เท่ากันตลอดแนว ถ้าขยับเข้าหาขอบพับ เส้นเงาจะเลื่อนลงมาบนผนัง`,
 ];
-const NY = IY + IH * IK + 50;
-const H = NY + (notes.length - 1) * 30 + 10;
+const H = T0 + door.H + 40 + notes.length * 30;
 const body = [
   `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`,
-  text(40, 50, notes[0], { size: 17, anchor: "start", fill: "#6d6a62" }),
-  text(40, 80, "ตัวเลขแสงคิดจากภาพตัดสองมิติ ใช้เทียบทางเลือก ไม่ใช่ค่าวัดจริง · ระดับสายตายืน 1.60 ม.", { size: 15, anchor: "start", fill: "#9a968d" }),
+  text(W / 2, 56, "ร่องไฟซ่อน · ตัดขวาง · ขยาย 26 เท่า · หน่วย ซม.", { size: 28, weight: 700, fill: ink }),
   door.body,
   sofa.body,
-  ...insets.map((p) => p.body),
-  ...notes.slice(1).map((tx, i) => text(40, NY + i * 30, tx, { size: 16, anchor: "start", fill: ink })),
+  ...notes.map((t, i) => text(W / 2, T0 + door.H + 52 + i * 30, t, { size: 18, fill: soft })),
 ].join("\n");
-const defs = `<pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#f6f5f2"/><line x1="0" y1="0" x2="0" y2="12" stroke="#cfcbc2" stroke-width="2"/></pattern>` + door.defs + sofa.defs + insets.map((p) => p.defs).join("");
+const defs = `<pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#f4f2ee"/><line x1="0" y1="0" x2="0" y2="12" stroke="#d6d2c9" stroke-width="2"/></pattern>
+<linearGradient id="slot-glow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${glow}" stop-opacity="0.6"/><stop offset="1" stop-color="${glow}" stop-opacity="0.4"/></linearGradient>
+<linearGradient id="spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow}" stop-opacity="0.55"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></linearGradient>
+<linearGradient id="wall-glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${glow}" stop-opacity="1"/><stop offset="0.55" stop-color="${glow}" stop-opacity="0.3"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></linearGradient>${door.defs}${sofa.defs}`;
 export const lightSlot = svgDoc({ x: 0, y: 0, w: W, h: H, defs, body });
