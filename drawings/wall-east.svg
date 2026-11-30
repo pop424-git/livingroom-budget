@@ -67,7 +67,7 @@
 <text x="272" y="216" font-size="15" font-weight="400" text-anchor="start" fill="#3b3a36">2 กลาง   ไฟซ่อนในห้องทั้งหมด (ผนังยาวสองด้าน)</text>
 <text x="272" y="238" font-size="15" font-weight="400" text-anchor="start" fill="#3b3a36">3 ขวา    โคม L2 เหนือโต๊ะกินข้าว</text>
 <text x="272" y="297.2" font-size="15" font-weight="600" text-anchor="start" fill="#d9931f">S2 · สวิตช์ 2 ทางธรรมดา 1 ช่อง</text>
-<text x="272" y="323.2" font-size="15" font-weight="400" text-anchor="start" fill="#3b3a36">ไฟระเบียงทั้งหมด: LED strip ใต้เดค + โคมกล่องไม้ 2 ดวง</text>
+<text x="272" y="323.2" font-size="15" font-weight="400" text-anchor="start" fill="#3b3a36">ไฟระเบียง: โคมกล่องไม้ 2 ดวง</text>
 <text x="272" y="345.2" font-size="15" font-weight="400" text-anchor="start" fill="#3b3a36">คู่กับ S4 นอกบ้าน โยงสาย 2 เส้น · กดได้ทั้งสองจุดแม้เน็ตล่ม</text>
 <text x="272" y="367.2" font-size="15" font-weight="400" text-anchor="start" fill="#8a877f">ไม่ได้ต่อกับแอป · ปุ่มฉากเปิด/ปิด S1 ทั้งหมด ย้ายไปตั้งในแอปแทน</text>
 <text x="-60" y="450.4" font-size="13.5" font-weight="400" text-anchor="start" fill="#b3412c">· S1 Tuya ต้องมีสาย N (Require Neutral) · สั่งช่างเดินสาย L + N เข้ากล่อง S1 และ S3 หน้าห้องน้ำ (ปกติช่างเดินแค่ L) · S2 S4 ธรรมดาไม่ต้องมี N</text>

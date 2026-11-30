@@ -41,15 +41,9 @@ for (const [edge, dir] of [[-10, -1], [L + 10, 1]]) {
     const near = Math.max(out - STAIR.tread, 0);
     const x = (a, b) => (dir > 0 ? edge + a : edge - b);
     stairs.push(r(x(near, out), -drop - STAIR.slab, out - near, STAIR.slab, "#c9a083"));
-    const nose = dir > 0 ? edge + out - 4 : edge - out + 1;
-    stairs.push(`<rect x="${nose}" y="${up(-drop - STAIR.slab)}" width="3" height="1.5" fill="${lamp}"/>`);
   }
 }
 parts.push(...stairs);
-
-// LED strip under the deck edge washing the ground, and under each step nosing.
-parts.push(`<rect x="-10" y="${up(-20)}" width="${L + 20}" height="25" fill="url(#wash)"/>`);
-parts.push(`<line x1="-10" y1="${up(-20)}" x2="${L + 10}" y2="${up(-20)}" stroke="${lamp}" stroke-width="3"/>`);
 
 // The room behind the front wall, cut away.
 parts.push(r(0, 0, L, 240, "#f4f4f3"));
@@ -127,7 +121,7 @@ parts.push(text(720, up(LINEAR_H) - 12, "โคมกล่องไม้ใต
 
 // Overall length under the ground line.
 parts.push(dimH(0, L, 95, "ยาว 960 cm"));
-parts.push(text(-140, 125, "รูปด้านหน้า · มองจากระเบียง ทิศใต้อยู่ซ้าย · โคมกล่องไม้ 2 ดวงใต้แป + strip ใต้ขอบเดคและขั้นบันไดลอย · ปรับ 28 พ.ย. 2026", { size: 15, anchor: "start", fill: "#6d6a62" }));
+parts.push(text(-140, 125, "รูปด้านหน้า · มองจากระเบียง ทิศใต้อยู่ซ้าย · โคมกล่องไม้ 2 ดวงใต้แป · บันไดลอย · ปรับ 28 พ.ย. 2026", { size: 15, anchor: "start", fill: "#6d6a62" }));
 
 const defs = `
   <linearGradient id="wallwash" x1="0" y1="0" x2="0" y2="1">

@@ -53,13 +53,6 @@ for (const [edge, dir] of [[0, -1], [L, 1]]) {
 parts.push(text(-30, up(-56), "บันไดลอย 3 ขั้น", { size: 10, fill: soft }));
 parts.push(text(L + 30, up(-56), "บันไดลอย 3 ขั้น", { size: 10, fill: soft }));
 
-// LED strip under the deck edge (in front of everything), washing down.
-parts.push(`<line x1="-60" y1="${up(-4)}" x2="${L + 60}" y2="${up(-4)}" stroke="${lamp}" stroke-width="3"/>`);
-parts.push(text(80, up(-20), "LED strip ใต้ขอบเดค (ขอบนอก ห่างผนัง 200)", { size: 11, fill: lamp, anchor: "start" }));
-// D1 driver box under the deck, by the wall.
-parts.push(rect(296, -34, 18, 16, `fill="#fff" stroke="${lamp}" stroke-width="1.2" stroke-dasharray="3 2"`));
-parts.push(text(305, up(-29), "D1", { size: 9, weight: 600, fill: lamp }));
-parts.push(text(320, up(-30), "กล่อง driver กันน้ำใต้เดค", { size: 10, fill: soft, anchor: "start" }));
 
 // Deck-edge posts, 200 in front of the wall, faint.
 for (const x of [0, 240, 480, 720, L - 12]) parts.push(rect(x, 0, 12, 300, `fill="none" stroke="${faint}" stroke-width="1.2" stroke-dasharray="6 4"`));
@@ -112,7 +105,7 @@ parts.push(dimH(620, 650, 90, "30"));
 parts.push(dimH(650, 720, 90, "70"));
 parts.push(dimH(720, L, 90, "240"));
 
-parts.push(text(-100, 150, "· S4 กับ S2 ในห้องเป็นสวิตช์ 2 ทางธรรมดา โยงสายถึงกัน คุมไฟระเบียงชุดเดียวกัน (strip ใต้เดค + โคมกล่องไม้ 2 ดวง) · เน็ตล่มก็กดได้ทั้งสองจุด", { size: 13.5, anchor: "start" }));
+parts.push(text(-100, 150, "· S4 กับ S2 ในห้องเป็นสวิตช์ 2 ทางธรรมดา โยงสายถึงกัน คุมไฟระเบียงชุดเดียวกัน (โคมกล่องไม้ 2 ดวง) · เน็ตล่มก็กดได้ทั้งสองจุด", { size: 13.5, anchor: "start" }));
 parts.push(text(-100, 174, "· ระเบียงมีชายคา ผนังอยู่ลึก 2.5 ม. ฝนตรงไม่ถึง แต่ฝนสาดแรงหรือฉีดน้ำล้างเดคยังโดนได้ · ใช้ฝาสปริงปิดเอง (IP44) ราคาไม่กี่ร้อย ไม่ต้องใช้กล่องใหญ่", { size: 13.5, anchor: "start" }));
 parts.push(text(-100, 212, "รูปด้านนอก ผนังหน้า ด้านระเบียง · 22 พ.ย. 2026", { size: 16, anchor: "start" }));
 

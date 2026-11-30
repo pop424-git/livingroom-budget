@@ -59,7 +59,7 @@ parts.push(`<rect x="${-DECK - 12}" y="0" width="${DECK + W + 20}" height="18" f
 
 // Steps at the end of the deck, beyond the cut, seen face on: three open
 // treads 120 wide, centred on the deck (40 clear of the gable wall line), on
-// two steel stringers, open between the slabs, the LED strip under each nosing.
+// two steel stringers, open between the slabs.
 const step = "#e9e2d6";
 const stairX0 = -STAIR.inset - STAIR.width;
 const stairX1 = -STAIR.inset;
@@ -70,7 +70,6 @@ for (const x of [stairX0 + STAIR.stringer.inset, stairX1 - STAIR.stringer.inset 
 for (let k = 1; k <= STAIR.count; k++) {
   const top = STAIR.at(k).drop;
   parts.push(`<rect x="${stairX0}" y="${top}" width="${STAIR.width}" height="${STAIR.slab}" fill="${step}" stroke="${ink}" stroke-width="1"/>`);
-  parts.push(`<line x1="${stairX0 + 3}" y1="${top + STAIR.slab + 1.2}" x2="${stairX1 - 3}" y2="${top + STAIR.slab + 1.2}" stroke="${lamp}" stroke-width="2.2" stroke-linecap="round"/>`);
 }
 
 // The room, cut: front wall under the ridge, west wall at 400, roof between.
@@ -79,8 +78,8 @@ parts.push(
 );
 
 // Sloped ceiling hung parallel under the rafters, the void above it shaded, a
-// slot for the hidden strip along each long wall. The strip sits on the slot
-// side of the board's edge return, tilted to throw light across onto the wall.
+// slot for the hidden strip along each long wall. The strip lies low in the
+// slot, on a ledge behind a lip at the foot of the board's edge return.
 {
   const { hi, lo, slot, at } = CEILING;
   parts.push(
@@ -91,7 +90,7 @@ parts.push(
   );
   for (const [wx, dir] of [[0, 1], [W, -1]]) {
     const ex = wx + dir * slot; // board edge
-    const ly = roofAt(ex) - 3; // channel near the top of the return
+    const ly = at(ex) + 1; // on the ledge, just above the board edge
     parts.push(`<path d="M${ex - dir * 3} ${up(ly)} L${wx} ${up(ly - 4)} L${wx} ${up(ly - 95)} L${wx + dir * 8} ${up(ly - 95)} Z" fill="url(#wash)" opacity="0.8"/>`);
     parts.push(`<rect x="${dir > 0 ? ex - 5 : ex}" y="${up(ly + 1.5)}" width="5" height="3" fill="${lamp}"/>`);
   }
@@ -108,7 +107,7 @@ parts.push(
     );
   };
   parts.push(`<line x1="6" y1="${up(hi + 4)}" x2="22" y2="${up(268)}" stroke="${lamp}" stroke-width="0.9"/>`);
-  parts.push(tag(22, 262, ["ร่องไฟซ่อน กว้าง 12", "LED หลังขอบฝ้า ยิงเฉียงใส่ผนัง"], "start", 170));
+  parts.push(tag(22, 262, ["ร่องไฟซ่อน กว้าง 12", "LED ซ่อนหลังขอบพับ ในร่องทาขาว"], "start", 170));
   parts.push(`<line x1="${W - 6}" y1="${up(lo + 4)}" x2="${W - 18}" y2="${up(196)}" stroke="${lamp}" stroke-width="0.9"/>`);
   parts.push(tag(W - 14, 190, ["ร่องไฟซ่อน", "ถึงใต้จันทัน 2.40"], "end", 84));
   parts.push(dimV(up(hi), 0, 40, m(hi)));
@@ -194,11 +193,6 @@ parts.push(
   parts.push(text(-28, up(116), "S4", { size: 13, anchor: "end", fill: lamp }));
   parts.push(text(16, up(98), "+1.20", { size: 13, anchor: "start", fill: lamp }));
 
-  // LED strip under the outer board edge, washing the ground below the deck.
-  parts.push(`<path d="M${-DECK - 9} 4 L${-DECK - 40} ${FLOOR} L${-DECK + 22} ${FLOOR} Z" fill="url(#wash)"/>`);
-  parts.push(`<rect x="${-DECK - 11}" y="2" width="7" height="5" fill="${lamp}"/>`);
-  parts.push(text(-DECK - 18, 14, "strip ใต้ขอบเดค", { size: 12, anchor: "end", fill: lamp }));
-  parts.push(text(-DECK - 18, 30, "ไม้ยื่น 3–4 ซม.", { size: 12, anchor: "end", fill: soft }));
 }
 
 // Ridge line, which is also the line of the front door.
@@ -242,9 +236,9 @@ parts.push(dimH(0, W, dy, "4.00 (ตัวห้อง)"));
 parts.push(dimH(W, W + EAVE_R, dy, "1.00"));
 
 const notes = [
-  ["ไฟระเบียง 2700K · สวิตช์ 2 ทาง S2 ในห้อง + S4 นอกผนัง เปิด/ปิดพร้อมกัน: LED strip ใต้ขอบเดค + ใต้จมูกบันได 3 ขั้น และโคมกล่องไม้ 2 ดวงใต้แป", ink],
+  ["ไฟระเบียง 2700K · สวิตช์ 2 ทาง S2 ในห้อง + S4 นอกผนัง เปิด/ปิดพร้อมกัน: โคมกล่องไม้ 2 ดวงใต้แป", ink],
   ["ก่อนมุงหลังคา: ① เจาะรูร้อยสายจากจันทันแนวเสากลางเข้าแปที่ห่างผนัง 1.00 (ทะลุรอยต่อแป-จันทัน) และจุดลงผนัง ใส่ยางกันบาด", red],
-  ["ร้อยลวดนำสายทิ้งไว้  ② ทาสี zinc กันสนิมทุกจุดที่เจาะ · ปูเดค: ไม้ยื่นเลยคานขอบนอก 3–4 ซม. ซ่อน strip IP65 · บันได IP67", red],
+  ["ร้อยลวดนำสายทิ้งไว้  ② ทาสี zinc กันสนิมทุกจุดที่เจาะ", red],
   ["โคมกล่องไม้ราง U 12×16 ยาว ~130 ส่องลงตรง · LED batten 120 ซม. 220V ไม่ต้องมี driver · ห่างปลายเดคข้างละ 2.40 · ป้อนไฟกลาง เดินสายเลียบแปไปทั้งสองดวง", ink],
   [`ฝ้าในห้อง: ยิปซัมกันชื้น 9 มม. แขวนขนานใต้จันทัน ${CEILING.drop} ซม. ${m(CEILING.hi)} (ผนังประตู) → ${m(CEILING.lo)} (ผนังโซฟา) · ร่องไฟเว้นจากผนังยาว ${CEILING.slot} · LED COB ซ่อนหลังขอบพับในร่อง ในร่องทาขาว · ห้องน้ำฝ้าเรียบ 2.30`, ink],
 ];
@@ -278,9 +272,6 @@ parts.push(text(-310, 158, "รูปตัด · มองไปทางทิ
     const back = out - STAIR.tread;
     // Tread slab.
     g.push(`<rect x="${X(Math.max(back, 0))}" y="${Y(top)}" width="${(front - Math.max(back, 0)) * k}" height="${STAIR.slab * k}" fill="${step}" stroke="${ink}" stroke-width="1.2"/>`);
-    // Strip under the nosing, lighting the tread below.
-    g.push(`<rect x="${X(front - 4)}" y="${Y(top - STAIR.slab)}" width="${3 * k}" height="${1.2 * k}" fill="${lamp}"/>`);
-    g.push(`<path d="M${X(front - 3)} ${Y(top - STAIR.slab - 1)} L${X(front - 10)} ${Y(Math.max(top - STAIR.rise, 0))} L${X(front + 10)} ${Y(Math.max(top - STAIR.rise, 0))} Z" fill="url(#wash)" opacity="0.7"/>`);
   }
   // Dimensions.
   g.push(dimH(X(0), X(STAIR.going), oy + 50, "20"));
@@ -299,7 +290,7 @@ parts.push(text(-310, 158, "รูปตัด · มองไปทางทิ
   note(408, "· บันไดโล่ง ไม่มีลูกตั้ง ไม่มีฐานทึบ — แผ่นขั้นวางบนเหล็กลาด 2 เส้น ห่างขอบข้างละ 20");
   note(432, "  ใต้ขั้นมองทะลุได้ ขั้นดูลอยซ้อนกัน ยื่นจากปลายเดคแค่ 60 · ตีนเหล็กลงฐานปูน");
   note(456, "· กว้าง 120 กลางความลึกเดค: ห่างแนวจั่ว 40 ห่างขอบนอก 40 ทั้งเหนือ-ใต้");
-  note(480, "· แผ่นขั้นหนา ~5 ซม. · strip IP67 ซ่อนใต้จมูก ส่องลงขั้นถัดไป 3 แนว/ฝั่ง", lamp);
+  note(480, "· แผ่นขั้นหนา ~5 ซม.");
   parts.push(g.join(""));
 }
 

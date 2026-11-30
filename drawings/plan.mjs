@@ -163,7 +163,7 @@ function powerSchedule(parts) {
 
   head("สวิตช์ · สูง 120 ทุกตัว");
   row(sw, "S1", "3 ช่อง (บน) ระหว่างบานเลื่อนกับทีวี · 1 โคม L1 โซฟา · 2 ไฟซ่อนในห้องทั้งหมด · 3 โคม L2 โต๊ะกินข้าว");
-  row(sw, "S2", "สวิตช์ 2 ทางธรรมดา 1 ช่อง ใต้ S1 · ไฟระเบียงทั้งหมด (strip + โคมกล่องไม้) · คู่กับ S4 ด้านนอก");
+  row(sw, "S2", "สวิตช์ 2 ทางธรรมดา 1 ช่อง ใต้ S1 · ไฟระเบียง (โคมกล่องไม้ 2 ดวง) · คู่กับ S4 ด้านนอก");
   row(sw, "S3", "Tuya 2 ช่อง นอกห้องน้ำ ฝั่งมือจับ · 1 ไฟซ่อนห้องน้ำ · 2 พัดลมดูดอากาศ (ตั้งนับถอยหลังปิดเองในแอป)");
   row(sw, "S4", "สวิตช์ 2 ทางธรรมดา นอกผนังบนระเบียง หลัง S2 · สูง 120 · กล่องกันน้ำมีฝา · สายโยง 2 เส้นกับ S2");
   row((cx, cy) => `<circle cx="${cx}" cy="${cy}" r="8" fill="${lampFill}" stroke="${lamp}" stroke-width="1.6"/><path d="M${cx - 5.6} ${cy - 5.6} L${cx + 5.6} ${cy + 5.6} M${cx + 5.6} ${cy - 5.6} L${cx - 5.6} ${cy + 5.6}" stroke="${lamp}" stroke-width="1.3"/>`, "L", "โคมเพดาน · L1 ระหว่างโซฟากับทีวี · L2 เหนือโต๊ะค่อนมากลางห้อง ท้องโคมสูงจากโต๊ะ 70–80 · ฝ้าเฉียงตรงโคมสูง ~2.78 สายห้อย ~1.3 ม. ฝาครอบแบบเอียงตามฝ้า");
@@ -236,17 +236,7 @@ parts.push(text(-110, 125, "ระเบียง engawa", { size: 17, weight: 6
 parts.push(text(-110, 150, `200 × 960 · 19.2 ตร.ม.`, { size: 13, fill: soft }));
 
 if (power) parts.push(`<g opacity="0.3">`);
-// Circuit 1: LED strip hidden under the outer deck edge and under the nosing of
-// every tread, three at each end.
-const strip = (x1, y1, x2, y2) =>
-  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${lamp}" stroke-width="3" stroke-linecap="round"/>`;
-parts.push(strip(-T - DECK + 3, -T, -T - DECK + 3, L + T));
-for (let k = 1; k <= STAIR.count; k++) {
-  const o = STAIR.at(k).out - 3; // just behind each nosing
-  for (const y of [-T - o, L + T + o]) parts.push(strip(stairX + 4, y, stairX1 - 4, y));
-}
-
-// Circuit 2: two wooden-box linear lamps hung under the purlin, one in each
+// Deck lights: two wooden-box linear lamps hung under the purlin, one in each
 // half of the deck, fed at the middle through the rafter over the middle post
 // and on along the purlin to each lamp.
 const woodBox = (cx, cy, len) =>
@@ -258,11 +248,6 @@ for (const y of boxY) parts.push(woodBox(linearX, y, 120));
 parts.push(`<circle cx="${linearX}" cy="${feedY}" r="5" fill="${lamp}"/>`);
 parts.push(text(linearX - 10, feedY - 12, "ป้อนไฟกลาง", { size: 11, anchor: "end", fill: lamp }));
 
-// Drivers in weatherproof boxes under the deck, by the wall south of the door.
-for (const [x, label] of [[-34, "D1"]]) {
-  parts.push(`<rect x="${x}" y="296" width="18" height="16" fill="#fff" stroke="${lamp}" stroke-width="1.4" stroke-dasharray="3 2"/>`);
-  parts.push(text(x + 9, 308, label, { size: 9, weight: 600, fill: lamp }));
-}
 if (power) parts.push(`</g>`);
 
 // Exterior walls, broken at each opening.
@@ -429,15 +414,13 @@ if (power) {
 if (!power) {
   const x = -370;
   const rows = [
-    ["strip", "LED strip 24V 2700K ซ่อนใต้ขอบเดค 9.6 ม. + ใต้จมูกขั้นบันได 6 แนว ~7.2 ม. · IP65 / บันได IP67 · driver D1 ใต้เดค"],
     ["box", "โคมกล่องไม้ 2 ดวง ห้อยใต้แป ห่างผนัง 100 · ห่างปลายเดคข้างละ 240 · LED batten 120 ซม. 2700K 220V"],
     ["rafter", "จันทันแนวเสากลาง · ร้อยสายในจันทันเข้าแป ป้อนไฟกลางเส้น (เจาะ + ร้อยลวดนำก่อนมุงหลังคา)"],
-    ["switch", "สวิตช์ 2 ทาง S2 ในห้อง (ใต้ S1) + S4 นอกผนัง: เปิด/ปิด strip และโคมกล่องไม้พร้อมกัน · วงจร C1"],
+    ["switch", "สวิตช์ 2 ทาง S2 ในห้อง (ใต้ S1) + S4 นอกผนัง: เปิด/ปิดโคมกล่องไม้ทั้งสองดวง · วงจร C1"],
   ];
   parts.push(text(x, 1062, "ไฟระเบียง", { size: 15, weight: 600, anchor: "start" }));
   rows.forEach(([kind, label], i) => {
     const y = 1088 + i * 24;
-    if (kind === "strip") parts.push(strip(x + 2, y - 4, x + 30, y - 4));
     if (kind === "box") parts.push(`<g transform="rotate(-90 ${x + 16} ${y - 4})">${woodBox(x + 16, y - 4, 30)}</g>`);
     if (kind === "rafter") parts.push(`<line x1="${x + 2}" y1="${y - 4}" x2="${x + 30}" y2="${y - 4}" stroke="${soft}" stroke-width="1" stroke-dasharray="8 5"/>`);
     if (kind === "switch") parts.push(`<rect x="${x + 11}" y="${y - 11}" width="10" height="14" fill="${lampFill}" stroke="${lamp}" stroke-width="1.4"/>`);

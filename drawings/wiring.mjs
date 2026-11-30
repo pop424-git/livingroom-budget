@@ -124,12 +124,8 @@ const branchLabel = (y, label) => parts.push(text(470, y, label, { size: 12, wei
   parts.push(line([[610, y - 8], [650, y - 8]], lamp, 2), line([[610, y + 8], [650, y + 8]], lamp, 2));
   sw(650, y, 150, "S4 · 2 ทาง", "ธรรมดา · นอกบ้าน กันน้ำ");
   parts.push(text(630, y - 34, "สายโยง 2 เส้น", { size: 10.5, fill: soft }));
-  parts.push(line([[800, y], [840, y], [840, y - 35], [880, y - 35]], lamp, 2));
-  parts.push(line([[840, y], [840, y + 35], [880, y + 35]], lamp, 2));
-  drv(880, y - 35, 170, "D1 Driver 24V", "กล่องกันน้ำใต้เดค");
-  parts.push(line([[1050, y - 35], [1080, y - 35]], lamp, 2));
-  load(1080, y - 35, 300, "LED strip ใต้ขอบเดค + บันได", "IP65 / บันได IP67");
-  load(880, y + 35, 300, "โคมกล่องไม้ ×2 ใต้แป", "LED batten 220V ไม่ต้องมี driver");
+  parts.push(line([[800, y], [880, y]], lamp, 2));
+  load(880, y, 300, "โคมกล่องไม้ ×2 ใต้แป", "LED batten 220V ไม่ต้องมี driver");
 }
 
 // ---- outlets: a daisy chain ---------------------------------------------
