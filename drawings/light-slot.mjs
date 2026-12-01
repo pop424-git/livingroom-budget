@@ -54,8 +54,8 @@ function panel(side, ox, oy, title) {
   const { under, at, back, lipTop, led } = s;
   const flip = side === "sofa"; // draw the wall on the right for the sofa side
   const U0 = -5;
-  const U1 = 24;
-  const HS = 24;
+  const U1 = slot + 12;
+  const HS = 27;
   const hmax = Math.max(under(0), under(slot + BOARD)) + 2;
   const hmin = hmax - HS;
   const X = (u) => (flip ? ox + (U1 - u) * K : ox + (u - U0) * K);
@@ -114,6 +114,7 @@ function panel(side, ox, oy, title) {
   };
   const low = Math.min(at(0), at(slot + BOARD));
   dim(0, opening, low - 2.2, `ช่อง ${opening}`);
+  dim(opening, slot, low - 2.2, `ยื่น ${slot - opening}`);
   dim(0, slot + BOARD, low - 5.2, `ร่อง ${slot}`);
 
   const ex = flip ? ox : ox + W;
@@ -143,7 +144,7 @@ const notes = [
 const H = T0 + door.H + 40 + notes.length * 30;
 const body = [
   `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`,
-  text(W / 2, 56, "ร่องไฟซ่อน · ตัดขวาง · ขยาย 26 เท่า · หน่วย ซม.", { size: 28, weight: 700, fill: ink }),
+  text(W / 2, 56, `ร่องไฟซ่อน · ตัดขวาง · ขยาย ${K} เท่า · หน่วย ซม.`, { size: 28, weight: 700, fill: ink }),
   door.body,
   sofa.body,
   ...notes.map((t, i) => text(W / 2, T0 + door.H + 52 + i * 30, t, { size: 18, fill: soft })),

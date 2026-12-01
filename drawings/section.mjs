@@ -107,7 +107,7 @@ parts.push(
     );
   };
   parts.push(`<line x1="6" y1="${up(hi + 4)}" x2="22" y2="${up(268)}" stroke="${lamp}" stroke-width="0.9"/>`);
-  parts.push(tag(22, 262, ["ร่องไฟซ่อน กว้าง 12", "LED ซ่อนหลังขอบพับ ในร่องทาขาว"], "start", 170));
+  parts.push(tag(22, 262, [`ร่องไฟซ่อน กว้าง ${CEILING.slot}`, "LED ซ่อนหลังขอบพับ ในร่องทาขาว"], "start", 170));
   parts.push(`<line x1="${W - 6}" y1="${up(lo + 4)}" x2="${W - 18}" y2="${up(196)}" stroke="${lamp}" stroke-width="0.9"/>`);
   parts.push(tag(W - 14, 190, ["ร่องไฟซ่อน", "ถึงใต้จันทัน 2.40"], "end", 84));
   parts.push(dimV(up(hi), 0, 40, m(hi)));
