@@ -72,7 +72,7 @@ export const ROOF = {
  * wall. Along each long wall the board stops 20 short, leaving a slot whose
  * back is the rafters' underside, so the board edge turns up a return as deep
  * as the drop. The return stays plumb. At its foot the board runs on into the
- * slot as a ledge, 5 deep, leaving a 15 opening at the wall, and turns up a 3 lip; a
+ * slot as a ledge, 5 deep, leaving a 15 opening at the wall, and turns up a 3 lip leaning towards the wall; a
  * COB strip lies on the ledge along the ceiling's slope, hidden behind the lip,
  * and lights the white inside of the slot, which throws it back down the wall
  * (see light-slot.mjs). The toilet has its own flat ceiling at 230.
@@ -85,12 +85,43 @@ export const CEILING = {
   slot: 20, // gap between board edge and wall
   depth: DROP, // height of the board's edge return; hi + depth and lo + depth are the rafters at each wall
   opening: 15, // the ledge stops this far from the wall: it runs 5 into the slot, enough to lay the strip on
-  lip: 3, // upstand at the ledge's end, above the ledge; the strip's lowest ray over it must land on the slot back, not the wall (needs ~1.2 at a 20 slot), 3 for margin
+  lip: 3, // upstand at the ledge's end, measured along the lip; the strip's lowest ray over it must land on the slot back, not the wall
+  // The lip leans towards the wall by the roof pitch, on both sides, so its top
+  // sits further from the strip and more direct light clears it. At the sofa
+  // wall that makes it square to the ceiling (a plain 90° angle on the ledge).
+  lipLean: (Math.atan((RIDGE - WALL_HEAD) / WIDTH) * 180) / Math.PI,
   strip: 1.8, // strip centre from the return
   bath: 230,
   /** Ceiling height at x across the room, 0 at the door wall. */
   at: (x) => ROOF.under(x) - DROP,
 };
+
+/**
+ * The ledge's lip at one wall, in u = distance from the wall face.
+ *
+ * `at(u)` is the ceiling's underside there (linear in u), `t` the board's
+ * plumb depth, `board` its thickness. The lip's outer foot sits at
+ * CEILING.opening on the ledge's underside, and it leans towards the wall by
+ * CEILING.lipLean. Returns the outer foot, inner foot (on the ledge top), inner
+ * top (the corner the strip's light has to clear) and outer top.
+ */
+export function ceilingLip(at, t, board, L = CEILING.lip) {
+  const f = (CEILING.lipLean * Math.PI) / 180;
+  const a = [-Math.sin(f), Math.cos(f)]; // up the lip
+  const w = [-Math.cos(f), -Math.sin(f)]; // across it, towards the wall
+  const m = at(1) - at(0);
+  const shape = (u0) => {
+    const Bi = [u0, at(u0) + t];
+    const Ti = [Bi[0] + a[0] * L, Bi[1] + a[1] * L];
+    const To = [Ti[0] + w[0] * board, Ti[1] + w[1] * board];
+    const k = (To[1] - at(To[0])) / (Math.cos(f) + m * Math.sin(f)); // down the outer face to the underside
+    const Bo = [To[0] - a[0] * k, To[1] - a[1] * k];
+    return { Bo, Bi, Ti, To };
+  };
+  let u0 = CEILING.opening + board;
+  for (let i = 0; i < 4; i++) u0 += CEILING.opening - shape(u0).Bo[0];
+  return shape(u0);
+}
 
 /**
  * Steps at each end of the engawa, shared by every drawing.

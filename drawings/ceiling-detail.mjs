@@ -6,7 +6,7 @@
  * thickness) has not been measured: those figures are estimates and are
  * marked as such in red.
  */
-import { CEILING, ROOF, svgDoc, text, dimH, dimV } from "./lib.mjs";
+import { CEILING, ROOF, ceilingLip, svgDoc, text, dimH, dimV } from "./lib.mjs";
 
 const ink = "#2f2e2b";
 const soft = "#8a877f";
@@ -91,10 +91,10 @@ function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins
     const rx = side === "door" ? edge : edge - BOARD;
     g.push(`<rect x="${X(rx)}" y="${Y(top - back)}" width="${BOARD * K}" height="${(top - back - at(edge)) * K}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
     // Ledge on into the slot, stopping short of the wall, and its lip.
-    const l0 = face + dir * CEILING.opening;
-    const l1 = l0 + dir * BOARD;
-    const lipTop = at(l0) + back + CEILING.lip;
-    g.push(`<polygon points="${poly([[l0, at(l0)], [edge, at(edge)], [edge, at(edge) + back], [l1, at(l1) + back], [l1, lipTop], [l0, lipTop]])}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
+    // The lip leans towards the wall (see ceilingLip).
+    const toX = ([u, h]) => [face + dir * u, h];
+    const { Bo, Bi, Ti, To } = ceilingLip((u) => at(face + dir * u), back, BOARD);
+    g.push(`<polygon points="${poly([toX(Bo), [edge, at(edge)], [edge, at(edge) + back], toX(Bi), toX(Ti), toX(To)])}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
   }
 
   // C-line profiles across the rafters, each on a hanger up to the rafter.
@@ -211,7 +211,7 @@ const sofa = panel({
 
 const notes = [
   [`ฝ้าแขวนขนานกับจันทัน ต่ำกว่าใต้จันทัน ${CEILING.drop} ซม. เท่ากันตลอดแนว: ตัวแขวนยาวเท่ากันทุกตัว · เหนือแผ่นฝ้าเหลือ ~${Math.round(CEILING.drop - BOARD / cos)} พอแค่ C-line กับตัวแขวน`, ink],
-  [`ขอบฝ้าริมร่องไฟทำตั้งดิ่ง ห้ามทำตั้งฉากกับแผ่นฝ้า · ตีนขอบฝ้ายื่นเข้าร่องเหลือช่อง ${CEILING.opening} แล้วพับขึ้น ${CEILING.lip} · ไฟในร่องดูรูปรายละเอียดร่องไฟ`, ink],
+  [`ขอบฝ้าริมร่องไฟทำตั้งดิ่ง ห้ามทำตั้งฉากกับแผ่นฝ้า · ตีนขอบฝ้ายื่นเข้าร่องเหลือช่อง ${CEILING.opening} แล้วพับขึ้น ${CEILING.lip} เอียงหาผนัง ${Math.round(CEILING.lipLean)}° · ไฟในร่องดูรูปรายละเอียดร่องไฟ`, ink],
   ["ไม่ใส่ฉนวนบนฝ้า (29 พ.ย.) ใช้โฟม PU ของหลังคาแทน · ฉนวนม้วนที่มีเอาไปใส่หน้าจั่วฝั่งห้องน้ำ", ink],
   ["ตัวแดง = ยังไม่ได้วัด ประมาณจากรูป · ความสูงจากพื้นตามแบบฝ้า (CEILING) และหลังคาในรูปตัด", red],
   ["คานเหล็กเทาที่วิ่งตามยาวใต้จันทันยังไม่อยู่ในรูปนี้: วัดก่อนตีโครง ถ้าท้องคานต่ำกว่าหลังแผ่นฝ้า ต้องลดฝ้าหรือทำกล่องหุ้มคาน", red],

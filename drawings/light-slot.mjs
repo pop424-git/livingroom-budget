@@ -14,7 +14,7 @@
  * direct light starts; if it lands on the slot back, the wall gets only
  * reflected light and stays even. CEILING.lip puts it just onto the slot back.
  */
-import { CEILING, ROOF, svgDoc, text } from "./lib.mjs";
+import { CEILING, ROOF, ceilingLip, svgDoc, text } from "./lib.mjs";
 
 const ink = "#2f2e2b";
 const soft = "#8a877f";
@@ -37,21 +37,33 @@ export function slotLedge(side) {
   const under = (u) => ROOF.under(gx(u));
   const at = (u) => CEILING.at(gx(u));
   const back = (u) => under(u) - T; // underside of the slot back
-  const lipTop = at(opening) + T + lip;
   const su = slot - strip;
   const led = [su, at(su) + T + 0.2];
-  // The lowest ray over the lip, from the strip past the lip's room-side top corner.
-  const corner = [opening + BOARD, lipTop];
-  const k = (corner[1] - led[1]) / (led[0] - corner[0]); // rise per cm towards the wall
-  const wallHit = corner[1] + k * corner[0];
+  // The lowest ray over the lip, from the strip past the lip's strip-side top corner.
+  const hitFor = (L) => {
+    const c = ceilingLip(at, T, BOARD, L).Ti;
+    return c[1] + ((c[1] - led[1]) / (led[0] - c[0])) * c[0];
+  };
+  const lipPts = ceilingLip(at, T, BOARD);
+  const corner = lipPts.Ti;
+  const wallHit = hitFor(lip);
   const shadow = wallHit < back(0) ? back(0) - wallHit : 0; // hard line this far below the slot top
-  const need = led[1] + ((back(0) - led[1]) * (led[0] - corner[0])) / led[0] - (at(opening + BOARD) + T);
-  return { gx, under, at, back, lipTop, led, corner, wallHit: Math.min(wallHit, back(0)), shadow, need };
+  // Shortest lip whose lowest ray still lands on the slot back.
+  let lo = 0;
+  let hi = 10;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (hitFor(mid) >= back(0)) hi = mid;
+    else lo = mid;
+  }
+  return { gx, under, at, back, lip: lipPts, led, corner, wallHit: Math.min(wallHit, back(0)), shadow, need: hi };
 }
 
 function panel(side, ox, oy, title) {
   const s = slotLedge(side);
-  const { under, at, back, lipTop, led } = s;
+  const { under, at, back, led } = s;
+  const { Bo, Bi, Ti, To } = s.lip;
+  const lipTop = Math.max(Ti[1], To[1]);
   const flip = side === "sofa"; // draw the wall on the right for the sofa side
   const U0 = -5;
   const U1 = slot + 12;
@@ -70,7 +82,7 @@ function panel(side, ox, oy, title) {
 
   g.push(`<rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="#ffffff"/>`);
   // Light: the white slot glows, spills out of the opening and down the wall.
-  g.push(`<polygon points="${P([[0, back(0)], [slot, back(slot)], [slot, at(slot) + T], [opening + BOARD, at(opening + BOARD) + T], [opening + BOARD, lipTop], [opening, lipTop], [opening, at(opening)], [0, at(opening)]])}" fill="url(#slot-glow)"/>`);
+  g.push(`<polygon points="${P([[0, back(0)], [slot, back(slot)], [slot, at(slot) + T], Bi, Ti, To, Bo, [0, at(opening)]])}" fill="url(#slot-glow)"/>`);
   g.push(`<polygon points="${P([[0, at(opening)], [opening, at(opening)], [4, hmin - 1], [0, hmin - 1]])}" fill="url(#spill)"/>`);
   g.push(`<polygon points="${P([[0, back(0)], [1.1, back(0)], [1.1, hmin - 1], [0, hmin - 1]])}" fill="url(#wall-glow)"/>`);
   // Roof steel and wall.
@@ -81,7 +93,7 @@ function panel(side, ox, oy, title) {
   g.push(`<polygon points="${P([[slot, at(slot)], [U1 + 2, at(U1 + 2)], [U1 + 2, at(U1 + 2) + T], [slot, at(slot) + T]])}" fill="${board}" stroke="${ink}" stroke-width="1.8"/>`);
   g.push(`<polygon points="${P([[slot, at(slot)], [slot, back(slot)], [slot + BOARD, back(slot)], [slot + BOARD, at(slot)]])}" fill="${board}" stroke="${ink}" stroke-width="1.6"/>`);
   // Ledge and lip, the new part.
-  g.push(`<polygon points="${P([[opening, at(opening)], [slot, at(slot)], [slot, at(slot) + T], [opening + BOARD, at(opening + BOARD) + T], [opening + BOARD, lipTop], [opening, lipTop]])}" fill="${ledgeFill}" stroke="${ink}" stroke-width="1.8"/>`);
+  g.push(`<polygon points="${P([Bo, [slot, at(slot)], [slot, at(slot) + T], Bi, Ti, To])}" fill="${ledgeFill}" stroke="${ink}" stroke-width="1.8"/>`);
   // The strip, lying along the ledge.
   {
     const a = led[0] - STRIP_W / 2;
@@ -97,8 +109,9 @@ function panel(side, ox, oy, title) {
   const lab = (u, h, t, opts = {}) => o.push(text(X(u), Y(h), t, { size: 19, weight: 600, anchor, fill: ink, ...opts }));
   const lead = (a, b) => o.push(`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="${ink}" stroke-width="1.1"/>`);
   const ly = lipTop + (flip ? 5.5 : 3);
-  lead([opening + BOARD / 2, lipTop + 0.2], [opening + BOARD / 2 + 8.5, ly + 0.2]);
-  lab(opening + BOARD / 2 + 9, ly, `ขอบพับ สูง ${lip}`);
+  const tipU = (Ti[0] + To[0]) / 2;
+  lead([tipU, lipTop + 0.2], [tipU + 8.5, ly + 0.2]);
+  lab(tipU + 9, ly, `ขอบพับ ${lip} เอียงหาผนัง ${Math.round(CEILING.lipLean)}°`);
   lead([led[0], at(led[0]) + T + 0.2], [slot + 5, at(slot) - 3.5]);
   lab(slot + 5.5, at(slot) - 3.9, "ไฟเส้น แนบพื้นราง", { fill: "#b86a0c" });
   lab(1.3, back(1.3) - 1.6, "ในร่องทาขาวด้าน", { size: 16, weight: 500, fill: soft });
