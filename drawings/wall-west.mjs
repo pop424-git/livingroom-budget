@@ -6,12 +6,12 @@
  * north (the sofa) on the right at 960. Vertical is height above the finished
  * room floor, via up().
  */
-import { CEILING, FONT, dimH, text, svgDoc } from "./lib.mjs";
+import { CEILING, FONT, coveAt, dimH, text, svgDoc } from "./lib.mjs";
 
 const L = 960;
 // The sloped ceiling meets this wall level, at its low side; the toilet's flat ceiling matches.
 const CEIL = CEILING.lo;
-const SLOT = CEIL + CEILING.depth;
+const COVE = coveAt("sofa");
 const up = (h) => -h;
 
 const ink = "#3b3a36";
@@ -46,11 +46,12 @@ parts.push(text(80, up(132), "(ไม่มีปลั๊ก)", { size: 11, fil
 parts.push(text(80, up(CEIL) + 16, `ฝ้าเรียบ ${CEILING.bath}`, { size: 11, fill: soft }));
 parts.push(text(30, up(45), "เคาน์เตอร์", { size: 10, fill: soft }));
 
-// Hidden strip along the top, from the toilet partition to the north corner.
-// It sits in the slot between the ceiling's edge and the wall, up to the rafters at 240.
-parts.push(`<rect x="160" y="${up(SLOT)}" width="${L - 160}" height="${CEILING.depth}" fill="#fff6e0" stroke="${faint}" stroke-width="1"/>`);
-parts.push(`<line x1="166" y1="${up(SLOT - 3)}" x2="${L - 4}" y2="${up(SLOT - 3)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
-parts.push(text(560, up(CEIL) + 18, "ไฟซ่อนในร่องฝ้า เว้นห่างผนัง 12 ลึกถึงใต้จันทัน 240 · LED หลังขอบฝ้า ยิงเฉียงใส่ผนัง", { size: 12, fill: lamp }));
+// Cove trough along the top, from the toilet partition to the north corner,
+// hung under the ceiling: its lip face, and the glow in the gap above it.
+parts.push(`<rect x="160" y="${up(CEIL)}" width="${L - 160}" height="${CEIL - COVE.top}" fill="#fff1cc"/>`);
+parts.push(`<rect x="160" y="${up(COVE.top)}" width="${L - 160}" height="${COVE.top - COVE.bottom}" fill="#f4f2ec" stroke="${ink}" stroke-width="1.2"/>`);
+parts.push(`<line x1="166" y1="${up(COVE.top + 2)}" x2="${L - 4}" y2="${up(COVE.top + 2)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
+parts.push(text(560, up(COVE.bottom) + 16, `รางไฟหลืบ ยื่น ${CEILING.cove.out} · ท้องราง ${Math.round(COVE.bottom)} · LED ในรางส่องขึ้นฝ้า · ของบนผนังต้องต่ำกว่าท้องราง`, { size: 12, fill: lamp }));
 
 // Symbols are drawn larger than life so they read at a glance.
 const big = (cx, cyUp, k, body) => `<g transform="translate(${cx} ${cyUp}) scale(${k}) translate(${-cx} ${-cyUp})">${body}</g>`;

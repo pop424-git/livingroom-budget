@@ -6,12 +6,12 @@
  * Vertical: height above the finished room floor, drawn upwards via up().
  * The lower half of the sheet is an enlarged face of the switch stack.
  */
-import { CEILING, FONT, dimH, text, svgDoc } from "./lib.mjs";
+import { CEILING, FONT, coveAt, dimH, text, svgDoc } from "./lib.mjs";
 
 const L = 960;
 // The sloped ceiling meets this wall level, at its high side.
 const CEIL = CEILING.hi;
-const SLOT = CEIL + CEILING.depth;
+const COVE = coveAt("door");
 const up = (h) => -h;
 const X = (planY) => L - planY;
 
@@ -35,10 +35,12 @@ parts.push(`<line x1="-30" y1="0" x2="${L + 30}" y2="0" stroke="${ink}" stroke-w
 parts.push(text(L + 8, up(CEIL) + 5, `ฝ้า ${CEIL}`, { size: 12, fill: soft, anchor: "start" }));
 parts.push(text(L + 8, up(CEIL) + 20, "ฝั่งสูง", { size: 11, fill: soft, anchor: "start" }));
 
-// Hidden strip in the slot between the ceiling's edge and the wall, above the ceiling line.
-parts.push(`<rect x="0" y="${up(SLOT)}" width="${L}" height="${CEILING.depth}" fill="#fff6e0" stroke="${faint}" stroke-width="1"/>`);
-parts.push(`<line x1="4" y1="${up(SLOT - 3)}" x2="${L - 4}" y2="${up(SLOT - 3)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
-parts.push(text(480, up(CEIL) + 18, "ไฟซ่อนในร่องฝ้า เว้นห่างผนัง 12 · LED หลังขอบฝ้า ยิงเฉียงใส่ผนัง ตลอดแนว", { size: 12, fill: lamp }));
+// Cove trough hung under the ceiling along the whole wall: its lip face, and
+// the glow in the gap above it where the strip lights the ceiling.
+parts.push(`<rect x="0" y="${up(CEIL)}" width="${L}" height="${CEIL - COVE.top}" fill="#fff1cc"/>`);
+parts.push(`<rect x="0" y="${up(COVE.top)}" width="${L}" height="${COVE.top - COVE.bottom}" fill="#f4f2ec" stroke="${ink}" stroke-width="1.2"/>`);
+parts.push(`<line x1="4" y1="${up(COVE.top + 2)}" x2="${L - 4}" y2="${up(COVE.top + 2)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
+parts.push(text(480, up(COVE.bottom) + 16, `รางไฟหลืบ ยื่น ${CEILING.cove.out} ตลอดแนว · ท้องราง ${Math.round(COVE.bottom)} · LED ในรางส่องขึ้นฝ้า`, { size: 12, fill: lamp }));
 
 // Sliding door: opening 340–620 in plan, which mirrors to the same span here; 200 high, four panels.
 const d0 = X(620);

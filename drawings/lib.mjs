@@ -69,58 +69,55 @@ export const ROOF = {
  *
  * It hangs a fixed drop under the rafters, so it runs parallel to the roof and
  * every hanger is the same length: 355 at the door wall down to 230 at the sofa
- * wall. Along each long wall the board stops 20 short, leaving a slot whose
- * back is the rafters' underside, so the board edge turns up a return as deep
- * as the drop. The return stays plumb. At its foot the board runs on into the
- * slot as a ledge, 5 deep, leaving a 15 opening at the wall, and turns up a 3 lip leaning towards the wall; a
- * COB strip lies on the ledge along the ceiling's slope, hidden behind the lip,
- * and lights the white inside of the slot, which throws it back down the wall
- * (see light-slot.mjs). The toilet has its own flat ceiling at 230.
+ * wall. As built (photos 15 Dec 2026) it runs right up to both long walls: the
+ * floating edge and the down-light slot of the earlier design were dropped.
+ * Along each long wall a cove trough hangs under it instead (CEILING.cove), and
+ * the hidden strip in the trough lights the ceiling, not the wall (see
+ * light-slot.mjs). The gable walls keep their shadow gaps. The toilet has its
+ * own flat ceiling at 230.
  */
 const DROP = 10;
 export const CEILING = {
   drop: DROP,
   hi: RIDGE - DROP,
   lo: WALL_HEAD - DROP,
-  slot: 20, // gap between board edge and wall
-  depth: DROP, // height of the board's edge return; hi + depth and lo + depth are the rafters at each wall
-  opening: 15, // the ledge stops this far from the wall: it runs 5 into the slot, enough to lay the strip on
-  lip: 3, // upstand at the ledge's end, measured along the lip; the strip's lowest ray over it must land on the slot back, not the wall
-  // The lip leans towards the wall by the roof pitch, on both sides, so its top
-  // sits further from the strip and more direct light clears it. At the sofa
-  // wall that makes it square to the ceiling (a plain 90° angle on the ledge).
-  lipLean: (Math.atan((RIDGE - WALL_HEAD) / WIDTH) * 180) / Math.PI,
-  strip: 1.8, // strip centre from the return
+  /**
+   * The cove trough on each long wall, in centimetres, estimated from the
+   * 15 Dec photos and not yet measured. A floor `out` deep runs level from the
+   * wall face, a plumb lip `lip` tall stands at its outer edge, and the lip's
+   * top sits `gap` below the ceiling, measured plumb at the lip. The strip lies
+   * on a 45° aluminium angle in the floor's back corner, against the wall,
+   * facing out and up; its centre is `strip` from the wall face and above the
+   * floor's top.
+   */
+  cove: { out: 15, lip: 10, gap: 10, strip: 1.8 },
   bath: 230,
   /** Ceiling height at x across the room, 0 at the door wall. */
   at: (x) => ROOF.under(x) - DROP,
 };
 
 /**
- * The ledge's lip at one wall, in u = distance from the wall face.
+ * The cove at one wall, in u = distance from the wall face into the room.
  *
- * `at(u)` is the ceiling's underside there (linear in u), `t` the board's
- * plumb depth, `board` its thickness. The lip's outer foot sits at
- * CEILING.opening on the ledge's underside, and it leans towards the wall by
- * CEILING.lipLean. Returns the outer foot, inner foot (on the ledge top), inner
- * top (the corner the strip's light has to clear) and outer top.
+ * `board` is the trough's board thickness. Returns the ceiling height `ceil(u)`,
+ * the lip's top and the trough's underside, the strip centre, and `hit`: where
+ * the lowest ray from the strip over the lip's inner top lands on the ceiling.
+ * Every ray steeper than that one lands between the wall and `hit`; the lip
+ * hides the strip from anywhere in the room below the lip's top.
  */
-export function ceilingLip(at, t, board, L = CEILING.lip) {
-  const f = (CEILING.lipLean * Math.PI) / 180;
-  const a = [-Math.sin(f), Math.cos(f)]; // up the lip
-  const w = [-Math.cos(f), -Math.sin(f)]; // across it, towards the wall
-  const m = at(1) - at(0);
-  const shape = (u0) => {
-    const Bi = [u0, at(u0) + t];
-    const Ti = [Bi[0] + a[0] * L, Bi[1] + a[1] * L];
-    const To = [Ti[0] + w[0] * board, Ti[1] + w[1] * board];
-    const k = (To[1] - at(To[0])) / (Math.cos(f) + m * Math.sin(f)); // down the outer face to the underside
-    const Bo = [To[0] - a[0] * k, To[1] - a[1] * k];
-    return { Bo, Bi, Ti, To };
-  };
-  let u0 = CEILING.opening + board;
-  for (let i = 0; i < 4; i++) u0 += CEILING.opening - shape(u0).Bo[0];
-  return shape(u0);
+export function coveAt(side, board = 0.9) {
+  const { out, lip, gap, strip } = CEILING.cove;
+  const gx = (u) => (side === "door" ? u : ROOF.width - u);
+  const ceil = (u) => CEILING.at(gx(u));
+  const top = ceil(out) - gap;
+  const bottom = top - lip;
+  const floor = bottom + board;
+  const led = [strip, floor + strip];
+  const corner = [out - board, top];
+  const k = (corner[1] - led[1]) / (corner[0] - led[0]);
+  const m = ceil(1) - ceil(0);
+  const hitU = (ceil(0) - led[1] + k * led[0]) / (k - m);
+  return { gx, ceil, top, bottom, floor, led, corner, hit: [hitU, ceil(hitU)], ray: k };
 }
 
 /**

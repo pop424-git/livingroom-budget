@@ -7,12 +7,13 @@
  * The toilet's north partition stands 160 in front of the kitchen wall on the
  * west half, so it is drawn as the nearer plane.
  */
-import { CEILING, FONT, ROOF, dimH, text, svgDoc } from "./lib.mjs";
+import { CEILING, FONT, ROOF, coveAt, dimH, text, svgDoc } from "./lib.mjs";
 
 const W = 400;
 // The ceiling slopes across this gable wall, high at the door wall (x = 0)
-// and low at the sofa wall, with a slot notch at each end for the hidden strip.
-const { at, slot, depth } = CEILING;
+// and low at the sofa wall, with the cove trough seen end on at each end.
+const { at } = CEILING;
+const { out } = CEILING.cove;
 const CEIL = CEILING.hi;
 const up = (h) => -h;
 
@@ -37,8 +38,8 @@ const poly = (pts, attrs) => `<polygon points="${pts.map(([x, h]) => `${x},${up(
 const label = (x, h, lines, { anchor = "start", fill = pw } = {}) =>
   lines.map((t, i) => text(x, up(h) + 3 + i * 10, t, { size: 8, weight: i ? 400 : 600, anchor, fill: i ? ink : fill })).join("");
 
-// Kitchen wall, 0–190, the far plane, up to the sloped ceiling; the slot at the door wall cuts up to the rafters.
-parts.push(poly([[0, 0], [0, ROOF.under(0)], [slot, ROOF.under(slot)], [slot, at(slot)], [200, at(200)], [200, 0]], `fill="#ffffff" stroke="${ink}" stroke-width="1.2"`));
+// Kitchen wall, 0–190, the far plane, up to the sloped ceiling.
+parts.push(poly([[0, 0], [0, at(0)], [200, at(200)], [200, 0]], `fill="#ffffff" stroke="${ink}" stroke-width="1.2"`));
 
 // Kitchen window 100 × 100 centred on the counter, sill 100, with room each
 // side and above for a bamboo roll blind.
@@ -98,13 +99,17 @@ parts.push(rect(74, 202, 110, 8, `rx="4" fill="#efe3c6" stroke="#b89a5e" stroke-
 parts.push(text(129, up(214), "มู่ลี่ไม้ไผ่ เลยกรอบข้างละ 5", { size: 7, fill: "#8a6d35" }));
 
 // Toilet's north partition, the nearer plane, 200–400 with its door 205–285.
-parts.push(poly([[200, 0], [200, at(200)], [W - slot, at(W - slot)], [W - slot, ROOF.under(W - slot)], [W, ROOF.under(W)], [W, 0]], `fill="#f1efe9" stroke="${ink}" stroke-width="1.4"`));
-// The hidden strips run along the long walls, so here they show end on, one in
-// each slot, on the back of the board's edge return.
-for (const edge of [slot, W - slot]) parts.push(rect(edge < 100 ? edge - 6 : edge + 1, ROOF.under(edge) - 3, 5, 2.5, `fill="${lamp}"`));
+parts.push(poly([[200, 0], [200, at(200)], [W, at(W)], [W, 0]], `fill="#f1efe9" stroke="${ink}" stroke-width="1.4"`));
+// The cove troughs run along the long walls, so here they show end on: a
+// level floor and a plumb lip, the strip in the back corner.
+for (const [side, x] of [["door", (u) => u], ["sofa", (u) => W - u]]) {
+  const c = coveAt(side);
+  parts.push(poly([[x(0), c.bottom], [x(out), c.bottom], [x(out), c.top], [x(0), c.top]], `fill="#fff1cc" stroke="${ink}" stroke-width="1"`));
+  parts.push(rect(Math.min(x(1), x(4)), c.floor, 3, 2.5, `fill="${lamp}"`));
+}
 {
   const rot = ((Math.atan((CEILING.hi - CEILING.lo) / W) * 180) / Math.PI).toFixed(1);
-  parts.push(`<g transform="rotate(${rot} 110 ${up(at(110))})">${text(110, up(at(110)) + 10, `ฝ้าเฉียง ${CEILING.hi} → ${CEILING.lo} · ร่องไฟซ่อนสองข้าง กว้าง ${slot} ลึก ${depth}`, { size: 7, fill: soft })}</g>`);
+  parts.push(`<g transform="rotate(${rot} 110 ${up(at(110))})">${text(110, up(at(110)) + 10, `ฝ้าเฉียง ${CEILING.hi} → ${CEILING.lo} · รางไฟหลืบสองข้าง ยื่น ${out} ส่องขึ้นฝ้า`, { size: 7, fill: soft })}</g>`);
 }
 parts.push(text(330, up(222), "ผนังห้องน้ำ (ยื่นออกมาจากผนังครัว 160)", { size: 7.5, fill: soft }));
 // Frame ~5 each side around an 80 uPVC leaf: light oak grain, two

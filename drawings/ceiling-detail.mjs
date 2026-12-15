@@ -6,7 +6,7 @@
  * thickness) has not been measured: those figures are estimates and are
  * marked as such in red.
  */
-import { CEILING, ROOF, ceilingLip, svgDoc, text, dimH, dimV } from "./lib.mjs";
+import { CEILING, ROOF, coveAt, svgDoc, text, dimH, dimV } from "./lib.mjs";
 
 const ink = "#2f2e2b";
 const soft = "#8a877f";
@@ -28,7 +28,9 @@ const cos = Math.cos(Math.atan(s));
 const cosDeck = Math.cos(Math.atan((ROOF.ridge - ROOF.wallHead) / ROOF.deck));
 const under = ROOF.under;
 const thick = (x, t) => t / (x >= 0 ? cos : cosDeck); // vertical depth of a layer t thick
-const { hi, lo, slot, at } = CEILING;
+const { hi, lo, at } = CEILING;
+const { out } = CEILING.cove;
+const cove = { door: coveAt("door", BOARD), sofa: coveAt("sofa", BOARD) };
 const m = (cm) => (cm / 100).toFixed(2);
 
 
@@ -72,29 +74,19 @@ function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins
     g.push(`<rect x="${X(outer)}" y="${Y(top(outer))}" width="${1.2 * K}" height="${(top(outer) - hmin + 5) * K}" fill="#dcd8cf" stroke="${ink}" stroke-width="0.8"/>`);
   }
 
-  // Ceiling board, from the slot edge into the room.
+  // Ceiling board, from the wall face into the room, and the cove trough
+  // hung under it along the wall: a level floor and a plumb lip.
   const face = side === "door" ? 0 : ROOF.width; // room face of the wall
   const dir = side === "door" ? 1 : -1; // into the room
-  const edge = face + dir * slot;
   const far = side === "door" ? xmax + 2 : xmin - 2;
-  const top = under(edge); // slot back at the return, where the angle sits
-  const back = BOARD / cos; // the closing board under the rafters, measured plumb
-  const cx0 = Math.min(face, edge);
-  const cx1 = Math.max(face, edge);
   {
-    const a = Math.min(edge, far);
-    const b = Math.max(edge, far);
+    const a = Math.min(face, far);
+    const b = Math.max(face, far);
     g.push(`<polygon points="${poly([[a, at(a)], [b, at(b)], [b, at(b) + BOARD / cos], [a, at(a) + BOARD / cos]])}" fill="${board}" stroke="${ink}" stroke-width="1.6"/>`);
-    // Board closing the slot's back, straight under the rafters, and the edge
-    // return up to it: as deep as the drop.
-    g.push(`<polygon points="${poly([[cx0, under(cx0)], [cx1, under(cx1)], [cx1, under(cx1) - back], [cx0, under(cx0) - back]])}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
-    const rx = side === "door" ? edge : edge - BOARD;
-    g.push(`<rect x="${X(rx)}" y="${Y(top - back)}" width="${BOARD * K}" height="${(top - back - at(edge)) * K}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
-    // Ledge on into the slot, stopping short of the wall, and its lip.
-    // The lip leans towards the wall (see ceilingLip).
-    const toX = ([u, h]) => [face + dir * u, h];
-    const { Bo, Bi, Ti, To } = ceilingLip((u) => at(face + dir * u), back, BOARD);
-    g.push(`<polygon points="${poly([toX(Bo), [edge, at(edge)], [edge, at(edge) + back], toX(Bi), toX(Ti), toX(To)])}" fill="${board}" stroke="${ink}" stroke-width="1.4"/>`);
+    const { top, bottom, floor } = cove[side];
+    const x = (u) => face + dir * u;
+    g.push(`<polygon points="${poly([[x(0), bottom], [x(out), bottom], [x(out), top], [x(out - BOARD), top], [x(out - BOARD), floor], [x(0), floor]])}" fill="#f6b98a" stroke="${ink}" stroke-width="1.4"/>`);
+    g.push(`<circle cx="${X(x(1.8))}" cy="${Y(floor + 1.8)}" r="5" fill="#e08a1e"/>`);
   }
 
   // C-line profiles across the rafters, each on a hanger up to the rafter.
@@ -121,8 +113,8 @@ function panel({ id, ox, oy, xmin, xmax, hmin, hmax, wall, side, clines, purlins
   // The drop: ceiling to rafters' underside, the same everywhere.
   over.push(dimV(Y(under(gapX)), Y(at(gapX)), X(gapX) + 2, [`${CEILING.drop}`, "เท่ากันตลอด"]));
 
-  // Slot width and depth.
-  over.push(dimH(X(Math.min(face, edge)), X(Math.max(face, edge)), Y(at(edge)) + 40, `ร่อง ${slot}`));
+  // The trough's depth out from the wall.
+  over.push(dimH(X(Math.min(face, face + dir * out)), X(Math.max(face, face + dir * out)), Y(cove[side].bottom) + 40, `ราง ${out}`));
 
   // Levels above the floor, carried out to the panel's outer side.
   const outerX = side === "door" ? ox : ox + w;
@@ -176,8 +168,9 @@ const door = panel({
   title: "① ผนังฝั่งประตูใหญ่ (ฝั่งสูง ใต้สันหลังคา)",
   levels: [
     { h: under(0), x: 0, label: `${m(under(0))} ใต้จันทันที่ผนัง` },
-    { h: hi, x: slot, label: `${m(hi)} ระดับฝ้าที่แนวผนัง`, color: soft },
-    { h: at(slot), x: slot + 1, label: `${m(at(slot))} ขอบฝ้า` },
+    { h: hi, x: 0, label: `${m(hi)} ฝ้าชนผนัง` },
+    { h: cove.door.top, x: out, label: `${m(cove.door.top)} ขอบราง`, color: soft },
+    { h: cove.door.bottom, x: 0, label: `${m(cove.door.bottom)} ท้องราง` },
   ],
   notes: [
     { x: 30, h: 312, to: [22, at(22) + BOARD + 1], label: ["C-line ห่าง ~60", "แขวนกับจันทัน ตัวแขวนยาวเท่ากัน"] },
@@ -201,17 +194,19 @@ const sofa = panel({
   title: "② ผนังฝั่งโซฟา (ฝั่งต่ำ จันทันวางบนหัวผนัง)",
   levels: [
     { h: ROOF.wallHead, x: ROOF.width, label: `${m(ROOF.wallHead)} หัวผนัง = ใต้จันทัน` },
-    { h: at(ROOF.width - slot), x: ROOF.width - slot - 1, label: `${m(at(ROOF.width - slot))} ขอบฝ้า` },
-    { h: lo, x: ROOF.width - slot, label: `${m(lo)} ระดับฝ้าที่แนวผนัง`, color: soft },
+    { h: lo, x: ROOF.width, label: `${m(lo)} ฝ้าชนผนัง` },
+    { h: cove.sofa.top, x: ROOF.width - out, label: `${m(cove.sofa.top)} ขอบราง`, color: soft },
+    { h: cove.sofa.bottom, x: ROOF.width, label: `${m(cove.sofa.bottom)} ท้องราง` },
   ],
   notes: [
-    { x: ROOF.width - 66, h: 222, to: [ROOF.width - 5, under(ROOF.width - 5) - 2], label: ["หลังร่องคือใต้จันทันพอดี", "ฝ้าฝั่งนี้เลยต้องลงมาที่ 2.30", "ทาขาวด้านใน ปิดด้านหลังร่อง"] },
+    { x: ROOF.width - 66, h: 205, to: [ROOF.width - out / 2, cove.sofa.bottom], label: ["รางไฟหลืบ ส่องขึ้นฝ้า", "ท้องรางต่ำสุดของห้อง ~" + m(cove.sofa.bottom), "ของบนผนังนี้ต้องต่ำกว่าท้องราง"] },
   ],
 });
 
 const notes = [
   [`ฝ้าแขวนขนานกับจันทัน ต่ำกว่าใต้จันทัน ${CEILING.drop} ซม. เท่ากันตลอดแนว: ตัวแขวนยาวเท่ากันทุกตัว · เหนือแผ่นฝ้าเหลือ ~${Math.round(CEILING.drop - BOARD / cos)} พอแค่ C-line กับตัวแขวน`, ink],
-  [`ขอบฝ้าริมร่องไฟทำตั้งดิ่ง ห้ามทำตั้งฉากกับแผ่นฝ้า · ตีนขอบฝ้ายื่นเข้าร่องเหลือช่อง ${CEILING.opening} แล้วพับขึ้น ${CEILING.lip} เอียงหาผนัง ${Math.round(CEILING.lipLean)}° · ไฟในร่องดูรูปรายละเอียดร่องไฟ`, ink],
+  [`ฝ้าชนผนังยาวทั้งสองด้าน (เปลี่ยนจากร่องไฟลอยเดิม 15 ธ.ค.) · รางไฟหลืบยื่น ${out} ห้อยใต้ฝ้า ขอบราง ${CEILING.cove.lip} ห่างฝ้า ${CEILING.cove.gap} · ไฟในรางดูรูปรายละเอียดรางไฟ`, ink],
+  ["ขนาดรางไฟประเมินจากรูป ยังไม่ได้วัด · ถามช่างว่าฝ้าชนผนังเหนือรางจริงไหม ถ้ายังมีร่องขึ้นใต้หลังคา ให้ปิดก่อนติดไฟ", red],
   ["ไม่ใส่ฉนวนบนฝ้า (29 พ.ย.) ใช้โฟม PU ของหลังคาแทน · ฉนวนม้วนที่มีเอาไปใส่หน้าจั่วฝั่งห้องน้ำ", ink],
   ["ตัวแดง = ยังไม่ได้วัด ประมาณจากรูป · ความสูงจากพื้นตามแบบฝ้า (CEILING) และหลังคาในรูปตัด", red],
   ["คานเหล็กเทาที่วิ่งตามยาวใต้จันทันยังไม่อยู่ในรูปนี้: วัดก่อนตีโครง ถ้าท้องคานต่ำกว่าหลังแผ่นฝ้า ต้องลดฝ้าหรือทำกล่องหุ้มคาน", red],
@@ -221,7 +216,7 @@ const W = 1800;
 const H = 120 + PH * K + 120 + notes.length * 28;
 const body = [
   `<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`,
-  text(40, 50, "รายละเอียดฝ้าเฉียงกับร่องไฟซ่อน · ตัดขวางห้อง มองไปทางทิศเหนือ · ขยาย 6 เท่าของรูปตัด · หน่วย ซม.", { size: 19, anchor: "start", fill: "#6d6a62" }),
+  text(40, 50, "รายละเอียดฝ้าเฉียงกับรางไฟหลืบ · ตัดขวางห้อง มองไปทางทิศเหนือ · ขยาย 6 เท่าของรูปตัด · หน่วย ซม.", { size: 19, anchor: "start", fill: "#6d6a62" }),
   door.body,
   sofa.body,
   ...notes.map(([t, fill], i) => text(40, 120 + PH * K + 90 + i * 28, t, { size: 16, anchor: "start", fill })),
