@@ -92,8 +92,8 @@ parts.push(
     const x = (u) => wx + dir * u;
     // Wash on the ceiling out to where the lowest ray over the lip lands, and a little past it.
     parts.push(`<path d="M${x(0)} ${up(c.ceil(0))} L${x(c.hit[0] * 1.6)} ${up(c.ceil(c.hit[0] * 1.6))} L${x(c.hit[0] * 1.6)} ${up(c.ceil(c.hit[0] * 1.6) - 3)} L${x(out)} ${up(c.top)} L${x(0)} ${up(c.floor)} Z" fill="url(#wash)" opacity="0.8"/>`);
-    parts.push(`<path d="M${x(0)} ${up(c.bottom)} H${x(out)} V${up(c.top)}" fill="none" stroke="${ink}" stroke-width="2"/>`);
-    parts.push(`<rect x="${dir > 0 ? x(1) : x(4)}" y="${up(c.floor + 3)}" width="3" height="3" fill="${lamp}"/>`);
+    parts.push(`<path d="M${c.outline.slice(0, 3).map(([u, h]) => `${x(u)} ${up(h)}`).join(" L")}" fill="none" stroke="${ink}" stroke-width="2"/>`);
+    parts.push(`<rect x="${dir > 0 ? x(0) : x(2)}" y="${up(c.led[1] + 1)}" width="2" height="2" fill="${lamp}"/>`);
   }
   const mid = 250;
   const rot = ((Math.atan((hi - lo) / W) * 180) / Math.PI).toFixed(1);
@@ -109,9 +109,9 @@ parts.push(
   };
   const cd = coveAt("door");
   const cs = coveAt("sofa");
-  parts.push(`<line x1="8" y1="${up(cd.bottom)}" x2="22" y2="${up(268)}" stroke="${lamp}" stroke-width="0.9"/>`);
-  parts.push(tag(22, 262, [`รางไฟหลืบ ยื่น ${out} ท้อง ${m(cd.bottom)}`, "LED ในราง ส่องขึ้นฝ้า"], "start", 150));
-  parts.push(`<line x1="${W - 8}" y1="${up(cs.bottom)}" x2="${W - 18}" y2="${up(196)}" stroke="${lamp}" stroke-width="0.9"/>`);
+  parts.push(`<line x1="8" y1="${up(cd.bottomWall)}" x2="22" y2="${up(268)}" stroke="${lamp}" stroke-width="0.9"/>`);
+  parts.push(tag(22, 262, [`รางไฟหลืบขนานฝ้า ท้อง ~${m(cd.bottom)}`, "LED แปะผนังในราง ส่องขึ้นฝ้า"], "start", 150));
+  parts.push(`<line x1="${W - 8}" y1="${up(cs.bottomWall)}" x2="${W - 18}" y2="${up(196)}" stroke="${lamp}" stroke-width="0.9"/>`);
   parts.push(tag(W - 14, 190, ["รางไฟหลืบ", `ท้อง ${m(cs.bottom)}`], "end", 84));
   parts.push(dimV(up(hi), 0, 40, m(hi)));
   parts.push(dimV(up(lo), 0, W + 70, m(lo)));
@@ -243,7 +243,7 @@ const notes = [
   ["ก่อนมุงหลังคา: ① เจาะรูร้อยสายจากจันทันแนวเสากลางเข้าแปที่ห่างผนัง 1.00 (ทะลุรอยต่อแป-จันทัน) และจุดลงผนัง ใส่ยางกันบาด", red],
   ["ร้อยลวดนำสายทิ้งไว้  ② ทาสี zinc กันสนิมทุกจุดที่เจาะ", red],
   ["โคมกล่องไม้ราง U 12×16 ยาว ~130 ส่องลงตรง · LED batten 120 ซม. 220V ไม่ต้องมี driver · ห่างปลายเดคข้างละ 2.40 · ป้อนไฟกลาง เดินสายเลียบแปไปทั้งสองดวง", ink],
-  [`ฝ้าในห้อง: ยิปซัมกันชื้น 9 มม. แขวนขนานใต้จันทัน ${CEILING.drop} ซม. ${m(CEILING.hi)} (ผนังประตู) → ${m(CEILING.lo)} (ผนังโซฟา) ชนผนังยาว · รางไฟหลืบยื่น ${CEILING.cove.out} ห้อยใต้ฝ้าตามผนังยาว LED COB ในรางส่องขึ้นฝ้า · ห้องน้ำฝ้าเรียบ 2.30`, ink],
+  [`ฝ้าในห้อง: ยิปซัมกันชื้น 9 มม. แขวนขนานใต้จันทัน ${CEILING.drop} ซม. ${m(CEILING.hi)} (ผนังประตู) → ${m(CEILING.lo)} (ผนังโซฟา) ชนผนังยาว · รางไฟหลืบยื่น ${CEILING.cove.out} ห้อยใต้ฝ้าขนานฝ้าตามผนังยาว LED COB แปะผนังในรางส่องขึ้นฝ้า · ห้องน้ำฝ้าเรียบ 2.30`, ink],
 ];
 notes.forEach(([line, fill], i) => parts.push(text(-310, 200 + i * 24, line, { size: 14, anchor: "start", fill })));
 

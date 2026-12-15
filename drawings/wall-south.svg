@@ -39,11 +39,11 @@
 <rect x="74" y="-210" width="110" height="8" rx="4" fill="#efe3c6" stroke="#b89a5e" stroke-width="1" stroke-dasharray="3 2"/>
 <text x="129" y="-214" font-size="7" font-weight="400" text-anchor="middle" fill="#8a6d35">มู่ลี่ไม้ไผ่ เลยกรอบข้างละ 5</text>
 <polygon points="200,0 200,-292.5 400,-230 400,0" fill="#f1efe9" stroke="#3b3a36" stroke-width="1.4"/>
-<polygon points="0,-330.3125 15,-330.3125 15,-340.3125 0,-340.3125" fill="#fff1cc" stroke="#3b3a36" stroke-width="1"/>
-<rect x="1" y="-333.7125" width="3" height="2.5" fill="#d9931f"/>
-<polygon points="400,-214.6875 385,-214.6875 385,-224.6875 400,-224.6875" fill="#fff1cc" stroke="#3b3a36" stroke-width="1"/>
-<rect x="396" y="-218.0875" width="3" height="2.5" fill="#d9931f"/>
-<g transform="rotate(17.4 110 -320.625)"><text x="110" y="-310.625" font-size="7" font-weight="400" text-anchor="middle" fill="#8a877f">ฝ้าเฉียง 355 → 230 · รางไฟหลืบสองข้าง ยื่น 15 ส่องขึ้นฝ้า</text></g>
+<polygon points="0,-334.0461817321997 14.317199670525445,-329.57205683516054 17.299949601884915,-339.1168566155108 16.440917621653387,-339.38530410933316 13.726615184116273,-330.6995363092144 0,-334.98910355425073" fill="#fff1cc" stroke="#3b3a36" stroke-width="1"/>
+<rect x="0" y="-338.48910355425073" width="1.5" height="2" fill="#d9931f"/>
+<polygon points="400,-209.04618173219973 385.68280032947456,-213.52030662923895 388.66555026083404,-223.06510640958925 389.52458224106556,-222.7966589157669 386.81027980352843,-214.11089111564812 400,-209.98910355425076" fill="#fff1cc" stroke="#3b3a36" stroke-width="1"/>
+<rect x="398.5" y="-213.48910355425076" width="1.5" height="2" fill="#d9931f"/>
+<g transform="rotate(17.4 110 -320.625)"><text x="110" y="-310.625" font-size="7" font-weight="400" text-anchor="middle" fill="#8a877f">ฝ้าเฉียง 355 → 230 · รางไฟหลืบขนานฝ้าสองข้าง ยื่น 15 ส่องขึ้นฝ้า</text></g>
 <text x="330" y="-222" font-size="7.5" font-weight="400" text-anchor="middle" fill="#8a877f">ผนังห้องน้ำ (ยื่นออกมาจากผนังครัว 160)</text>
 <rect x="200" y="-205" width="90" height="205" fill="#f6f4ef" stroke="#3b3a36" stroke-width="1.2"/>
 <rect x="205" y="-200" width="80" height="200" fill="#e9d8b8" stroke="#3b3a36" stroke-width="1.2"/>

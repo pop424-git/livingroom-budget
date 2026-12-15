@@ -71,7 +71,8 @@ export const ROOF = {
  * every hanger is the same length: 355 at the door wall down to 230 at the sofa
  * wall. As built (photos 15 Dec 2026) it runs right up to both long walls: the
  * floating edge and the down-light slot of the earlier design were dropped.
- * Along each long wall a cove trough hangs under it instead (CEILING.cove), and
+ * Along each long wall a cove trough hangs under it instead, parallel to it
+ * (CEILING.cove), and
  * the hidden strip in the trough lights the ceiling, not the wall (see
  * light-slot.mjs). The gable walls keep their shadow gaps. The toilet has its
  * own flat ceiling at 230.
@@ -83,14 +84,15 @@ export const CEILING = {
   lo: WALL_HEAD - DROP,
   /**
    * The cove trough on each long wall, in centimetres, estimated from the
-   * 15 Dec photos and not yet measured. A floor `out` deep runs level from the
-   * wall face, a plumb lip `lip` tall stands at its outer edge, and the lip's
-   * top sits `gap` below the ceiling, measured plumb at the lip. The strip lies
-   * on a 45° aluminium angle in the floor's back corner, against the wall,
-   * facing out and up; its centre is `strip` from the wall face and above the
-   * floor's top.
+   * 15 Dec photos and not yet measured. It runs parallel to the ceiling: its
+   * floor follows the slope `gap + lip` below the ceiling, measured square to
+   * it, and reaches `out` from the wall along the slope; the lip at its edge
+   * stands square to the ceiling, `lip` tall, its top `gap` below the
+   * ceiling. The strip is stuck flat on the wall inside the trough, on a flat
+   * aluminium bar, facing out into the room; its centre sits `strip` above
+   * the floor's top at the wall.
    */
-  cove: { out: 15, lip: 10, gap: 10, strip: 1.8 },
+  cove: { out: 15, lip: 10, gap: 10, strip: 2.5 },
   bath: 230,
   /** Ceiling height at x across the room, 0 at the door wall. */
   at: (x) => ROOF.under(x) - DROP,
@@ -99,25 +101,50 @@ export const CEILING = {
 /**
  * The cove at one wall, in u = distance from the wall face into the room.
  *
- * `board` is the trough's board thickness. Returns the ceiling height `ceil(u)`,
- * the lip's top and the trough's underside, the strip centre, and `hit`: where
- * the lowest ray from the strip over the lip's inner top lands on the ceiling.
- * Every ray steeper than that one lands between the wall and `hit`; the lip
- * hides the strip from anywhere in the room below the lip's top.
+ * `P(v, d)` is the point `v` along the ceiling from the wall corner and `d`
+ * below it, square to the ceiling. Returns the trough's `outline` (floor
+ * underside at the wall, lip foot, lip top outside and inside, floor top at the
+ * lip and at the wall), the lip's `top`, the trough's lowest point `bottom`
+ * and its underside at the wall and at the lip, the strip's centre `led` on
+ * the wall face, and `hit`: where the lowest ray
+ * from the strip over the lip's inner top lands on the ceiling. Every steeper
+ * ray lands between the wall and `hit`; the lip hides the strip from anywhere
+ * in the room below the lip's top.
  */
 export function coveAt(side, board = 0.9) {
   const { out, lip, gap, strip } = CEILING.cove;
   const gx = (u) => (side === "door" ? u : ROOF.width - u);
   const ceil = (u) => CEILING.at(gx(u));
-  const top = ceil(out) - gap;
-  const bottom = top - lip;
-  const floor = bottom + board;
-  const led = [strip, floor + strip];
-  const corner = [out - board, top];
+  const c0 = ceil(0);
+  const m = ceil(1) - c0; // ceiling slope, away from the wall
+  const r = Math.hypot(1, m);
+  const P = (v, d) => [(v + d * m) / r, c0 + (v * m - d) / r];
+  const wallV = (d) => -d * m; // where depth d meets the wall face
+  const D = gap + lip;
+  const df = D - board; // floor top
+  const vo = wallV(D) + out; // lip, outer face
+  const vi = vo - board;
+  const outline = [P(wallV(D), D), P(vo, D), P(vo, gap), P(vi, gap), P(vi, df), P(wallV(df), df)];
+  const corner = outline[3];
+  const led = [0.4, outline[5][1] + strip]; // on the wall, bar and strip ~4 mm thick
   const k = (corner[1] - led[1]) / (corner[0] - led[0]);
-  const m = ceil(1) - ceil(0);
-  const hitU = (ceil(0) - led[1] + k * led[0]) / (k - m);
-  return { gx, ceil, top, bottom, floor, led, corner, hit: [hitU, ceil(hitU)], ray: k };
+  const hitU = (c0 - led[1] + k * led[0]) / (k - m);
+  return {
+    gx,
+    ceil,
+    P,
+    slope: m,
+    outline,
+    top: outline[2][1],
+    bottom: Math.min(outline[0][1], outline[1][1]),
+    bottomWall: outline[0][1],
+    bottomLip: outline[1][1],
+    reach: Math.max(outline[1][0], outline[2][0]),
+    floorWall: outline[5][1],
+    led,
+    corner,
+    hit: [hitU, ceil(hitU)],
+  };
 }
 
 /**

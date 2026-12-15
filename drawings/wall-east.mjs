@@ -40,7 +40,7 @@ parts.push(text(L + 8, up(CEIL) + 20, "ฝั่งสูง", { size: 11, fill:
 parts.push(`<rect x="0" y="${up(CEIL)}" width="${L}" height="${CEIL - COVE.top}" fill="#fff1cc"/>`);
 parts.push(`<rect x="0" y="${up(COVE.top)}" width="${L}" height="${COVE.top - COVE.bottom}" fill="#f4f2ec" stroke="${ink}" stroke-width="1.2"/>`);
 parts.push(`<line x1="4" y1="${up(COVE.top + 2)}" x2="${L - 4}" y2="${up(COVE.top + 2)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
-parts.push(text(480, up(COVE.bottom) + 16, `รางไฟหลืบ ยื่น ${CEILING.cove.out} ตลอดแนว · ท้องราง ${Math.round(COVE.bottom)} · LED ในรางส่องขึ้นฝ้า`, { size: 12, fill: lamp }));
+parts.push(text(480, up(COVE.bottom) + 16, `รางไฟหลืบขนานฝ้า ยื่น ${CEILING.cove.out} ตลอดแนว · ท้องราง ${Math.round(COVE.bottom)} · LED แปะผนังในรางส่องขึ้นฝ้า`, { size: 12, fill: lamp }));
 
 // Sliding door: opening 340–620 in plan, which mirrors to the same span here; 200 high, four panels.
 const d0 = X(620);

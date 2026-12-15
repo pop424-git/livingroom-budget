@@ -22,9 +22,9 @@
 <text x="52" y="422" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">ฝั่งละตัว บนฝ้า · ไม่วางบนยิปซัม</text>
 <text x="672" y="380" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">2</text>
 <line x1="52" y1="440" x2="676" y2="440" stroke="#eae6e0" stroke-width="1"/>
-<text x="52" y="472" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">ฉากอะลูมิเนียม 45° ขา ~20 มม.</text>
+<text x="52" y="472" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">แผ่นอะลูมิเนียมแบน กว้าง ~20 มม.</text>
 <text x="52" y="494" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">รองไฟเส้น</text>
-<text x="52" y="516" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">วางมุมหลังรางชิดผนัง ไฟหันออกขึ้นฝ้า · ระบายความร้อน ไม่แปะไฟตรงบนยิปซัม</text>
+<text x="52" y="516" font-size="14" font-weight="400" text-anchor="start" fill="#68625c">แปะผนังด้านในราง ไฟหันออกหาห้อง · ระบายความร้อน ไม่แปะไฟตรงบนผนัง</text>
 <text x="672" y="474" font-size="21" font-weight="600" text-anchor="end" fill="#2b2825">~18 ม.</text>
 <line x1="52" y1="534" x2="676" y2="534" stroke="#eae6e0" stroke-width="1"/>
 <text x="52" y="566" font-size="17" font-weight="400" text-anchor="start" fill="#2b2825">LED COB 24V 10 W/ม. IP65</text>

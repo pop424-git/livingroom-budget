@@ -51,7 +51,7 @@ parts.push(text(30, up(45), "เคาน์เตอร์", { size: 10, fill: 
 parts.push(`<rect x="160" y="${up(CEIL)}" width="${L - 160}" height="${CEIL - COVE.top}" fill="#fff1cc"/>`);
 parts.push(`<rect x="160" y="${up(COVE.top)}" width="${L - 160}" height="${COVE.top - COVE.bottom}" fill="#f4f2ec" stroke="${ink}" stroke-width="1.2"/>`);
 parts.push(`<line x1="166" y1="${up(COVE.top + 2)}" x2="${L - 4}" y2="${up(COVE.top + 2)}" stroke="${lamp}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>`);
-parts.push(text(560, up(COVE.bottom) + 16, `รางไฟหลืบ ยื่น ${CEILING.cove.out} · ท้องราง ${Math.round(COVE.bottom)} · LED ในรางส่องขึ้นฝ้า · ของบนผนังต้องต่ำกว่าท้องราง`, { size: 12, fill: lamp }));
+parts.push(text(560, up(COVE.bottom) + 16, `รางไฟหลืบขนานฝ้า ยื่น ${CEILING.cove.out} · ท้องราง ${Math.round(COVE.bottom)} · LED แปะผนังในรางส่องขึ้นฝ้า · ของบนผนังต้องต่ำกว่าท้องราง`, { size: 12, fill: lamp }));
 
 // Symbols are drawn larger than life so they read at a glance.
 const big = (cx, cyUp, k, body) => `<g transform="translate(${cx} ${cyUp}) scale(${k}) translate(${-cx} ${-cyUp})">${body}</g>`;

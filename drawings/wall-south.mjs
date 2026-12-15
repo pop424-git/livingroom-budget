@@ -100,16 +100,16 @@ parts.push(text(129, up(214), "มู่ลี่ไม้ไผ่ เลยก
 
 // Toilet's north partition, the nearer plane, 200–400 with its door 205–285.
 parts.push(poly([[200, 0], [200, at(200)], [W, at(W)], [W, 0]], `fill="#f1efe9" stroke="${ink}" stroke-width="1.4"`));
-// The cove troughs run along the long walls, so here they show end on: a
-// level floor and a plumb lip, the strip in the back corner.
+// The cove troughs run along the long walls, so here they show end on,
+// parallel to the ceiling, the strip on the wall inside.
 for (const [side, x] of [["door", (u) => u], ["sofa", (u) => W - u]]) {
   const c = coveAt(side);
-  parts.push(poly([[x(0), c.bottom], [x(out), c.bottom], [x(out), c.top], [x(0), c.top]], `fill="#fff1cc" stroke="${ink}" stroke-width="1"`));
-  parts.push(rect(Math.min(x(1), x(4)), c.floor, 3, 2.5, `fill="${lamp}"`));
+  parts.push(poly(c.outline.map(([u, h]) => [x(u), h]), `fill="#fff1cc" stroke="${ink}" stroke-width="1"`));
+  parts.push(rect(side === "door" ? x(0) : x(1.5), c.led[1] - 1, 1.5, 2, `fill="${lamp}"`));
 }
 {
   const rot = ((Math.atan((CEILING.hi - CEILING.lo) / W) * 180) / Math.PI).toFixed(1);
-  parts.push(`<g transform="rotate(${rot} 110 ${up(at(110))})">${text(110, up(at(110)) + 10, `ฝ้าเฉียง ${CEILING.hi} → ${CEILING.lo} · รางไฟหลืบสองข้าง ยื่น ${out} ส่องขึ้นฝ้า`, { size: 7, fill: soft })}</g>`);
+  parts.push(`<g transform="rotate(${rot} 110 ${up(at(110))})">${text(110, up(at(110)) + 10, `ฝ้าเฉียง ${CEILING.hi} → ${CEILING.lo} · รางไฟหลืบขนานฝ้าสองข้าง ยื่น ${out} ส่องขึ้นฝ้า`, { size: 7, fill: soft })}</g>`);
 }
 parts.push(text(330, up(222), "ผนังห้องน้ำ (ยื่นออกมาจากผนังครัว 160)", { size: 7.5, fill: soft }));
 // Frame ~5 each side around an 80 uPVC leaf: light oak grain, two
