@@ -5,11 +5,12 @@ import {
   addItem,
   deleteCategory,
   moveCategory,
-  toggleCategoryIncluded,
+  setCategoryPayer,
   updateCategory,
 } from "@/app/actions";
 import { Icon } from "@/components/icons";
 import { ItemRow } from "@/components/ItemRow";
+import { PayerSwitch, PayerTag } from "@/components/Payer";
 import { categoryTotal, formatRange, type Category } from "@/lib/types";
 import {
   ConfirmButton,
@@ -82,16 +83,16 @@ export function CategoryCard({
   const total = categoryTotal(category);
   const unpriced = category.items.filter((item) => item.amount_min === 0).length;
   const paid = category.items.filter((item) => item.is_paid).length;
-  const off = !category.is_included;
+  // Items whose payer differs from the category's, e.g. one POP item in a
+  // PAM category. Counted so a mixed category says so before it is opened.
+  const others = category.items.filter((item) => item.payer !== category.payer).length;
   const number = String(index + 1).padStart(2, "0");
 
   return (
     <section
-      className={`rounded-lg border bg-surface transition ${
-        off ? "border-dashed border-line" : "border-line"
-      } ${open ? "shadow-[0_1px_0_var(--color-line),0_8px_24px_-16px_rgb(42_38_34/0.25)]" : ""} ${
+      className={`rounded-lg border border-line bg-surface transition ${open ? "shadow-[0_1px_0_var(--color-line),0_8px_24px_-16px_rgb(42_38_34/0.25)]" : ""} ${
         // An open card gets an oak top edge, like the lip of a wooden tray.
-        open && !off ? "border-t-2 border-t-oak" : ""
+        open ? "border-t-2 border-t-oak" : ""
       }`}
     >
       <header className="relative">
@@ -150,20 +151,17 @@ export function CategoryCard({
             <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:gap-4">
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <h2
-                    className={`font-serif text-lg leading-snug ${off ? "text-muted" : "text-ink"}`}
-                  >
+                  <h2 className="font-serif text-lg leading-snug text-ink">
                     {category.name}
                   </h2>
-                  {off && (
-                    <span className="rounded-sm bg-wood-soft px-1.5 py-px text-xs text-clay">
-                      ไม่นับรวม
-                    </span>
-                  )}
+                  <PayerTag payer={category.payer} />
                 </span>
                 <span className="mt-1 block text-xs leading-5 text-muted">
                   {category.items.length} รายการ
                   {paid > 0 && <> · จ่ายแล้ว {paid}</>}
+                  {others > 0 && (
+                    <> · {category.payer === "PAM" ? "POP" : "PAM"} จ่าย {others}</>
+                  )}
                   {unpriced > 0 && (
                     <span className="text-clay/90"> · ยังไม่มีราคา {unpriced}</span>
                   )}
@@ -176,12 +174,8 @@ export function CategoryCard({
               </span>
 
               <span className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
-                <span
-                  className={`tnum text-base ${off ? "text-muted line-through decoration-muted/50" : "text-ink"}`}
-                >
-                  {formatRange(total)}
-                </span>
-                {!off && share > 0 && (
+                <span className="tnum text-base text-ink">{formatRange(total)}</span>
+                {share > 0 && (
                   <span className="flex items-center gap-1.5" title="สัดส่วนจากยอดรวม">
                     <span className="h-1 w-12 overflow-hidden rounded-full bg-line-soft">
                       <span
@@ -224,7 +218,7 @@ export function CategoryCard({
         <>
           <ul className="border-t border-line">
             {category.items.map((item) => (
-              <ItemRow key={item.id} item={item} muted={off} />
+              <ItemRow key={item.id} item={item} />
             ))}
             {category.items.length === 0 && (
               <li className="px-4 py-6 text-center text-xs text-muted sm:px-5">
@@ -318,20 +312,12 @@ export function CategoryCard({
                   <Icon name="down" />
                 </SubmitButton>
               </form>
-              <form action={toggleCategoryIncluded}>
+              <form action={setCategoryPayer} className="mx-1">
                 <input type="hidden" name="id" value={category.id} />
-                <SubmitButton
-                  title={
-                    category.is_included
-                      ? "นับรวมอยู่ — กดเพื่อตัดทั้งหมวดออกจากยอด"
-                      : "ไม่ถูกนับ — กดเพื่อนับรวม"
-                  }
-                  className={`${ghostButtonClass} ${
-                    category.is_included ? "" : "bg-wood-soft text-clay"
-                  }`}
-                >
-                  {category.is_included ? "นับรวม" : "ไม่นับ"}
-                </SubmitButton>
+                <PayerSwitch
+                  payer={category.payer}
+                  title="ใครจ่ายทั้งหมวด — เปลี่ยนทุกรายการในหมวดด้วย"
+                />
               </form>
               <form action={deleteCategory}>
                 <input type="hidden" name="id" value={category.id} />

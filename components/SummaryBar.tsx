@@ -2,16 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ZERO,
-  addRange,
-  categoryTotal,
+  PAYERS,
   formatAmount,
   formatRange,
   grandTotal,
   itemRange,
   type Category,
+  type Item,
+  type Payer,
   type Range,
 } from "@/lib/types";
+import { PayerTag } from "@/components/Payer";
 import { labelClass } from "@/components/ui";
 
 const mid = (range: Range) => (range.min + range.max) / 2;
@@ -24,30 +25,30 @@ const mid = (range: Range) => (range.min + range.max) / 2;
 export function SummaryBar({ categories }: { categories: Category[] }) {
   const total = grandTotal(categories);
   const paid = grandTotal(categories, (item) => item.is_paid);
-  const unpaid = grandTotal(categories, (item) => !item.is_paid);
 
-  // Everything switched off — shown so it is clear what the total leaves out.
-  const excluded = categories
-    .map((category) =>
-      category.is_included
-        ? category.items
-            .filter((item) => !item.is_included)
-            .map(itemRange)
-            .reduce(addRange, ZERO)
-        : categoryTotal({ ...category, is_included: true })
-    )
-    .reduce(addRange, ZERO);
-
-  // Same items the ค้างจ่าย total adds up, biggest first (by the top of the
-  // range); unpriced items sink to the bottom. sort is stable, so ties keep
-  // list order.
-  const unpaidItems = categories
-    .filter((category) => category.is_included)
-    .flatMap((category) => category.items)
-    .filter((item) => item.is_included && !item.is_paid)
-    .sort((a, b) => itemRange(b).max - itemRange(a).max);
+  // One row per payer plus the sum, each split into total / paid / to pay.
+  const rows: { label: React.ReactNode; key: string; figures: Figures }[] = [
+    ...PAYERS.map((payer) => ({
+      key: payer,
+      label: <PayerTag payer={payer} />,
+      figures: figures(categories, (item) => item.payer === payer),
+    })),
+    { key: "all", label: "รวม", figures: figures(categories, () => true) },
+  ];
 
   const allItems = categories.flatMap((category) => category.items);
+
+  // Same items the ค้างจ่าย figures add up, biggest first (by the top of the
+  // range); unpriced items sink to the bottom. sort is stable, so ties keep
+  // list order.
+  const unpaidItems = allItems
+    .filter((item) => !item.is_paid)
+    .sort((a, b) => itemRange(b).max - itemRange(a).max);
+  const unpaidGroups = PAYERS.map((payer) => ({
+    payer,
+    items: unpaidItems.filter((item) => item.payer === payer),
+  })).filter((group) => group.items.length > 0);
+
   const missingPrice = allItems.filter((item) => item.amount_min === 0).length;
   const paidCount = allItems.filter((item) => item.is_paid).length;
 
@@ -78,7 +79,7 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
         }`}
       >
         <div className="mx-auto flex max-w-3xl items-baseline justify-between gap-4 px-4 py-2.5 sm:px-6">
-          <span className={labelClass}>ยอดรวมที่นับ</span>
+          <span className={labelClass}>ยอดรวมทั้งหมด</span>
           <span className="tnum font-serif text-lg text-ink">
             {formatRange(total)}
             <span className="ml-1 font-sans text-xs text-muted">บาท</span>
@@ -89,7 +90,7 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
 
       <div ref={blockRef} className="border border-ink/80 bg-surface">
         <div className="px-4 pt-4 pb-5 sm:px-6 sm:pt-5">
-          <p className={labelClass}>ยอดรวมที่นับ · บาท</p>
+          <p className={labelClass}>ยอดรวมทั้งหมด · บาท</p>
           <p className="tnum mt-2 font-serif text-[2.3rem] leading-[1.15] text-ink sm:text-5xl">
             <RangeText range={total} />
           </p>
@@ -116,49 +117,74 @@ export function SummaryBar({ categories }: { categories: Category[] }) {
           <ProgressLine share={paidShare} className="mt-2 h-1.5" />
         </div>
 
-        <dl className="grid grid-cols-2 border-t border-ink/80 sm:grid-cols-3">
-          {/* Each figure in its own colour so the row reads at a glance:
-              paid green, still to pay red, left out orange. */}
-          <Cell
-            label="จ่ายแล้ว"
-            value={formatRange(paid)}
-            tone="font-semibold text-moss"
-          />
-          <Cell
-            label="ค้างจ่าย"
-            value={formatRange(unpaid)}
-            tone="font-semibold text-red-700"
-            className="border-l border-line"
-          />
-          <Cell
-            label="ไม่นับรวม"
-            value={formatRange(excluded)}
-            tone="font-semibold text-orange-600"
-            className="col-span-2 border-t border-line sm:col-span-1 sm:border-t-0 sm:border-l"
-          />
-        </dl>
-
-        {unpaidItems.length > 0 && (
-          <div className="border-t border-line px-4 py-3 sm:px-6">
-            <p className={labelClass}>ค้างจ่าย · {unpaidItems.length} รายการ</p>
-            {/* Columns fill top to bottom, so the biggest stay at the top of
-                the first column rather than spreading across the row. */}
-            <ul className="mt-2 gap-x-8 sm:columns-2">
-              {unpaidItems.map((item) => (
-                <li
-                  key={item.id}
-                  className="flex break-inside-avoid items-baseline gap-2 py-0.5 text-xs leading-5"
+        <table className="w-full border-t border-ink/80 text-right">
+          {/* Paid green, still to pay red, as before; the sum row is ruled
+              off like the total line on a bill. */}
+          <thead>
+            <tr className={labelClass}>
+              <th scope="col" className="w-14 py-2 pl-4 text-left font-normal sm:w-20 sm:pl-6">
+                <span className="sr-only">ใครจ่าย</span>
+              </th>
+              <th scope="col" className="px-2 py-2 font-normal">ยอดรวม</th>
+              <th scope="col" className="px-2 py-2 font-normal">จ่ายแล้ว</th>
+              <th scope="col" className="py-2 pr-4 pl-2 font-normal sm:pr-6">ค้างจ่าย</th>
+            </tr>
+          </thead>
+          <tbody className="tnum">
+            {rows.map(({ key, label, figures }) => {
+              const sum = key === "all";
+              return (
+                <tr
+                  key={key}
+                  className={sum ? "border-t border-ink/80" : "border-t border-line-soft"}
                 >
-                  <span className="text-muted" aria-hidden>
-                    -
-                  </span>
-                  <span className="min-w-0 flex-1 text-ink">{item.name}</span>
-                  <span className="tnum shrink-0 text-muted">
-                    {formatRange(itemRange(item))}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                  <th
+                    scope="row"
+                    className={`py-2.5 pl-4 text-left text-xs font-normal sm:pl-6 ${
+                      sum ? "text-ink" : ""
+                    }`}
+                  >
+                    {label}
+                  </th>
+                  <FigureCell range={figures.total} sum={sum} tone="text-ink" />
+                  <FigureCell range={figures.paid} sum={sum} tone="text-moss" />
+                  <FigureCell
+                    range={figures.unpaid}
+                    sum={sum}
+                    tone="text-red-700"
+                    className="pr-4 sm:pr-6"
+                  />
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+
+        {unpaidGroups.length > 0 && (
+          <div className="grid gap-x-8 gap-y-4 border-t border-line px-4 py-3 sm:grid-cols-2 sm:px-6">
+            {unpaidGroups.map(({ payer, items }) => (
+              <div key={payer}>
+                <p className={`flex items-center gap-2 ${labelClass}`}>
+                  ค้างจ่าย <PayerTag payer={payer} /> · {items.length} รายการ
+                </p>
+                <ul className="mt-2">
+                  {items.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-baseline gap-2 py-0.5 text-xs leading-5"
+                    >
+                      <span className="text-muted" aria-hidden>
+                        -
+                      </span>
+                      <span className="min-w-0 flex-1 text-ink">{item.name}</span>
+                      <span className="tnum shrink-0 text-muted">
+                        {formatRange(itemRange(item))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         )}
       </div>
@@ -180,22 +206,35 @@ function RangeText({ range }: { range: Range }) {
   );
 }
 
-function Cell({
-  label,
-  value,
-  tone = "text-ink",
-  className = "",
+type Figures = { total: Range; paid: Range; unpaid: Range };
+
+function figures(categories: Category[], match: (item: Item) => boolean): Figures {
+  return {
+    total: grandTotal(categories, match),
+    paid: grandTotal(categories, (item) => match(item) && item.is_paid),
+    unpaid: grandTotal(categories, (item) => match(item) && !item.is_paid),
+  };
+}
+
+function FigureCell({
+  range,
+  sum,
+  tone,
+  className = "px-2",
 }: {
-  label: string;
-  value: string;
-  tone?: string;
+  range: Range;
+  sum: boolean;
+  tone: string;
   className?: string;
 }) {
   return (
-    <div className={`px-4 py-3 sm:px-6 ${className}`}>
-      <dt className={labelClass}>{label}</dt>
-      <dd className={`tnum mt-1 text-xl ${tone}`}>{value}</dd>
-    </div>
+    <td
+      className={`py-2.5 align-baseline ${
+        sum ? "text-base font-semibold sm:text-xl" : "text-sm sm:text-base"
+      } ${tone} ${className}`}
+    >
+      <RangeText range={range} />
+    </td>
   );
 }
 

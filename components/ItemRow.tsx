@@ -4,11 +4,12 @@ import { useState } from "react";
 import {
   deleteItem,
   moveItem,
-  toggleItemIncluded,
+  setItemPayer,
   toggleItemPaid,
   updateItem,
 } from "@/app/actions";
 import { Icon } from "@/components/icons";
+import { PayerSwitch, PayerTag } from "@/components/Payer";
 import { formatRange, itemRange, type Item } from "@/lib/types";
 import {
   ConfirmButton,
@@ -22,9 +23,8 @@ import {
   primaryButtonClass,
 } from "@/components/ui";
 
-export function ItemRow({ item, muted }: { item: Item; muted: boolean }) {
+export function ItemRow({ item }: { item: Item }) {
   const [editing, setEditing] = useState(false);
-  const dimmed = muted || !item.is_included;
 
   if (editing) {
     return (
@@ -101,20 +101,9 @@ export function ItemRow({ item, muted }: { item: Item; muted: boolean }) {
               <Icon name="down" />
             </SubmitButton>
           </form>
-          <form action={toggleItemIncluded}>
+          <form action={setItemPayer} className="ml-1">
             <input type="hidden" name="id" value={item.id} />
-            <SubmitButton
-              title={
-                item.is_included
-                  ? "นับรวมอยู่ — กดเพื่อไม่นับ"
-                  : "ไม่ถูกนับ — กดเพื่อนับรวม"
-              }
-              className={`${ghostButtonClass} ${
-                item.is_included ? "" : "bg-wood-soft text-clay"
-              }`}
-            >
-              {item.is_included ? "นับรวม" : "ไม่นับ"}
-            </SubmitButton>
+            <PayerSwitch payer={item.payer} title="ใครจ่ายรายการนี้" />
           </form>
           <span className="flex-1" />
           <form action={deleteItem}>
@@ -166,18 +155,10 @@ export function ItemRow({ item, muted }: { item: Item; muted: boolean }) {
         className="min-w-0 flex-1 text-left"
       >
         <span className="flex flex-wrap items-center gap-x-2">
-          <span
-            className={`text-sm leading-6 decoration-oak underline-offset-4 group-hover:underline ${
-              dimmed ? "text-muted" : "text-ink"
-            }`}
-          >
+          <span className="text-sm leading-6 text-ink decoration-oak underline-offset-4 group-hover:underline">
             {item.name}
           </span>
-          {!item.is_included && (
-            <span className="rounded-sm bg-wood-soft px-1.5 text-xs leading-5 text-clay">
-              ไม่นับ
-            </span>
-          )}
+          <PayerTag payer={item.payer} />
         </span>
         {item.detail && (
           <span className="mt-0.5 block text-xs leading-5 whitespace-pre-line text-muted">
@@ -188,9 +169,7 @@ export function ItemRow({ item, muted }: { item: Item; muted: boolean }) {
 
       <span
         className={`tnum shrink-0 pt-0.5 text-sm ${
-          dimmed
-            ? "text-muted line-through decoration-muted/50"
-            : item.amount_min === 0
+          item.amount_min === 0
               ? "text-muted"
               : item.is_paid
                 ? "text-moss"

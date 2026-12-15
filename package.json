@@ -15,6 +15,7 @@
     "db:migrate-section": "node --env-file=.env.local db/migrate-section.ts",
     "db:migrate-lightwall": "node --env-file=.env.local db/migrate-lightwall.ts",
     "db:migrate-roof": "node --env-file=.env.local db/migrate-roof-as-built.ts",
+    "db:migrate-payer": "node --env-file=.env.local db/migrate-payer.ts",
     "drawings": "node drawings/build.mjs"
   },
   "dependencies": {

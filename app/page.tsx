@@ -65,7 +65,10 @@ export default async function Page() {
             <li>กดหัวหมวดเพื่อกาง/ย่อ · กดค้าง 3 วินาทีเพื่อแก้ชื่อหมวด</li>
             <li>กดวงกลมหน้ารายการเพื่อทำเครื่องหมายว่าจ่ายแล้ว</li>
             <li>กดชื่อรายการเพื่อแก้ราคา เลื่อนลำดับ หรือลบ</li>
-            <li>“นับรวม/ไม่นับ” ตัดรายการหรือทั้งหมวดออกจากยอดโดยไม่ต้องลบ</li>
+            <li>
+              “PAM/POP” บอกว่าใครจ่าย — ตั้งที่หมวดจะเปลี่ยนทุกรายการในหมวด
+              แล้วค่อยสลับทีละรายการได้
+            </li>
           </ul>
         </details>
 
@@ -82,7 +85,7 @@ export default async function Page() {
                 category={category}
                 index={index}
                 share={
-                  category.is_included && grandMax > 0
+                  grandMax > 0
                     ? categoryTotal(category).max / grandMax
                     : 0
                 }

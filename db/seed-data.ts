@@ -12,14 +12,16 @@ export type SeedItem = {
   detail?: string;
   min?: number;
   max?: number;
-  included?: boolean;
+  /** Who pays; defaults to the category's payer. */
+  payer?: "PAM" | "POP";
   paid?: boolean;
 };
 
 export type SeedCategory = {
   name: string;
   note?: string;
-  included?: boolean;
+  /** Who pays; defaults to PAM. */
+  payer?: "PAM" | "POP";
   items: SeedItem[];
 };
 

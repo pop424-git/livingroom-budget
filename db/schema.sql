@@ -1,8 +1,10 @@
+-- payer: who pays — PAM or POP. A category's payer is the default for items
+-- added to it; each item can still be switched on its own.
 create table if not exists categories (
   id          serial primary key,
   name        text        not null,
   note        text        not null default '',
-  is_included boolean     not null default true,
+  payer       text        not null default 'PAM' check (payer in ('PAM', 'POP')),
   sort_order  int         not null default 0,
   created_at  timestamptz not null default now()
 );
@@ -15,7 +17,7 @@ create table if not exists items (
   amount_min  numeric(12,2) not null default 0,
   amount_max  numeric(12,2),
   is_paid     boolean     not null default false,
-  is_included boolean     not null default true,
+  payer       text        not null default 'PAM' check (payer in ('PAM', 'POP')),
   sort_order  int         not null default 0,
   updated_at  timestamptz not null default now()
 );

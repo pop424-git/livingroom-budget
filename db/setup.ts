@@ -48,9 +48,9 @@ async function main() {
   for (const category of seed) {
     categoryOrder += 1;
     const inserted = await sql`
-      insert into categories (name, note, is_included, sort_order)
+      insert into categories (name, note, payer, sort_order)
       values (${category.name}, ${category.note ?? ""},
-              ${category.included ?? true}, ${categoryOrder})
+              ${category.payer ?? "PAM"}, ${categoryOrder})
       returning id`;
     const categoryId = Number(inserted[0].id);
 
@@ -59,10 +59,11 @@ async function main() {
       itemOrder += 1;
       await sql`
         insert into items (category_id, name, detail, amount_min, amount_max,
-                           is_included, is_paid, sort_order)
+                           payer, is_paid, sort_order)
         values (${categoryId}, ${item.name}, ${item.detail ?? ""},
                 ${item.min ?? 0}, ${item.max ?? null},
-                ${item.included ?? true}, ${item.paid ?? false}, ${itemOrder})`;
+                ${item.payer ?? category.payer ?? "PAM"}, ${item.paid ?? false},
+                ${itemOrder})`;
     }
   }
 

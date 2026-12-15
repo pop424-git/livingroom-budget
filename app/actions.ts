@@ -63,9 +63,17 @@ export async function deleteCategory(formData: FormData) {
   done();
 }
 
-export async function toggleCategoryIncluded(formData: FormData) {
+function parsePayer(raw: FormDataEntryValue | null): "PAM" | "POP" {
+  if (raw === "PAM" || raw === "POP") return raw;
+  throw new Error("invalid payer");
+}
+
+/** Sets who pays for the whole category: its default and every item in it. */
+export async function setCategoryPayer(formData: FormData) {
   const id = parseId(formData.get("id"));
-  await sql`update categories set is_included = not is_included where id = ${id}`;
+  const payer = parsePayer(formData.get("payer"));
+  await sql`update categories set payer = ${payer} where id = ${id}`;
+  await sql`update items set payer = ${payer}, updated_at = now() where category_id = ${id}`;
   done();
 }
 
@@ -101,9 +109,10 @@ export async function addItem(formData: FormData) {
   const max = parseOptionalAmount(formData.get("amount_max"));
 
   await sql`
-    insert into items (category_id, name, detail, amount_min, amount_max, sort_order)
+    insert into items (category_id, name, detail, amount_min, amount_max, payer, sort_order)
     values (
       ${categoryId}, ${name}, ${detail}, ${min}, ${max},
+      (select payer from categories where id = ${categoryId}),
       (select coalesce(max(sort_order), 0) + 1 from items where category_id = ${categoryId})
     )`;
   done();
@@ -138,9 +147,10 @@ export async function toggleItemPaid(formData: FormData) {
   done();
 }
 
-export async function toggleItemIncluded(formData: FormData) {
+export async function setItemPayer(formData: FormData) {
   const id = parseId(formData.get("id"));
-  await sql`update items set is_included = not is_included, updated_at = now() where id = ${id}`;
+  const payer = parsePayer(formData.get("payer"));
+  await sql`update items set payer = ${payer}, updated_at = now() where id = ${id}`;
   done();
 }
 

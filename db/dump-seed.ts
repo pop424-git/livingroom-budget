@@ -38,14 +38,16 @@ export type SeedItem = {
   detail?: string;
   min?: number;
   max?: number;
-  included?: boolean;
+  /** Who pays; defaults to the category's payer. */
+  payer?: "PAM" | "POP";
   paid?: boolean;
 };
 
 export type SeedCategory = {
   name: string;
   note?: string;
-  included?: boolean;
+  /** Who pays; defaults to PAM. */
+  payer?: "PAM" | "POP";
   items: SeedItem[];
 };
 
@@ -62,7 +64,7 @@ function num(value: unknown): number {
   return typeof value === "number" ? value : parseFloat(String(value ?? 0)) || 0;
 }
 
-function renderItem(row: Record<string, unknown>): string {
+function renderItem(row: Record<string, unknown>, categoryPayer: unknown): string {
   const fields: string[] = [`name: ${str(String(row.name))}`];
 
   const detail = String(row.detail ?? "");
@@ -72,7 +74,7 @@ function renderItem(row: Record<string, unknown>): string {
   if (min !== 0) fields.push(`min: ${min}`);
   if (row.amount_max !== null) fields.push(`max: ${num(row.amount_max)}`);
 
-  if (!row.is_included) fields.push("included: false");
+  if (row.payer !== categoryPayer) fields.push(`payer: ${str(String(row.payer))}`);
   if (row.is_paid) fields.push("paid: true");
 
   // Short entries read better on one line; long ones need breaking up.
@@ -84,12 +86,12 @@ function renderItem(row: Record<string, unknown>): string {
 
 async function main() {
   const categories = (await sql`
-    select id, name, note, is_included
+    select id, name, note, payer
     from categories
     order by sort_order, id`) as Record<string, unknown>[];
 
   const items = (await sql`
-    select category_id, name, detail, amount_min, amount_max, is_paid, is_included
+    select category_id, name, detail, amount_min, amount_max, is_paid, payer
     from items
     order by sort_order, id`) as Record<string, unknown>[];
 
@@ -99,11 +101,11 @@ async function main() {
 
     const note = String(category.note ?? "");
     if (note) lines.push(`    note: ${str(note)},`);
-    if (!category.is_included) lines.push("    included: false,");
+    if (category.payer !== "PAM") lines.push(`    payer: ${str(String(category.payer))},`);
 
     lines.push("    items: [");
     for (const item of items.filter((i) => i.category_id === category.id)) {
-      lines.push(renderItem(item));
+      lines.push(renderItem(item, category.payer));
     }
     lines.push("    ],", "  },");
     chunks.push(lines.join("\n"));

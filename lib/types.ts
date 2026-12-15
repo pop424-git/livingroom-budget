@@ -1,3 +1,12 @@
+/** Who pays for it. Everything counts towards the total either way. */
+export type Payer = "PAM" | "POP";
+
+export const PAYERS: Payer[] = ["PAM", "POP"];
+
+export function otherPayer(payer: Payer): Payer {
+  return payer === "PAM" ? "POP" : "PAM";
+}
+
 export type Item = {
   id: number;
   category_id: number;
@@ -6,7 +15,7 @@ export type Item = {
   amount_min: number;
   amount_max: number | null;
   is_paid: boolean;
-  is_included: boolean;
+  payer: Payer;
   sort_order: number;
 };
 
@@ -14,7 +23,8 @@ export type Category = {
   id: number;
   name: string;
   note: string;
-  is_included: boolean;
+  /** Default for items added to it. */
+  payer: Payer;
   sort_order: number;
   items: Item[];
 };
@@ -32,15 +42,11 @@ export function addRange(a: Range, b: Range): Range {
 
 export const ZERO: Range = { min: 0, max: 0 };
 
-/** Only items that are both counted and inside a counted category add up. */
 export function categoryTotal(
   category: Category,
   filter: (item: Item) => boolean = () => true
 ): Range {
-  return category.items
-    .filter((item) => item.is_included && filter(item))
-    .map(itemRange)
-    .reduce(addRange, ZERO);
+  return category.items.filter(filter).map(itemRange).reduce(addRange, ZERO);
 }
 
 export function grandTotal(
@@ -48,7 +54,6 @@ export function grandTotal(
   filter: (item: Item) => boolean = () => true
 ): Range {
   return categories
-    .filter((category) => category.is_included)
     .map((category) => categoryTotal(category, filter))
     .reduce(addRange, ZERO);
 }

@@ -1,9 +1,14 @@
 import { sql } from "@/lib/db";
-import type { Category, Item } from "@/lib/types";
+import type { Category, Item, Payer } from "@/lib/types";
 
 /** Postgres returns numeric as a string; the UI wants numbers. */
 function toNumber(value: unknown): number {
   return typeof value === "number" ? value : parseFloat(String(value ?? 0)) || 0;
+}
+
+/** Anything unexpected falls back to PAM, the column default. */
+function toPayer(value: unknown): Payer {
+  return value === "POP" ? "POP" : "PAM";
 }
 
 function toItem(row: Record<string, unknown>): Item {
@@ -15,18 +20,18 @@ function toItem(row: Record<string, unknown>): Item {
     amount_min: toNumber(row.amount_min),
     amount_max: row.amount_max === null ? null : toNumber(row.amount_max),
     is_paid: Boolean(row.is_paid),
-    is_included: Boolean(row.is_included),
+    payer: toPayer(row.payer),
     sort_order: Number(row.sort_order),
   };
 }
 
 export async function getCategories(): Promise<Category[]> {
   const [categoryRows, itemRows] = await Promise.all([
-    sql`select id, name, note, is_included, sort_order
+    sql`select id, name, note, payer, sort_order
         from categories
         order by sort_order, id` as Promise<Record<string, unknown>[]>,
     sql`select id, category_id, name, detail, amount_min, amount_max,
-               is_paid, is_included, sort_order
+               is_paid, payer, sort_order
         from items
         order by sort_order, id` as Promise<Record<string, unknown>[]>,
   ]);
@@ -43,7 +48,7 @@ export async function getCategories(): Promise<Category[]> {
     id: Number(row.id),
     name: String(row.name),
     note: String(row.note ?? ""),
-    is_included: Boolean(row.is_included),
+    payer: toPayer(row.payer),
     sort_order: Number(row.sort_order),
     items: itemsByCategory.get(Number(row.id)) ?? [],
   }));
