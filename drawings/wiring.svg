@@ -116,7 +116,7 @@
 <text x="410" y="961" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6d6a62">THW 4 mm²</text>
 <polyline points="470,970 470,970" fill="none" stroke="#2f6f9f" stroke-width="3" stroke-linejoin="round"/>
 <rect x="470" y="947" width="170" height="46" rx="8" fill="#e4eff8" stroke="#2f6f9f" stroke-width="1.6"/>
-<text x="555" y="967" font-size="14" font-weight="600" text-anchor="middle" fill="#3b3a36">แอร์ 18,000 BTU</text>
+<text x="555" y="967" font-size="14" font-weight="600" text-anchor="middle" fill="#3b3a36">แอร์ 22,000 BTU</text>
 <text x="555" y="985" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6d6a62">ต่อตรง ไม่มีปลั๊ก</text>
 <polyline points="60,1010 60,1050 470,1050" fill="none" stroke="#3f8f4f" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="8 5"/>
 <text x="480" y="1055" font-size="13" font-weight="400" text-anchor="start" fill="#3f8f4f">สายดินสีเขียว เดินคู่ทุกวงจร → บาร์กราวด์ในตู้ → หลักดิน 5/8" × 2.4 ม. · ปลั๊กทุกจุดเป็นแบบมีกราวด์</text>
