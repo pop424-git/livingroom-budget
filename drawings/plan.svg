@@ -75,6 +75,9 @@
 <text x="354" y="79" font-size="12" font-weight="400" text-anchor="middle" fill="#3b3a36">โถ</text>
 <circle cx="393" cy="36" r="4.5" fill="#fff" stroke="#c0562f" stroke-width="1.6"/>
 <text x="384" y="40" font-size="11" font-weight="400" text-anchor="end" fill="#6d6a62">ฉีดชำระ</text>
+<rect x="370" y="8" width="12" height="12" fill="#fff" stroke="#3b3a36" stroke-width="1.2"/>
+<path d="M374 8 V20 M378 8 V20 M370 12 H382 M370 16 H382" stroke="#3b3a36" stroke-width="0.7"/>
+<text x="365" y="19" font-size="11" font-weight="400" text-anchor="end" fill="#6d6a62">ท่อระบายน้ำพื้น</text>
 <rect x="384" y="112" width="16" height="22" fill="#fff" stroke="#3b3a36" stroke-width="1.2"/>
 <path d="M384 112 L400 134 M400 112 L384 134" stroke="#3b3a36" stroke-width="0.9"/>
 <text x="380" y="144" font-size="11" font-weight="400" text-anchor="end" fill="#6d6a62">พัดลมดูดอากาศ</text>

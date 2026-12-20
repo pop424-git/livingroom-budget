@@ -323,6 +323,13 @@ parts.push(`<ellipse cx="356" cy="75" rx="24" ry="18" ${fx}/>`);
 parts.push(text(354, 79, "โถ", { size: 12 }));
 parts.push(`<circle cx="393" cy="36" r="4.5" fill="#fff" stroke="${door}" stroke-width="1.6"/>`);
 parts.push(text(384, 40, "ฉีดชำระ", { size: 11, anchor: "end", fill: soft }));
+// Floor drain in the south-west corner; the floor falls to it. Left off the
+// electrical plan, where the toilet's hidden strip runs over this spot.
+if (!power) {
+  parts.push(`<rect x="370" y="8" width="12" height="12" fill="#fff" stroke="${ink}" stroke-width="1.2"/>`);
+  parts.push(`<path d="M374 8 V20 M378 8 V20 M370 12 H382 M370 16 H382" stroke="${ink}" stroke-width="0.7"/>`);
+  parts.push(text(365, 19, "ท่อระบายน้ำพื้น", { size: 11, anchor: "end", fill: soft }));
+}
 // Exhaust fan high on the west wall, north of the bowl, across the room from the vent window.
 parts.push(`<rect x="384" y="112" width="16" height="22" fill="#fff" stroke="${ink}" stroke-width="1.2"/>`);
 parts.push(`<path d="M384 112 L400 134 M400 112 L384 134" stroke="${ink}" stroke-width="0.9"/>`);
