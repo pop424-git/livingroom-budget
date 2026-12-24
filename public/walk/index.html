@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>เดินดูห้องนั่งเล่น</title>
+<style>
+  :root { --ink:#2f2b25; --paper:rgba(250,246,238,.9); --line:rgba(80,66,46,.18); --on:#a4672f; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#d9d2c4; font-family:"Leelawadee UI","Noto Sans Thai",Thonburi,Tahoma,sans-serif; color:var(--ink); }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; outline:none; }
+  body, button { user-select:none; -webkit-user-select:none; }
+  button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; min-height:44px; }
+  button:focus-visible { outline:2px solid var(--on); outline-offset:2px; }
+  .bar { position:fixed; z-index:2; background:var(--paper); border-radius:14px; box-shadow:0 2px 14px rgba(40,30,15,.18); }
+  #time { top:calc(12px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; padding:4px; }
+  #time button { padding:0 18px; border-radius:10px; min-width:92px; }
+  #time button[aria-pressed=true] { background:var(--ink); color:#fff; }
+  #lights { top:calc(12px + env(safe-area-inset-top)); right:calc(12px + env(safe-area-inset-right)); padding:4px; display:flex; flex-direction:column; width:148px; }
+  #lights button { display:flex; align-items:center; justify-content:space-between; padding:0 10px; border-radius:10px; text-align:left; }
+  #lights i { width:34px; height:20px; border-radius:10px; background:rgba(80,66,46,.28); position:relative; transition:background .15s; }
+  #lights i::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .15s; }
+  #lights [aria-pressed=true] i { background:var(--on); } #lights [aria-pressed=true] i::after { transform:translateX(14px); }
+  #places { left:calc(12px + env(safe-area-inset-left)); top:calc(12px + env(safe-area-inset-top)); }
+  #places > button { padding:0 16px; width:100%; text-align:left; }
+  #places ul { list-style:none; margin:0; padding:0 4px 4px; display:none; } #places.open ul { display:block; }
+  #places li button { width:100%; text-align:left; padding:0 12px; border-radius:10px; } #places li button:hover { background:rgba(80,66,46,.1); }
+  #places li a { display:block; padding:11px 12px; border-top:1px solid var(--line); color:inherit; text-decoration:none; }
+  #hint { left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); transform:translateX(-50%); padding:10px 16px; font-size:14px; transition:opacity .4s; pointer-events:none; white-space:nowrap; }
+  #stick { position:fixed; z-index:1; width:120px; height:120px; border-radius:50%; border:2px solid rgba(255,255,255,.65); background:rgba(40,30,15,.18); left:calc(24px + env(safe-area-inset-left)); bottom:calc(28px + env(safe-area-inset-bottom)); pointer-events:none; display:none; }
+  #stick b { position:absolute; left:34px; top:34px; width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,.85); }
+  .touch #stick { display:block; } .touch #hint { bottom:calc(170px + env(safe-area-inset-bottom)); }
+  #load { position:fixed; inset:0; z-index:5; background:#efe8da; display:grid; place-content:center; gap:14px; text-align:center; transition:opacity .6s; }
+  #load h1 { font-size:22px; font-weight:600; margin:0; } #load p { margin:0; font-size:15px; }
+  #load div { width:220px; height:4px; background:var(--line); border-radius:2px; justify-self:center; overflow:hidden; } #load span { display:block; height:100%; width:0; background:var(--on); }
+  @media (max-width:560px) {
+    #time button { min-width:0; padding:0 12px; } #time { left:auto; right:calc(12px + env(safe-area-inset-right)); transform:none; }
+    #lights { top:calc(72px + env(safe-area-inset-top)); }
+  }
+  @media (max-height:460px) { #places ul { max-height:calc(100vh - 80px); overflow:auto; } }
+</style>
+<script type="importmap">{ "imports": { "three": "./three/three.module.min.js", "three/addons/": "./three/" } }</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="ห้อง 3 มิติ เดินดูได้"></canvas>
+<nav id="places" class="bar"><button aria-expanded="false">ไปที่…</button><ul></ul></nav>
+<div id="time" class="bar" role="group" aria-label="เวลา"><button data-t="day" aria-pressed="true">กลางวัน</button><button data-t="night" aria-pressed="false">กลางคืน</button></div>
+<div id="lights" class="bar" role="group" aria-label="ไฟ"><button data-l="0" aria-pressed="false">โคมแขวน<i></i></button><button data-l="1" aria-pressed="false">ไฟหลืบ<i></i></button><button data-l="2" aria-pressed="false">ไฟเดค<i></i></button></div>
+<div id="stick"><b></b></div>
+<div id="hint" class="bar"></div>
+<div id="load"><h1>เดินดูห้องนั่งเล่น</h1><div><span></span></div><p>กำลังโหลด</p></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

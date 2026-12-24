@@ -43,6 +43,21 @@ export default async function Page() {
               </div>
             ))}
           </dl>
+
+          {/* A plain page of its own under public/walk, so not a next/link. */}
+          <a
+            href="/walk/index.html"
+            className="mt-6 flex min-h-14 items-center gap-3 rounded-lg bg-ink px-4 py-3 text-paper transition hover:bg-ink/90"
+          >
+            <Icon name="cube" className="size-6 shrink-0" />
+            <span>
+              <span className="block text-base">เดินดูห้อง 3 มิติ</span>
+              <span className="block text-xs text-paper/75">
+                ทั้งนอกบ้านในบ้าน กลางวันและกลางคืน
+              </span>
+            </span>
+            <Icon name="chevron" className="ml-auto size-5 shrink-0" />
+          </a>
         </header>
 
         <SummaryBar categories={categories} />

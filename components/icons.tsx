@@ -9,6 +9,7 @@ const paths = {
   plus: "M10 4.5v11M4.5 10h11",
   check: "M5 10.5l3.2 3L15 6.5",
   close: "M5.5 5.5l9 9M14.5 5.5l-9 9",
+  cube: "M10 3l6.2 3.5v7L10 17l-6.2-3.5v-7L10 3zM3.8 6.5L10 10l6.2-3.5M10 10v7",
   info: "M10 9v5M10 6.3v.2",
 } as const;
 

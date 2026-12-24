@@ -1,0 +1,5 @@
+node_modules/
+# large, all rebuilt by tools/fetch_assets.py and tools/all.sh
+assets/
+web/data/
+__pycache__/
