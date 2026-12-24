@@ -176,8 +176,8 @@ const texClones = [];
 
 /** Past the baked patch the ground just carries on to the horizon. */
 const farMat = new THREE.MeshBasicMaterial();
-function farGround() {
-  const t = tex("tex/grass_diff.jpg", true).clone(); t.repeat.setScalar(120); texClones.push(t);
+function farGround(_, d) {
+  const t = tex(d.map2, true).clone(); t.repeat.setScalar(120); texClones.push(t);
   farMat.map = t;
   const hole = new THREE.Shape([[-300, -300], [300, -300], [300, 300], [-300, 300]].map((p) => new THREE.Vector2(...p)));
   hole.holes.push(new THREE.Path([[-18, -15], [20, -15], [20, 25], [-18, 25]].map((p) => new THREE.Vector2(...p))));
