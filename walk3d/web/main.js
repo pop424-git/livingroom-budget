@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=8";
+import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=9";
 
 const $ = (s) => document.querySelector(s);
 const VER = new URL(import.meta.url).search; // same version on every file, so old copies are never mixed in
@@ -276,7 +276,7 @@ function haloSprites() {
   x.fillStyle = g; x.fillRect(0, 0, 128, 128);
   const map = new THREE.CanvasTexture(c);
   const add = (i, size, px, py, z, k) => { const m = new THREE.SpriteMaterial({ map, color: 0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }); const s = new THREE.Sprite(m); s.position.set(-px, z, -py); s.scale.setScalar(size); s.renderOrder = 4; scene.add(s); halos.push({ m, i, k }); };
-  add(0, 0.75, 2.4, 7.9, 2.07, 0.05); add(0, 1.1, 2.4, 3.73, 2.11, 0.05);
+  add(0, 0.75, 1.80, 7.70, 2.07, 0.05); add(0, 1.1, 1.85, 3.85, 2.11, 0.05);
 }
 
 // ---- the bathroom mirror, a real one, drawn only from where it can be seen

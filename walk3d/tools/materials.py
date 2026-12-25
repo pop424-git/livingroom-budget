@@ -54,7 +54,7 @@ MATS = {
     "steelpaint": dict(color="#ad672f", rough=.32),
     "deck":       dict(map=T+"deckboard_diff.jpg", nor=T+"deckboard_nor.jpg", color="#ffffff", rough=.32, scale=2.0, nscale=.8),
     "tread":      dict(color="#a45824", rough=.35),
-    "soffit":     tex("soffit", 2.0, "laminate_floor_02", color="#ffffff", rough=.6, nscale=.2),
+    "soffit":     dict(map=T+"soffit_diff.jpg", color="#ffffff", rough=.55, scale=1.52),
     "fascia":     dict(color="#dccdaa", rough=.5),
     "roof":       dict(color="#8b9399", rough=.35, metal=.35),
     "flashing":   dict(color="#6d8493", rough=.35, metal=.3),

@@ -9,7 +9,6 @@ JOBS = {  # new name: (source, target sRGB, contrast)
     "ashlight": ("laminate_floor_02", (226, 199, 160), .60),
     "honey": ("laminate_floor_02", (184, 128, 66), .95),
     "oaklight": ("laminate_floor_02", (205, 172, 130), .70),
-    "soffit": ("laminate_floor_02", (222, 194, 134), .55),
     "teak": ("laminate_floor_03", (134, 88, 54), .75),
     "bathplank": ("laminate_floor_03", (148, 88, 54), .80),
     "worktop": ("laminate_floor_03", (190, 138, 90), .70),
@@ -38,6 +37,18 @@ h = -np.clip(1-edge/.006, 0, 1)*3
 g = (np.roll(h, -1)-np.roll(h, 1))/2
 nrm = np.stack([np.zeros(N), -g, np.ones(N)], -1); nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
 Image.fromarray(np.broadcast_to(((nrm*.5+.5)*255).astype(np.uint8)[::-1, None], (N, N, 3)).copy()).save(os.path.join(T, "deckboard_nor.jpg"), quality=95)
+
+# Underside of the roof sheets: straw wood grain printed on the film, running down the slope, a joint every 76 cm.
+N, S = 1024, 1.52
+def streaks(along, across, seed):                       # tiling noise, stretched along u (sizes in metres)
+    fu, fv = np.fft.fftfreq(N, S/N)[None, :], np.fft.fftfreq(N, S/N)[:, None]
+    q = np.fft.fft2(np.random.default_rng(seed).normal(0, 1, (N, N)))*np.exp(-2*np.pi**2*((fu*along)**2+(fv*across)**2))
+    q = np.fft.ifft2(q).real; return q/q.std()
+g = streaks(.10, .0016, 3)*.5+streaks(.22, .006, 4)*.45+streaks(.30, .035, 5)*.4
+d = np.arange(N)/N*S % .76; d = np.minimum(d, .76-d)     # metres from a sheet joint
+img = np.array((214, 187, 126.))*(1+.034*g[..., None])+np.clip(streaks(.035, .0014, 6)-1.7, 0, 2)[..., None]*11
+img *= 1-.55*np.clip(1-d/.0035, 0, 1)[:, None, None]
+Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(os.path.join(T, "soffit_diff.jpg"), quality=92)
 
 # Small drawn patterns: mats, the perforated bin (one picture round the whole side) and the brushed front of the air conditioner.
 def put(name, a): Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(T, name+"_diff.jpg"), quality=92)

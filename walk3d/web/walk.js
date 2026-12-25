@@ -15,7 +15,7 @@ const things = [
   [1.69, 1.9, 0.6, 0.97], [2.93, 3.2, 0, 0.3], [0, 0.29, 6.77, 7.03], [-0.42, -0.1, 6.35, 6.95], [-0.46, -0.1, 7.05, 8.05],
 ].map((b) => [...b, 0, 1.2]);
 for (const y of [-0.04, 3.2, 6.4, L + 0.04]) things.push([-2.12, -1.96, y - 0.08, y + 0.08, -1, 3]);
-things.push([3.0, 4.05, L + T, L + T + 0.46, -1, 1]);
+things.push([2.0, 3.24, L + T, L + T + 0.6, -1, 1]);
 const solid = walls.concat(things);
 
 export function floorAt(x, y) {

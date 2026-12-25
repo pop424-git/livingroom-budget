@@ -93,7 +93,7 @@ C.box("trim", 2.9, W, BY-.012, BY, 1.19, 1.215)
 # skirting: pale wood inside, the west one stops where the slats begin
 for a, b in ((0.0, DOOR[0]), (DOOR[1], L)):
     I.box("baseboard", 0, .012, a, b, 0, .08, "tw")
-I.box("baseboard", W-.012, W, BY+T, L-3.0, 0, .08, "te")
+I.box("baseboard", W-.012, W, BY+T, L-3.2, 0, .08, "te")
 I.box("baseboard", 0, W, L-.012, L, 0, .08, "ts")
 I.box("baseboard", 2.92, W, BY+T, BY+T+.012, 0, .08, "tn")
 
@@ -117,7 +117,7 @@ def cove(side, y0, y1, out=.15, lip=.10, gap=.10, bd=.009):
 
 LED_E = cove("door", 0, L)[0]
 LED_W, SLAT_TOP = cove("sofa", BY+T, L)
-SLAT_Y = L-3.0
+SLAT_Y = L-3.2
 # bathroom: a flat trough on the south wall over the vent
 I.box("ceiling", BX, W, 0, .15, 2.09, 2.10, "bt"); I.box("ceiling", BX, W, .14, .15, 2.10, 2.19, "nst")
 X.box("strip", BX+.05, W-.05, 0, .004, 2.12, 2.13)
@@ -222,7 +222,7 @@ for y in POSTS:                                             # rafters
 for x in (X_E+.10, -1.75, -.95, -.14, .55, 1.45, 2.35, 3.25, 4.16, X_W-.10):  # purlins
     D.beam("steelpaint", (x, Y0+.03, under(x)+.125), (x, Y1-.03, under(x)+.125), .05, .05)
 for a, b in ((X_E, 0), (0, X_W)):
-    E.quad("soffit", [(a, Y0, soffit(a)), (b, Y0, soffit(b)), (b, Y1, soffit(b)), (a, Y1, soffit(a))], (0, 0, -1), (0, 1, 0))
+    E.quad("soffit", [(a, Y0, soffit(a)), (b, Y0, soffit(b)), (b, Y1, soffit(b)), (a, Y1, soffit(a))], (0, 0, -1), (b-a, 0, soffit(b)-soffit(a)))
     # ribbed metal sheet
     y = Y0-.02; pitch = .20
     ln = math.hypot(b-a, soffit(b)-soffit(a))
@@ -268,7 +268,7 @@ def pendant(x, y, bottom, dia):
     X.lathe("opal", x, y, [(0, h(.028)), (.134*k, h(.030)), (.142*k, h(.048)), (.136*k, h(.090)), (.118*k, h(.150)), (.104*k, h(.182)), (.085*k, h(.196)), (0, h(.199))], 32)
 
 
-L1, L2 = (2.4, 7.9, 2.00, .25), (2.4, 3.73, 2.00, .39)
+L1, L2 = (1.80, 7.70, 2.00, .25), (1.85, 3.85, 2.00, .39)      # as hung, measured from the photos of 24 Dec
 pendant(*L1); pendant(*L2)
 
 # ---------------------------------------------------------------- kitchen
@@ -396,23 +396,24 @@ I.box("board", .02, .387, 7.10, 9.10, .287, .31, "tbnsew", (0, 1, 0))
 for i in range(4): I.box("white", .365, .383, 7.102+i*.4995, 7.102+i*.4995+.4965, .054, .283)
 # air conditioner over the north window: flat brushed front, deep curve below, round display
 prof = [(.002, 2.225), (.075, 2.222), (.120, 2.228), (.165, 2.245), (.198, 2.275), (.215, 2.315), (.220, 2.36), (.220, 2.42), (.219, 2.48), (.212, 2.512), (.192, 2.527), (.16, 2.53), (.002, 2.53)]
-AC0, AC1 = 1.38, 2.42
+prof = [(d, 2.53-(2.53-z)*1.115) for d, z in prof]
+AC0, AC1 = 1.44, 2.36                                      # centred on the window
 C.grid("brushed", lambda u, v: (AC0+(AC1-AC0)*v, L-prof[min(int(u*12+1e-6), 12)][0], prof[min(int(u*12+1e-6), 12)][1]), 12, 6)
 for x, n in ((AC0, -1), (AC1, 1)):
     for a, b in zip(prof, prof[1:]): C.face("white", [V(x, L-a[0], a[1]), V(x, L-b[0], b[1]), V(x, L-.09, 2.38)], V(n, 0, 0))
-C.beam("black", (AC0+.06, L-.150, 2.2385), (AC1-.06, L-.150, 2.2385), .070, .008, (0, -.35, -1))
-C.beam("white", (AC0+.07, L-.158, 2.205), (AC1-.07, L-.158, 2.205), .062, .005, (0, .75, -1))
-disc(C, "black", (L-.2212, 1.62, 2.43), "y", .040, (0, -1, 0))
+C.beam("black", (AC0+.06, L-.150, 2.205), (AC1-.06, L-.150, 2.205), .070, .008, (0, -.35, -1))
+C.beam("white", (AC0+.07, L-.158, 2.168), (AC1-.07, L-.158, 2.168), .062, .005, (0, .75, -1))
+disc(C, "black", (L-.2212, 1.53, 2.36), "y", .040, (0, -1, 0))
 def digit(x, segs):                                      # seven-segment figures, right is towards -px
     w_, h_, y = .010, .009, L-.2220
     for k in segs:
         a = {"t": (0, w_, 2*h_), "m": (0, w_, h_), "b": (0, w_, 0)}.get(k)
-        if a: C.box("white", x-a[1], x, y-.0004, y, 2.421+a[2]-.001, 2.421+a[2]+.001, "s")
+        if a: C.box("white", x-a[1], x, y-.0004, y, 2.351+a[2]-.001, 2.351+a[2]+.001, "s")
         else:
             q = {"tl": (0, 1), "tr": (w_, 1), "bl": (0, 0), "br": (w_, 0)}[k]
-            C.box("white", x-q[0]-.001, x-q[0]+.001, y-.0004, y, 2.421+q[1]*h_, 2.421+(q[1]+1)*h_, "s")
-digit(1.634, ("t", "tr", "m", "bl", "b")); digit(1.616, ("t", "tl", "m", "bl", "br", "b"))
-# slatted panel behind the sofa, 3 m from the north-west corner
+            C.box("white", x-q[0]-.001, x-q[0]+.001, y-.0004, y, 2.351+q[1]*h_, 2.351+(q[1]+1)*h_, "s")
+digit(1.544, ("t", "tr", "m", "bl", "b")); digit(1.526, ("t", "tl", "m", "bl", "br", "b"))
+# slatted panel behind the sofa, 3.2 m from the north-west corner
 I.box("slatbase", W-.006, W, SLAT_Y, L, 0, SLAT_TOP, "e")
 y = SLAT_Y+.006
 while y < L-.024:
@@ -592,23 +593,25 @@ for y in (-T+.04, L+T-.04-.45):
 E.box("matrib", -.76, -.16, 4.35, 5.25, 0, .012, "tnsew", (1, 0, 0))
 
 # ---------------------------------------------------------------- outdoor unit on the north wall
-ux0, ux1, uy0, uy1, uz0, uz1 = 3.02, 3.92, L+T+.10, L+T+.45, .06, .76
+ux0, ux1, uy0, uy1, uz0, uz1 = 2.07, 2.99, L+T+.14, L+T+.49, -.28, .36        # stands on a slab on the ground
+E.box("concrete", 2.00, 3.24, L+T+.06, L+T+.60, GND, GND+.09, "nsewt")
 E.box("white", ux0, ux1, uy0, uy1, uz0, uz1)
-fc = (uy1+.002, 3.37, .41)
+fc = (uy1+.002, ux0+.33, uz0+.32)
 disc(D, "black", fc, "y", .275, (0, 1, 0))
 for k in range(3):
     pts = [(.05, -.35), (.16, -.50), (.255, -.20), (.255, .42), (.14, .38), (.05, .35)]
     D.face("bronze", [V(fc[1]+r*math.cos(w+k*2*math.pi/3), uy1+.004, fc[2]+r*math.sin(w+k*2*math.pi/3)) for r, w in pts], V(0, 1, 0))
 disc(D, "bronze", (uy1+.006, fc[1], fc[2]), "y", .06, (0, 1, 0))
 rings(D, "black", (uy1+.016, fc[1], fc[2]), "y", .285, 11, .0035, 12, 32)
-for i in range(5): D.box("white", 3.72, 3.89, uy1, uy1+.005, .22+i*.05, .238+i*.05, "tbnew")
-D.box("white", ux1, ux1+.055, uy0+.06, uy1-.08, .16, .46)
-for x in (ux0+.12, ux1-.14):
-    D.box("steelpaint", x, x+.04, L+T, uy1, uz0-.045, uz0-.005); D.box("steelpaint", x, x+.04, L+T, L+T+.02, uz0-.005, .42)
-# pipe trunking: out above the window, along, and down to the valves
-D.box("white", 2.36, 3.93, L+T, L+T+.06, 2.21, 2.29); D.box("white", 3.95, 4.03, L+T, L+T+.06, .42, 2.19)
-D.box("white", 3.925, 4.035, L+T, L+T+.067, 2.185, 2.295); D.box("white", 2.34, 2.44, L+T, L+T+.067, 2.20, 2.30)
-D.box("white", 3.945, 4.035, L+T, L+T+.067, .34, .43); D.box("white", ux1+.01, 4.03, L+T+.02, uy0+.12, .35, .42)
+for i in range(6): D.box("white", ux0+.68, ux0+.82, uy1, uy1+.005, uz0+.10+i*.058, uz0+.108+i*.058, "tbnew")
+D.box("white", ux1, ux1+.045, uy0+.06, uy1-.08, uz0+.08, uz0+.36)
+for x in (ux0+.14, ux1-.22):                              # steel feet on rubber blocks
+    D.box("steel", x+.02, x+.06, uy0-.02, uy1+.03, uz0-.03, uz0); D.box("rubber", x, x+.10, uy0-.05, uy1+.06, GND+.09, uz0-.03)
+# pipe trunking: out above the window, along, straight down to the floor line, then bare pipe to the valves
+D.box("white", 2.30, 3.04, L+T, L+T+.06, 2.15, 2.23); D.box("white", 3.04, 3.12, L+T, L+T+.06, .06, 2.13)
+D.box("white", 3.02, 3.13, L+T, L+T+.067, 2.12, 2.24); D.box("white", 2.25, 2.37, L+T, L+T+.067, 2.13, 2.24)
+D.box("white", 3.032, 3.128, L+T, L+T+.067, -.03, .07)
+D.box("black", 3.055, 3.095, L+T+.015, L+T+.05, -.12, -.03); D.box("black", 3.055, 3.095, L+T+.015, uy0+.16, -.15, -.12); D.box("black", ux1+.04, 3.095, uy0+.12, uy0+.16, -.15, -.12)
 
 # ---------------------------------------------------------------- outside: just the ground
 N = 48
