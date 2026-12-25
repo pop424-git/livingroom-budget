@@ -289,18 +289,28 @@ const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
 addEventListener("keydown", (e) => { if (e.code in MOVE || e.code.startsWith("Shift")) { keys.add(e.code); if (e.code.startsWith("Arrow")) e.preventDefault(); hideHint(); } if (e.code === "KeyN" && !e.repeat) setTime(state.goal.day ? "night" : "day"); });
 addEventListener("keyup", (e) => keys.delete(e.code)); addEventListener("blur", () => keys.clear());
 
-const look = (dx, dy, k) => { me.yaw -= dx * k; me.pitch = Math.max(-1.35, Math.min(1.35, me.pitch - dy * k)); };
+// Two fingers pinch the view wider or closer. A finger that has only just landed on the walking side counts as half of a pinch.
+let zoom = 1; const ZOOM = [0.85, 2.5];
+const pinch = () => { const p = [...pads.values()].filter((q) => !q.stick); return p.length === 2 ? p : null; };
+const spread = ([a, b]) => Math.max(20, Math.hypot(a.x - b.x, a.y - b.y));
+const look = (dx, dy, k) => { k /= Math.max(1, zoom); me.yaw -= dx * k; me.pitch = Math.max(-1.35, Math.min(1.35, me.pitch - dy * k)); };
 const pads = new Map(); const stick = { x: 0, y: 0 }; const knob = $("#stick b");
 canvas.addEventListener("pointerdown", (e) => {
-  canvas.focus({ preventScroll: true }); hideHint(); closePlaces();
+  canvas.focus({ preventScroll: true }); hideHint(); closePlaces(); closeLights();
   if (e.pointerType === "mouse") { canvas.requestPointerLock?.()?.catch?.(() => {}); }
   const left = e.pointerType !== "mouse" && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.35 && ![...pads.values()].some((p) => p.stick);
-  pads.set(e.pointerId, { x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY, stick: left });
+  for (const p of pads.values()) if (!left && p.stick && e.timeStamp - p.t < 300 && Math.hypot(p.x - p.ox, p.y - p.oy) < 10) { p.stick = false; stick.x = stick.y = 0; knob.style.transform = ""; }
+  pads.set(e.pointerId, { x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY, stick: left, t: e.timeStamp });
   try { canvas.setPointerCapture(e.pointerId); } catch {}
 });
 canvas.addEventListener("pointermove", (e) => {
   if (document.pointerLockElement === canvas) return look(e.movementX, e.movementY, 0.0021);
   const p = pads.get(e.pointerId); if (!p) return;
+  const two = !p.stick && pinch();
+  if (two) {
+    const was = spread(two); p.x = e.clientX; p.y = e.clientY;
+    zoom = Math.min(ZOOM[1], Math.max(ZOOM[0], zoom * spread(two) / was)); resizeView(); return;
+  }
   if (p.stick) {
     const dx = (e.clientX - p.ox) / 52, dy = (e.clientY - p.oy) / 52, n = Math.max(1, Math.hypot(dx, dy));
     stick.x = dx / n; stick.y = -dy / n; knob.style.transform = `translate(${stick.x * 34}px, ${-stick.y * 34}px)`;
@@ -312,16 +322,23 @@ canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercanc
 
 // ---- controls
 const hint = $("#hint");
-hint.textContent = touch ? "นิ้วซ้ายเดิน · นิ้วขวาหันมอง" : "คลิกภาพแล้วขยับเมาส์เพื่อมอง · W A S D เดิน · Shift เดินเร็ว · Esc ปล่อยเมาส์";
+const upright = () => innerWidth < innerHeight;
+let tip = false; if (touch && upright()) { try { tip = !localStorage.getItem("walk-tip"); localStorage.setItem("walk-tip", "1"); } catch { tip = true; } } // only on the first visit
+const touchHint = () => "นิ้วซ้ายเดิน · นิ้วขวาหันมอง · จีบซูม" + (tip && upright() ? "\nหมุนจอแนวนอน เห็นกว้างขึ้น" : "");
+if (touch) addEventListener("resize", () => (hint.textContent = touchHint()));
+hint.textContent = touch ? touchHint() : "คลิกภาพแล้วขยับเมาส์เพื่อมอง · W A S D เดิน · Shift เดินเร็ว · Esc ปล่อยเมาส์";
 let hintOff = false; function hideHint() { if (!hintOff) { hintOff = true; setTimeout(() => (hint.style.opacity = 0), 2500); } }
 function show() {
   for (const b of document.querySelectorAll("#time button")) b.setAttribute("aria-pressed", String((b.dataset.t === "day") === !!state.goal.day));
-  for (const b of document.querySelectorAll("#lights button")) b.setAttribute("aria-pressed", String(!!state.goal.lamps[b.dataset.l]));
+  for (const b of document.querySelectorAll("#lights [data-l]")) b.setAttribute("aria-pressed", String(!!state.goal.lamps[b.dataset.l]));
 }
 let moving = true;
 function setTime(t) { state.goal.day = t === "day" ? 1 : 0; state.goal.lamps = t === "day" ? [0, 0, 0] : [1, 1, 1]; moving = true; show(); }
 $("#time").addEventListener("click", (e) => e.target.dataset.t && setTime(e.target.dataset.t));
-$("#lights").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.goal.lamps[b.dataset.l] ^= 1; moving = true; show(); });
+$("#lights").addEventListener("click", (e) => { const b = e.target.closest("[data-l]"); if (!b) return; state.goal.lamps[b.dataset.l] ^= 1; moving = true; show(); });
+const lights = $("#lights"), lightsButton = lights.firstElementChild; // folded away on small screens
+function closeLights() { lights.classList.remove("open"); lightsButton.setAttribute("aria-expanded", "false"); }
+lightsButton.addEventListener("click", () => lightsButton.setAttribute("aria-expanded", String(lights.classList.toggle("open"))));
 const places = $("#places"), list = places.querySelector("ul");
 if (location.pathname.startsWith("/walk")) { const li = document.createElement("li"), a = document.createElement("a"); a.href = "/"; a.textContent = "‹ กลับหน้าสรุปยอด"; li.append(a); list.append(li); }
 function closePlaces() { places.classList.remove("open"); places.firstElementChild.setAttribute("aria-expanded", "false"); }
@@ -348,7 +365,12 @@ function wantExposure() {
   return Math.exp(Math.log(a) * edge + Math.log(b) * (1 - edge));
 }
 let last = performance.now(), retakeAt = 0, slow = 0, frames = 0;
-function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 0.8 ? 76 : 64; camera.updateProjectionMatrix(); }
+function resizeView() {
+  camera.aspect = innerWidth / innerHeight;
+  const base = camera.aspect < 0.8 ? 100 : 64; // an upright phone is so narrow that it needs a tall view to see the room's width
+  camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(base / 2)) / zoom)); camera.updateProjectionMatrix();
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); resizeView(); }
 addEventListener("resize", resize);
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000); const raw = now - last; last = now;
@@ -393,7 +415,7 @@ try {
   exposure = wantExposure();
   renderer.setAnimationLoop(tick);
   $("#load").style.opacity = 0; setTimeout(() => $("#load").remove(), 650);
-  window.__walk = { me, state, renderer, scene, go, PLACES, setTime, step, exposure: () => exposure, frame: () => tick(performance.now()) };
+  window.__walk = { camera, me, state, renderer, scene, go, PLACES, setTime, step, exposure: () => exposure, frame: () => tick(performance.now()) };
 } catch (e) {
   console.error(e);
   $("#load p").textContent = "โหลดไม่สำเร็จ ลองรีเฟรชอีกครั้ง"; $("#load div").remove();

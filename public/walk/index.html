@@ -21,12 +21,13 @@
   #lights i { width:34px; height:20px; border-radius:10px; background:rgba(80,66,46,.28); position:relative; transition:background .15s; }
   #lights i::after { content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:transform .15s; }
   #lights [aria-pressed=true] i { background:var(--on); } #lights [aria-pressed=true] i::after { transform:translateX(14px); }
+  #lights .fold { display:none; }
   #places { left:calc(12px + env(safe-area-inset-left)); top:calc(12px + env(safe-area-inset-top)); }
   #places > button { padding:0 16px; width:100%; text-align:left; }
   #places ul { list-style:none; margin:0; padding:0 4px 4px; display:none; } #places.open ul { display:block; }
   #places li button { width:100%; text-align:left; padding:0 12px; border-radius:10px; } #places li button:hover { background:rgba(80,66,46,.1); }
   #places li a { display:block; padding:11px 12px; border-top:1px solid var(--line); color:inherit; text-decoration:none; }
-  #hint { left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); transform:translateX(-50%); padding:10px 16px; font-size:14px; transition:opacity .4s; pointer-events:none; white-space:nowrap; }
+  #hint { left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); transform:translateX(-50%); padding:10px 16px; font-size:14px; transition:opacity .4s; pointer-events:none; white-space:pre; text-align:center; }
   #stick { position:fixed; z-index:1; width:120px; height:120px; border-radius:50%; border:2px solid rgba(255,255,255,.65); background:rgba(40,30,15,.18); left:calc(24px + env(safe-area-inset-left)); bottom:calc(28px + env(safe-area-inset-bottom)); pointer-events:none; display:none; }
   #stick b { position:absolute; left:34px; top:34px; width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,.85); }
   .touch #stick { display:block; } .touch #hint { bottom:calc(170px + env(safe-area-inset-bottom)); }
@@ -37,7 +38,10 @@
     #time button { min-width:0; padding:0 12px; } #time { left:auto; right:calc(12px + env(safe-area-inset-right)); transform:none; }
     #lights { top:calc(72px + env(safe-area-inset-top)); }
   }
-  @media (max-height:460px) { #places ul { max-height:calc(100vh - 80px); overflow:auto; } }
+  @media (max-width:560px), (max-height:460px) {
+    #lights:not(.open) { width:auto; } #lights .fold { display:block; padding:0 14px; } #lights:not(.open) [data-l] { display:none; }
+  }
+  @media (max-height:460px) { .touch #hint { bottom:calc(16px + env(safe-area-inset-bottom)); } #places ul { max-height:calc(100vh - 80px); overflow:auto; } }
 </style>
 <script type="importmap">{ "imports": { "three": "./three/three.module.min.js", "three/addons/": "./three/" } }</script>
 </head>
@@ -45,10 +49,10 @@
 <canvas id="c" tabindex="0" aria-label="ห้อง 3 มิติ เดินดูได้"></canvas>
 <nav id="places" class="bar"><button aria-expanded="false">ไปที่…</button><ul></ul></nav>
 <div id="time" class="bar" role="group" aria-label="เวลา"><button data-t="day" aria-pressed="true">กลางวัน</button><button data-t="night" aria-pressed="false">กลางคืน</button></div>
-<div id="lights" class="bar" role="group" aria-label="ไฟ"><button data-l="0" aria-pressed="false">โคมแขวน<i></i></button><button data-l="1" aria-pressed="false">ไฟหลืบ<i></i></button><button data-l="2" aria-pressed="false">ไฟเดค<i></i></button></div>
+<div id="lights" class="bar" role="group" aria-label="ไฟ"><button class="fold" aria-expanded="false">ไฟ…</button><button data-l="0" aria-pressed="false">โคมแขวน<i></i></button><button data-l="1" aria-pressed="false">ไฟหลืบ<i></i></button><button data-l="2" aria-pressed="false">ไฟเดค<i></i></button></div>
 <div id="stick"><b></b></div>
 <div id="hint" class="bar"></div>
 <div id="load"><h1>เดินดูห้องนั่งเล่น</h1><div><span></span></div><p>กำลังโหลด</p></div>
-<script type="module" src="./main.js?v=4"></script>
+<script type="module" src="./main.js?v=5"></script>
 </body>
 </html>
