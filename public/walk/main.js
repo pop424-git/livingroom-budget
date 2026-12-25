@@ -23,7 +23,7 @@ const camera = new THREE.PerspectiveCamera(66, 1, 0.04, 400);
 camera.rotation.order = "YXZ";
 
 // ---- light state. Every surface adds the same baked parts: day + three lamp circuits + the solar strip,
-// which goes with the deck lights but has a colour of its own.
+// which has a colour of its own and no switch: it comes on by itself at night.
 const LAMP = 0.12; // lamps against daylight
 const STRIP = 0.28; // how bright the strip is
 const AMBER = new THREE.Color(1, 0.25, 0.005);
@@ -128,7 +128,7 @@ async function grab(meta, onPart) {
   return out.buffer;
 }
 
-const glowLamps = { pendant: 0, cove: 1, deck: 2, strip: 2 };
+const glowLamps = { pendant: 0, cove: 1, deck: 2, strip: 3 };
 const WARM = new THREE.Color(1, 0.74, 0.46), WARMER = new THREE.Color(1, 0.68, 0.36);
 const emitters = [], roomMats = [], outMats = [], glassMats = [];
 
@@ -355,10 +355,11 @@ for (const p of PLACES) { const li = document.createElement("li"), b = document.
 let exposure = 0;
 function applyLight() {
   const d = state.day, l = state.lamps;
-  U.uDay.value = d; U.uMoon.value.set(0.0018, 0.0023, 0.0034).multiplyScalar(1 - d); U.uLamps.value.set(l[0], l[1], l[2], l[2] * STRIP).multiplyScalar(LAMP);
+  U.uDay.value = d; U.uMoon.value.set(0.0018, 0.0023, 0.0034).multiplyScalar(1 - d); const on = [...l, 1 - d]; // the solar strip follows the dark
+  U.uLamps.value.set(l[0], l[1], l[2], on[3] * STRIP).multiplyScalar(LAMP);
   farMat.color.setRGB(1.6 * d + 0.0018 * (1 - d), 1.6 * d + 0.0024 * (1 - d), 1.6 * d + 0.0038 * (1 - d));
   const amb = 0.10 * d + 0.03 * LAMP * (l[0] + l[1]) * 3 + 0.0004;
-  for (const e of emitters) e.mat.color.copy(e.base).multiplyScalar(amb).add(e.glow.clone().multiplyScalar(l[e.i] * e.k));
+  for (const e of emitters) e.mat.color.copy(e.base).multiplyScalar(amb).add(e.glow.clone().multiplyScalar(on[e.i] * e.k));
   uSheer.value.setRGB(1, 0.98, 0.94).multiplyScalar(0.3 * d + 0.0008).add(new THREE.Color(1, 0.74, 0.46).multiplyScalar(0.012 * (l[0] + l[1])));
   for (const h of halos) h.m.color.setRGB(1, 0.66, 0.36).multiplyScalar(l[h.i] * h.k * (1 - 0.7 * d));
 }
