@@ -30,7 +30,7 @@ for n, size in () if only_verts else (("int", 2048), ("ext", 2048), ("gnd", 1024
     px = np.empty(size*size*4, np.float32); im.pixels.foreach_get(px)
     np.save(os.path.join(OUT, f"{state}_{n}.npy"), px.reshape(size, size, 4)[..., :3])
     print("BAKED", state, n, round(time.time()-t, 1), "s mean", px.reshape(-1, 4)[:, :3].mean(0).round(4), flush=True)
-for n in ("vin", "vout", "vroof", "pvin", "pvout"):
+for n in ("vin", "vout", "vroof", "pvin"):
     t = time.time(); o = bpy.data.objects[n]; only(o); b.target = "VERTEX_COLORS"
     s.cycles.samples = int(spp)*((32 if state == "day" else 12) if n in ("vin", "pvin") else 3)   # nothing denoises these
     bpy.ops.object.bake(type="DIFFUSE")

@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { step, floorAt, inRoom, PLACES, GND } from "./walk.js";
+import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=3";
 
 const $ = (s) => document.querySelector(s);
+const VER = new URL(import.meta.url).search; // same version on every file, so old copies are never mixed in
 const query = new URLSearchParams(location.search);
 const touch = matchMedia("(pointer: coarse)").matches || query.has("touch");
 if (touch) document.body.classList.add("touch");
@@ -105,7 +106,7 @@ const texCache = new Map();
 function tex(url, srgb, repeat = true) {
   const k = url + srgb;
   if (!texCache.has(k)) {
-    const t = texLoader.load("data/" + url);
+    const t = texLoader.load("data/" + url + VER);
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.anisotropy = maxAniso;
@@ -115,7 +116,7 @@ function tex(url, srgb, repeat = true) {
 }
 /** The geometry, reporting how far along it is. The website keeps it gzipped. */
 async function grab(meta, onPart) {
-  const r = await fetch(meta.gz ? "data/scene.bin.gz" : "data/scene.bin");
+  const r = await fetch((meta.gz ? "data/scene.bin.gz" : "data/scene.bin") + VER);
   if (!r.ok) throw new Error(`scene.bin: ${r.status}`);
   const out = new Uint8Array(meta.bytes); let at = 0;
   const body = meta.gz ? r.body.pipeThrough(new DecompressionStream("gzip")) : r.body;
@@ -152,6 +153,7 @@ function build(meta, bin) {
     const d = meta.mats[p.mat];
     let mat;
     if (d.glass) { mat = glass(d); glassMats.push(mat); }
+    else if (d.sheer) { mat = sheer(d); }
     else if (d.emit) { mat = new THREE.MeshBasicMaterial({ toneMapped: true }); emitters.push({ mat, i: glowLamps[d.emit], base: new THREE.Color(d.color), k: { pendant: 0.75, cove: 1.2, deck: 1.4 }[d.emit] }); }
     else {
       const indoor = p.group === "int" || p.group === "vin" || p.group === "pvin";
@@ -222,6 +224,23 @@ function glass(d) {
   });
 }
 
+/** The thin curtain: lets the view through, glows with the daylight behind it. */
+const uSheer = { value: new THREE.Color() };
+function sheer(d) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    uniforms: { k: uSheer, col: { value: new THREE.Color(d.color) }, body: { value: d.sheer } },
+    vertexShader: "varying vec3 vN; void main() { vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: /* glsl */ `varying vec3 vN; uniform vec3 k, col; uniform float body;
+      void main() { float face = abs(normalize(vN).x);
+        gl_FragColor = vec4(col * k * (.55 + .45 * face), clamp(body + (1. - face) * .35, 0., 1.));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
 // ---- sky
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false,
@@ -242,45 +261,6 @@ const skyMat = new THREE.ShaderMaterial({
 });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 
-// ---- trees: pictures that turn to face you. [picture, px, py, height, base z]
-const SHAPE = { t1: [512, 545], t2: [958, 1000], t3: [1254, 1000], s1: [842, 1000], s2: [764, 1000] };
-const cards = [
-  ["t2", -4.6, -3.2, 5.2], ["t2", -8.4, -5.5, 6.0], ["s1", -3.4, -5.0, 2.6], ["t1", 7.9, 12.6, 5.6], ["s2", 6.9, 13.8, 3.0], ["s1", 8.6, 10.5, 3.2],
-  ["t3", -14, 3, 7.5], ["t2", -13.5, 9.5, 6.2], ["t1", -12.6, -1.8, 5.8], ["t3", 12.8, -4, 7.4], ["t2", 11.8, 1.8, 5.6], ["t3", 13.5, 18.5, 8],
-];
-let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-for (let i = 0; i < 64; i++) {
-  const a = (i / 64) * Math.PI * 2 + rnd() * 0.08, r = 21 + rnd() * 12;
-  cards.push([["t3", "t2", "t3", "t1", "s1"][Math.floor(rnd() * 5)], 1 + Math.cos(a) * r, 5 + Math.sin(a) * r, 5 + rnd() * 4.5]);
-}
-for (let i = 0; i < 26; i++) cards.push([i % 2 ? "s1" : "s2", 8.0 + rnd() * 1.6, -9 + i * 0.95, 1.9 + rnd() * 1.1]);
-const cardMats = [];
-function trees() {
-  for (const k of Object.keys(SHAPE)) {
-    const list = cards.filter((c) => c[0] === k), g = new THREE.InstancedBufferGeometry();
-    const q = new THREE.PlaneGeometry(1, 1); q.translate(0, 0.5, 0); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv;
-    const a = new Float32Array(list.length * 4), b = new Float32Array(list.length * 2);
-    list.forEach(([, x, y, h], i) => { a.set([-x, GND - 0.06, -y, h], i * 4); b.set([(rnd() < 0.5 ? -1 : 1) * SHAPE[k][0] / SHAPE[k][1], 0.8 + rnd() * 0.35], i * 2); });
-    g.setAttribute("at", new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute("kind", new THREE.InstancedBufferAttribute(b, 2));
-    const m = new THREE.ShaderMaterial({
-      side: THREE.DoubleSide, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, // keep the page from showing through
-      uniforms: { t: { value: tex(`tex/${k}.webp`, true, false) }, uDay: U.uDay, uMoon: U.uMoon, uLamps: U.uLamps },
-      vertexShader: /* glsl */ `attribute vec4 at; attribute vec2 kind; varying vec2 vUv; varying float vK, vNear;
-        void main() { vUv = uv; vK = kind.y; vec2 e = normalize(cameraPosition.xz - at.xz + 1e-4); vec3 p = at.xyz + vec3(e.y, 0., -e.x) * position.x * kind.x * at.w + vec3(0., position.y * at.w, 0.);
-          vNear = 1. / (1. + .12 * dot(p - vec3(2.4, 1.5, clamp(p.z, -10., 0.)), p - vec3(2.4, 1.5, clamp(p.z, -10., 0.)))); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
-      fragmentShader: /* glsl */ `varying vec2 vUv; varying float vK, vNear; uniform sampler2D t; uniform float uDay; uniform vec3 uMoon, uLamps;
-        void main() { vec4 c = texture2D(t, vUv); c.a = clamp((c.a - .4) / max(fwidth(c.a), .0001) + .5, 0., 1.); if (c.a < .05) discard;
-          float shade = mix(.7, 1.15, vUv.y);
-          gl_FragColor = vec4(c.rgb * vec3(1.04, 1., .82) * shade * vK * (1.75 * uDay + 1.1 * uMoon + uLamps.z * vNear * .14 * vec3(1.5, .95, .5)), c.a);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`,
-    });
-    cardMats.push(m);
-    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; scene.add(mesh);
-  }
-}
-
 // ---- a soft halo round each pendant
 const halos = [];
 function haloSprites() {
@@ -290,7 +270,7 @@ function haloSprites() {
   x.fillStyle = g; x.fillRect(0, 0, 128, 128);
   const map = new THREE.CanvasTexture(c);
   const add = (i, size, px, py, z, k) => { const m = new THREE.SpriteMaterial({ map, color: 0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }); const s = new THREE.Sprite(m); s.position.set(-px, z, -py); s.scale.setScalar(size); s.renderOrder = 4; scene.add(s); halos.push({ m, i, k }); };
-  add(0, 1.0, 2.4, 7.9, 2.22, 0.05); add(0, 1.0, 2.4, 3.73, 1.55, 0.05);
+  add(0, 0.75, 2.4, 7.9, 2.07, 0.05); add(0, 1.1, 2.4, 3.73, 2.11, 0.05);
 }
 
 // ---- the bathroom mirror, a real one, drawn only from where it can be seen
@@ -356,6 +336,7 @@ function applyLight() {
   farMat.color.setRGB(1.6 * d + 0.0018 * (1 - d), 1.6 * d + 0.0024 * (1 - d), 1.6 * d + 0.0038 * (1 - d));
   const amb = 0.10 * d + 0.03 * LAMP * (l[0] + l[1]) * 3 + 0.0004;
   for (const e of emitters) e.mat.color.copy(e.base).multiplyScalar(amb).add(new THREE.Color(1, 0.74, 0.46).multiplyScalar(l[e.i] * e.k));
+  uSheer.value.setRGB(1, 0.98, 0.94).multiplyScalar(0.3 * d + 0.0008).add(new THREE.Color(1, 0.74, 0.46).multiplyScalar(0.012 * (l[0] + l[1])));
   for (const h of halos) h.m.color.setRGB(1, 0.66, 0.36).multiplyScalar(l[h.i] * h.k * (1 - 0.7 * d));
 }
 function wantExposure() {
@@ -400,11 +381,11 @@ function tick(now) {
 try {
   const parts = [0, 0]; const prog = () => (bar.style.width = `${Math.round(100 * (0.7 * parts[0] + 0.3 * parts[1]))}%`);
   manager.onProgress = (_, a, b) => { parts[1] = a / b; prog(); };
-  const meta = await fetch("data/scene.json").then((r) => { if (!r.ok) throw new Error("scene.json"); return r.json(); });
+  const meta = await fetch("data/scene.json" + VER).then((r) => { if (!r.ok) throw new Error("scene.json"); return r.json(); });
   const bin = await grab(meta, (p) => { parts[0] = p; prog(); });
   skyMat.uniforms.t.value = tex("sky.webp", false);
   const ready = new Promise((ok, no) => { manager.onLoad = ok; manager.onError = (u) => no(new Error(u)); });
-  build(meta, bin); trees(); haloSprites(); await ready;
+  build(meta, bin); haloSprites(); await ready;
   for (const t of texClones) t.needsUpdate = true;
   go(PLACES.find((p) => p[5] === query.get("view")) || PLACES[0]);
   if (query.get("t") === "night") { setTime("night"); state.day = 0; state.lamps = [1, 1, 1]; }

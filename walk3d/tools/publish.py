@@ -17,7 +17,6 @@ for m in meta["mats"].values():
     m.pop("rgh", None)
     for k, q in (("map", 82), ("map2", 82), ("nor", 84)):
         if k in m: new = os.path.splitext(m[k])[0]+".webp"; jobs.append((m[k], new, q)); m[k] = new
-jobs += [(f"tex/{t}.webp",)*2+(0,) for t in ("t1", "t2", "t3", "s1", "s2")]
 def shrink(j):
     a, b, q = j; src, dst = os.path.join(D, a), os.path.join(OUT, "data", b)
     if a == b: shutil.copy(src, dst)

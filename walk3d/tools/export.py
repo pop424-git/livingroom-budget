@@ -11,7 +11,7 @@ load = lambda st, n: np.load(os.path.join(LIGHT, f"{st}_{n}.npy"))
 blob, prims, used, plant_mats = bytearray(), [], set(), {}
 
 lum = lambda c: c@np.array([.2126, .7152, .0722], np.float32)
-VN = ("vin", "vout", "vroof", "pvin", "pvout")
+VN = ("vin", "vout", "vroof", "pvin")
 tint = {}
 for st in STATES[1:]:
     c = np.concatenate([load(st, "int").reshape(-1, 3), load(st, "ext").reshape(-1, 3)]).mean(0)
@@ -45,6 +45,9 @@ def heal(name, pos, nor):
     for i in np.flatnonzero(shut):
         for co_, j, d in t.find_n(Vector(pos[first[i]]), 60):
             if d < .9 and nor[first[i]]@nor[first[j]] > .95: src[i] = j; break
+        else:                                       # nothing on the same strip: borrow from the nearest face turned roughly the same way
+            for co_, j, d in t.find_n(Vector(pos[first[i]]), 60):
+                if d < .4 and nor[first[i]]@nor[first[j]] > .2: src[i] = j; break
     print("HEAL", name, int(shut.sum()), "of", len(first))
     return first[src][inv]
 

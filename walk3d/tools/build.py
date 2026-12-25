@@ -90,12 +90,12 @@ for axis, at, a0, a1, n, hole in (("y", 0, BX, W, (0, 1, 0), []), ("x", BX, 0, B
     I.wall("wall_in", axis, at, a0, a1, 1.2, 2.3, hs, n)
 C.box("trim", BX, W, 0, .012, 1.19, 1.215); C.box("trim", BX, BX+.012, 0, BY, 1.19, 1.215); C.box("trim", W-.012, W, 0, BY, 1.19, 1.215)
 C.box("trim", 2.9, W, BY-.012, BY, 1.19, 1.215)
-# skirting
+# skirting: pale wood inside, the west one stops where the slats begin
 for a, b in ((0.0, DOOR[0]), (DOOR[1], L)):
-    I.box("skirting", 0, .012, a, b, 0, .08, "tw")
-I.box("skirting", W-.012, W, BY+T, L, 0, .08, "te")
-I.box("skirting", 0, W, L-.012, L, 0, .08, "ts")
-I.box("skirting", 2.92, W, BY+T, BY+T+.012, 0, .08, "tn")
+    I.box("baseboard", 0, .012, a, b, 0, .08, "tw")
+I.box("baseboard", W-.012, W, BY+T, L-3.0, 0, .08, "te")
+I.box("baseboard", 0, W, L-.012, L, 0, .08, "ts")
+I.box("baseboard", 2.92, W, BY+T, BY+T+.012, 0, .08, "tn")
 
 
 # ---------------------------------------------------------------- cove troughs
@@ -112,11 +112,12 @@ def cove(side, y0, y1, out=.15, lip=.10, gap=.10, bd=.009):
         I.quad("ceiling", [(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1])], (n[0], 0, n[1]))
     z = o[5][1]+.025
     X.box("strip", gx(0), gx(.004), y0+.05, y1-.05, z-.005, z+.005)
-    return z
+    return z, o[0][1]
 
 
-LED_E = cove("door", 0, L)
-LED_W = cove("sofa", BY+T, L)
+LED_E = cove("door", 0, L)[0]
+LED_W, SLAT_TOP = cove("sofa", BY+T, L)
+SLAT_Y = L-3.0
 # bathroom: a flat trough on the south wall over the vent
 I.box("ceiling", BX, W, 0, .15, 2.09, 2.10, "bt"); I.box("ceiling", BX, W, .14, .15, 2.10, 2.19, "nst")
 X.box("strip", BX+.05, W-.05, 0, .004, 2.12, 2.13)
@@ -207,7 +208,7 @@ SX = -T-1.0
 for edge, d in ((-T, -1), (L+T, 1)):
     for k in (1, 2, 3):
         z = -k*.1125; o = k*.20+.06
-        E.box("tread", SX-.6, SX+.6, edge+d*(o-.28), edge+d*o, z-.05, z)
+        E.box("deck", SX-.6, SX+.6, edge+d*(o-.28), edge+d*o, z-.05, z, "tbnsew", (1, 0, 0))
         for x in (SX-.35, SX+.35):
             D.box("tread", x-.03, x+.03, edge+d*(o-.19), edge+d*(o-.13), GND, z-.05, "nsew")
     E.box("concrete", SX-.7, SX+.7, edge+d*.25, edge+d*1.0, GND, GND+.02, "tnsew")
@@ -241,26 +242,29 @@ for y, s in ((Y0, -1), (Y1, 1)):
 R.beam("flashing", (-.10, Y0-.04, soffit(-.10)+.10), (-.10, Y1+.04, soffit(-.10)+.10), .24, .012, (-.53, 0, 1))
 R.beam("flashing", (.11, Y0-.04, soffit(.11)+.10), (.11, Y1+.04, soffit(.11)+.10), .24, .012, (.3, 0, 1))
 
+for a, b in ((-T, DOOR[0]), (DOOR[1], L+T)):
+    E.box("baseboard_out", -T-.014, -T, a, b, 0, .08, "tnse")
+
 # ---------------------------------------------------------------- deck lights
-for y in (2.4, 7.2):
-    x = -1.0; z = 2.78
-    D.box("oak", x-.06, x-.05, y-.65, y+.65, z, z+.16); D.box("oak", x+.05, x+.06, y-.65, y+.65, z, z+.16)
-    D.box("oak", x-.06, x+.06, y-.65, y+.65, z+.15, z+.16); D.box("oak", x-.05, x+.05, y-.65, y-.64, z, z+.15); D.box("oak", x-.05, x+.05, y+.64, y+.65, z, z+.15)
-    X.box("tube", x-.015, x+.015, y-.60, y+.60, z+.11, z+.14)
-    for yy in (y-.5, y+.5): D.box("black", x-.004, x+.004, yy-.004, yy+.004, z+.16, under(x)+.10)
+DECK_LED = (2.55, 7.05)                      # slim battens on the framing by the wall
+LED_X = -.45; LED_Z = under(LED_X)+.10
+for y in DECK_LED:
+    D.box("white", LED_X-.022, LED_X+.022, y-.30, y+.30, LED_Z-.028, LED_Z, "tnsew")
+    X.box("tube", LED_X-.018, LED_X+.018, y-.29, y+.29, LED_Z-.040, LED_Z-.028)
 
 # ---------------------------------------------------------------- pendants
-def pendant(x, y, bottom):
-    top = ceil(x)
+def pendant(x, y, bottom, dia):
+    top = ceil(x); k = dia/.35
+    h = lambda v: bottom+v*k
     C.lathe("brass", x, y, [(0, top-.045), (.055, top-.045), (.06, top-.035), (.06, top+.01)], 32)
-    C.lathe("brass", x, y, [(.003, bottom+.28), (.003, top-.04)], 6)
-    C.lathe("brass", x, y, [(0, bottom+.215), (.05, bottom+.215), (.05, bottom+.235), (.012, bottom+.25), (.012, bottom+.29), (0, bottom+.29)], 24)
-    dome = lambda r, h, z: [(r*.93, z), (r, z+h*.12), (r*.99, z+h*.35), (r*.9, z+h*.62), (r*.68, z+h*.85), (r*.36, z+h*.97), (.03, z+h)]
-    X.lathe("lampglass", x, y, dome(.175, .215, bottom), 40)
-    X.lathe("opal", x, y, [(0, bottom+.035), (.09, bottom+.037)]+dome(.13, .165, bottom+.045), 32)
+    C.lathe("brass", x, y, [(.003, h(.28)), (.003, top-.04)], 6)
+    C.lathe("brass", x, y, [(0, h(.215)), (.05*k, h(.215)), (.05*k, h(.235)), (.012, h(.25)), (.012, h(.29)), (0, h(.29))], 24)
+    dome = lambda r, ht, z: [(r*.93, z), (r, z+ht*.12), (r*.99, z+ht*.35), (r*.9, z+ht*.62), (r*.68, z+ht*.85), (r*.36, z+ht*.97), (.03*k, z+ht)]
+    X.lathe("lampglass", x, y, dome(.175*k, .215*k, bottom), 40)
+    X.lathe("opal", x, y, [(0, h(.035)), (.09*k, h(.037))]+dome(.13*k, .165*k, h(.045)), 32)
 
 
-L1, L2 = (2.4, 7.9, 2.12), (2.4, 3.73, 1.45)
+L1, L2 = (2.4, 7.9, 2.00, .25), (2.4, 3.73, 2.00, .39)
 pendant(*L1); pendant(*L2)
 
 # ---------------------------------------------------------------- kitchen
@@ -295,18 +299,39 @@ tube("steel", arc, .010); C.box("steel", 1.675, 1.705, .045, .075, .85, .90); C.
 I.box("white", .12, .48, .0, .07, 1.70, 2.0, "tbnew"); C.box("black", .18, .42, .07, .073, 1.79, 1.91)
 
 # ---------------------------------------------------------------- plates
-def plate(axis, at, a, z, n, w=.12, h=.072, g=C, rock=2):
-    s = n
+# Positions follow drawings/plan.mjs and the wall drawings: S1-S4 and P1-P7.
+def plate(axis, at, a, z, n, kind="switch", gangs=1, upright=False, cover=False, g=C):
+    w, h = (.072, .12) if upright else (.12, .072)
     def b(m, a0, a1, z0, z1, d0, d1):
-        (g.box(m, at+s*d0, at+s*d1, a0, a1, z0, z1) if axis == "x" else g.box(m, a0, a1, at+s*d0, at+s*d1, z0, z1))
-    b("white", a-w/2, a+w/2, z-h/2, z+h/2, 0, .008)
-    for i in range(rock):
-        c = a-w/2+w*(i+.5)/rock
-        b("skirting", c-w/rock*.36, c+w/rock*.36, z-h*.32, z+h*.32, .008, .011)
-plate("x", 0, 6.50, 1.24, 1, rock=3); plate("x", 0, 6.50, 1.15, 1, rock=1); plate("x", 0, 6.80, .40, 1)
-plate("x", W, 3.73, .60, -1); plate("x", W, 6.17, .40, -1); plate("y", BY+T, 3.08, 1.20, 1)
-plate("y", 0, .57, 1.155, 1, .072, .12, rock=1)
-plate("x", -T, 6.50, 1.20, -1, g=D, rock=1); plate("x", -T, 6.76, 1.0, -1, g=D); plate("x", -T, 3.10, .40, -1, g=D)
+        (g.box(m, at+n*d0, at+n*d1, a0, a1, z0, z1) if axis == "x" else g.box(m, a0, a1, at+n*d0, at+n*d1, z0, z1))
+    d = 0
+    if cover:                                            # weatherproof surround with a small hood
+        b("white", a-w/2-.014, a+w/2+.014, z-h/2-.014, z+h/2+.014, 0, .018)
+        b("white", a-w/2-.014, a+w/2+.014, z+h/2+.006, z+h/2+.014, .018, .045)
+        d = .018
+    b("white", a-w/2, a+w/2, z-h/2, z+h/2, d, d+.008)
+    f = d+.008
+    if kind == "switch":
+        if gangs == 1: b("skirting", a-.013, a+.013, z-.024, z+.024, f, f+.004)
+        else:
+            for i in range(gangs):
+                c = a-w/2+w*(i+.5)/gangs
+                b("skirting", c-w/gangs*.42, c+w/gangs*.42, z-h*.38, z+h*.38, f, f+.003)
+    else:                                                # a double: two sockets, each two slots and an earth
+        for s in (-1, 1):
+            ca, cz = (a, z+s*.028) if upright else (a+s*.028, z)
+            b("skirting", ca-.021, ca+.021, cz-.021, cz+.021, f, f+.002)
+            for e in (-1, 1): b("black", ca+e*.0075-.0018, ca+e*.0075+.0018, cz-.002, cz+.010, f+.002, f+.0026)
+            b("black", ca-.003, ca+.003, cz-.013, cz-.007, f+.002, f+.0026)
+SW = 6.50                                                # one line for S1, S2, P2 and, outside, S4 and P6
+plate("x", 0, SW, 1.245, 1, gangs=3); plate("x", 0, SW, 1.155, 1)                       # S1 over S2
+plate("y", BY+T, 3.08, 1.20, 1, gangs=2)                                                # S3
+plate("x", -T, SW, 1.20, -1, cover=True, g=D)                                           # S4
+plate("x", 0, 8.00, .95, 1, "outlet"); plate("x", 0, SW, .40, 1, "outlet")              # P1 behind the TV, P2
+plate("y", 0, .57, 1.16, 1, "outlet", upright=True)                                     # P3
+plate("x", W, 3.73, .60, -1, "outlet"); plate("x", W, 6.17, .40, -1, "outlet")          # P4, P5
+plate("x", -T, SW, 1.00, -1, "outlet", cover=True, g=D)                                 # P6, straight under S4
+plate("x", -T, 3.10, .40, -1, "outlet", cover=True, g=D)                                # P7
 
 # ---------------------------------------------------------------- bathroom
 I.box("bathwood", 2.07, 2.87, 0, .44, .45, .78, "bnew"); C.box("black", 2.468, 2.472, .44, .442, .46, .77)
@@ -348,52 +373,104 @@ for y in (7.28, 8.92):
     for x in (.07, .37): C.box("oak", x-.018, x+.018, y-.018, y+.018, 0, .12)
 # air conditioner over the north window
 C.cushion("white", 1.38, 2.42, L-.225, L-.002, 2.22, 2.53, .035); C.box("black", 1.45, 2.35, L-.229, L-.20, 2.238, 2.262)
-# L sofa, back to the west wall, chaise at the north end
-x1 = W-.04
-C.cushion("sofa", x1-.94, x1, 6.62, 9.40, .09, .29, .04)
-C.cushion("sofa", x1-1.60, x1-.90, 8.42, 9.40, .09, .29, .04)
-C.cushion("sofa", x1-.22, x1, 6.62, 9.40, .20, .74, .07, (0, 0, .01), 12)
-C.cushion("sofa", x1-.94, x1, 6.60, 6.80, .10, .58, .06, (0, .008, .008), 12)
-C.cushion("sofa", x1-.94, x1, 9.24, 9.44, .10, .58, .06, (0, .008, .008), 12)
-for a, b in ((6.81, 7.61), (7.62, 8.42)):
-    C.cushion("sofa", x1-.96, x1-.20, a, b, .28, .45, .05, (.012, .004, .022), 14)
-    C.cushion("sofa", x1-.42, x1-.20, a+.02, b-.02, .44, .84, .08, (.05, .01, .015), 14, ("x", 10))
-C.cushion("sofa", x1-1.62, x1-.20, 8.43, 9.23, .28, .45, .05, (.012, .004, .022), 14)
-C.cushion("sofa", x1-.42, x1-.20, 8.45, 9.22, .44, .84, .08, (.05, .01, .015), 14, ("x", 10))
-C.cushion("pillow", x1-.56, x1-.40, 6.86, 7.28, .46, .86, .06, (.07, .0, .0), 14, ("x", 20))
-C.cushion("pillow2", x1-.60, x1-.44, 7.18, 7.58, .46, .84, .06, (.07, .0, .0), 14, ("x", 24))
-C.cushion("pillow2", x1-.58, x1-.42, 8.74, 9.16, .46, .86, .06, (.07, .0, .0), 14, ("x", 20))
-for y in (6.70, 9.32):
-    for x in (x1-.88, x1-.08): C.lathe("black", x, y, [(.015, 0), (.018, .09)], 10)
-C.lathe("black", x1-1.52, 8.52, [(.015, 0), (.018, .09)], 10); C.lathe("black", x1-1.52, 9.30, [(.015, 0), (.018, .09)], 10)
-# armchair, facing the door
-C.cushion("sofa", 3.16, 3.94, 5.78, 6.54, .12, .30, .05)
-C.cushion("sofa", 3.13, 3.78, 5.92, 6.40, .29, .45, .05, (.01, .01, .025), 14)
-C.cushion("sofa", 3.72, 3.95, 5.80, 6.52, .20, .82, .08, (.03, .0, .01), 14, ("x", 8))
-C.cushion("sofa", 3.16, 3.90, 5.77, 5.92, .14, .57, .055, (0, .008, .008), 12); C.cushion("sofa", 3.16, 3.90, 6.40, 6.55, .14, .57, .055, (0, .008, .008), 12)
-for x in (3.24, 3.84):
-    for y in (5.86, 6.46): C.lathe("oak", x, y, [(.014, 0), (.02, .13)], 10)
-# rug
-I.box("rug", 1.15, 2.95, 6.55, 9.25, .0, .012, "tnsew")
-# dining set: table end on the west wall, three chairs, a bench
-I.box("oak", 1.98, 3.98, 3.23, 4.23, .67, .70)
-for x in (2.06, 3.90):
-    for y in (3.31, 4.15): C.beam("oak", (x, y, 0), (x, y, .67), .05, .05, (1, 0, 0))
-I.box("oak", 2.10, 3.86, 3.30, 3.325, .60, .67, "bns"); I.box("oak", 2.10, 3.86, 4.135, 4.16, .60, .67, "bns")
-I.box("oak", 1.98, 3.98, 4.29, 4.67, .41, .45)
+# slatted panel behind the sofa, 3 m from the north-west corner
+I.box("slatbase", W-.006, W, SLAT_Y, L, 0, SLAT_TOP, "e")
+y = SLAT_Y+.006
+while y < L-.024:
+    n = math.ceil(SLAT_TOP/.25)
+    for i in range(n):
+        z0, z1 = SLAT_TOP*i/n, SLAT_TOP*(i+1)/n
+        C.box("slat", W-.028, W-.006, y, y+.022, z0, z1, "ens"+("t" if i == n-1 else ""), (0, 0, 1))
+    y += .040
+# three-seat sofa with a footstool end, 279 x 151 x 83, no arms
+x1 = W-.035; SY = L-.02-2.79
+for i in range(3):
+    a = SY+i*.93; b = a+.93
+    C.cushion("sofa", x1-.99, x1, a+.002, b-.002, .14, .29, .035)
+    C.cushion("sofa", x1-.985, x1-.14, a+.008, b-.008, .275, .405, .055, (.012, .004, .020), 14)
+    C.cushion("sofa", x1-.13, x1, a+.004, b-.004, .20, .68, .05, (0, 0, .006), 12)
+    C.cushion("sofa", x1-.37, x1-.15, a+.05, b-.05, .39, .83, .085, (.055, .012, .014), 14, ("x", 9))
+    C.cushion("sofa", x1-.50, x1-.37, a+.22, b-.22, .41, .62, .06, (.045, .010, .012), 12, ("x", 16))
+a = SY+1.86
+C.cushion("sofa", x1-1.51, x1-.99, a+.002, a+.928, .14, .29, .035)
+C.cushion("sofa", x1-1.505, x1-.99, a+.008, a+.922, .275, .405, .055, (.012, .004, .020), 14)
+for x, y in ((x1-.93, SY+.07), (x1-.07, SY+.07), (x1-.93, SY+1.79), (x1-1.45, SY+1.93), (x1-1.45, SY+2.72), (x1-.07, SY+2.72)):
+    C.lathe("steel", x, y, [(.017, 0), (.017, .15)], 12)
+
+
+def loft(mat, fn, nu, nv):
+    """A closed skin from fn(u, v), wound so that it faces outwards."""
+    vol = 0
+    for j in range(nv):
+        for i in range(nu):
+            q = [V(*fn(a/nu, b/nv)) for a, b in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))]
+            for p0, p1, p2 in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+                vol += (p0[0]*(p1[1]*p2[2]-p1[2]*p2[1])-p0[1]*(p1[0]*p2[2]-p1[2]*p2[0])+p0[2]*(p1[0]*p2[1]-p1[1]*p2[0]))/6
+    C.grid(mat, fn, nu, nv, flip=vol < 0)
+
+
+def poang(cx, cy, face):
+    """Bent-birch armchair; face = degrees, 0 looks north, 90 looks west."""
+    a = math.radians(face); fx, fy = math.sin(a), math.cos(a)
+    at = lambda f, s, z: (cx+f*fx+s*fy, cy+f*fy-s*fx, z)
+    side = (fy, -fx, 0)
+    def bent(pts, s, w=.035, h=.05):
+        for (f0, z0), (f1, z1) in zip(pts, pts[1:]):
+            C.beam("birch", at(f0, s, z0), at(f1, s, z1), h, w, side)
+    for s in (-.31, .31):
+        bent([(-.38, .03), (.22, .03), (.31, .07), (.35, .16), (.33, .48), (.29, .56), (.19, .595), (-.02, .61), (-.26, .60)], s)
+    for s in (-.264, .264):
+        bent([(.33, .39), (.10, .345), (-.11, .33), (-.20, .37), (-.25, .47), (-.33, .72), (-.41, .98)], s, .018, .045)
+    for f, z in ((.31, .27), (-.34, .03), (-.19, .36), (-.40, .94)):
+        C.beam("birch", at(f, -.31 if z < .3 else -.265, z), at(f, .31 if z < .3 else .265, z), .045, .022, (0, 0, 1))
+    path = [(.34, .435), (.20, .415), (.04, .385), (-.09, .385), (-.16, .42), (-.21, .52), (-.29, .77), (-.37, 1.02)]
+    def skin(u, v, width, thick):
+        t = min(v*(len(path)-1), len(path)-1-1e-6); i = int(t); t -= i
+        (f0, z0), (f1, z1) = path[i], path[i+1]
+        def normal(j):
+            (a0, b0), (a1, b1) = path[max(j-1, 0)], path[min(j+1, len(path)-1)]
+            l = math.hypot(a1-a0, b1-b0); return (-(b1-b0)/l, (a1-a0)/l)
+        n0, n1 = normal(i), normal(i+1)
+        nf, nz = n0[0]+(n1[0]-n0[0])*t, n0[1]+(n1[1]-n0[1])*t
+        if nz*1+nf*.4 < 0: nf, nz = -nf, -nz
+        f, z = f0+(f1-f0)*t, z0+(z1-z0)*t
+        end = min(1, v*18, (1-v)*18)**.5
+        c, s_ = math.cos(u*2*math.pi), math.sin(u*2*math.pi)
+        s = width*math.copysign(abs(c)**.25, c)*(.9+.1*end)
+        d = thick*math.copysign(abs(s_)**.5, s_)*end
+        return at(f+nf*(d+.028), s, z+nz*(d+.028))
+    loft("poang", lambda u, v: skin(u, v, .240, .033), 24, 42)
+
+
+poang(W-.52, SY-.40, 262)     # beside the sofa, turned a little to the TV
+poang(1.72, L-.52, 180)       # in front of the north window
+# dining set in honey wood: splayed end frames on floor rails, padded chairs and bench
+I.box("honey", 1.98, 3.98, 3.23, 4.23, .69, .75)
+for x in (2.16, 3.80):
+    for yb, yt in ((3.43, 3.31), (4.03, 4.15)):
+        C.beam("honey", (x, yb, .03), (x, yt, .69), .07, .06, (1, 0, 0))
+    C.box("honey", x-.035, x+.035, 3.38, 4.08, 0, .055)
+C.box("honey", 2.19, 3.77, 3.70, 3.76, .008, .05)
+I.box("honey", 2.12, 3.84, 3.33, 3.355, .63, .69, "bns"); I.box("honey", 2.12, 3.84, 4.105, 4.13, .63, .69, "bns")
+I.box("honey", 1.98, 3.98, 4.29, 4.67, .38, .43)
+C.cushion("beige", 2.00, 3.96, 4.30, 4.66, .42, .475, .03, (0, 0, .012), 14)
 for x in (2.10, 3.86):
-    I.box("oak", x-.02, x+.02, 4.32, 4.64, 0, .41, "nsew")
+    for y in (4.34, 4.62):
+        C.box("honey", x-.03, x+.03, y-.028, y+.028, .05, .38)
+    C.box("honey", x-.03, x+.03, 4.312, 4.648, 0, .055)
 def chair(cx, cy):
-    C.cushion("sofa", cx-.225, cx+.225, cy-.20, cy+.22, .41, .475, .03, (0, 0, .015), 12)
-    C.cushion("oak", cx-.215, cx+.215, cy-.19, cy+.21, .385, .415, .012)
-    for x, y, tx, ty in ((-.18, .17, -.03, .03), (.18, .17, .03, .03), (-.18, -.17, -.03, -.05), (.18, -.17, .03, -.05)):
-        C.beam("oak", (cx+x+tx, cy+y+ty, 0), (cx+x, cy+y, .39), .028, .028, (1, 0, 0))
-    for s in (-1, 1): C.beam("oak", (cx+s*.19, cy-.18, .38), (cx+s*.215, cy-.235, .66), .026, .026, (1, 0, 0))
-    def back(u, v):                                      # a curved padded band
+    C.cushion("beige", cx-.225, cx+.225, cy-.20, cy+.22, .43, .495, .03, (0, 0, .015), 12)
+    C.cushion("honey", cx-.215, cx+.215, cy-.19, cy+.21, .405, .435, .012)
+    for x, y, tx, ty in ((-.18, .17, -.02, .02), (.18, .17, .02, .02), (-.18, -.17, -.02, -.05), (.18, -.17, .02, -.05)):
+        C.beam("honey", (cx+x+tx, cy+y+ty, 0), (cx+x, cy+y, .41), .036, .036, (1, 0, 0))
+    for s in (-1, 1): C.beam("honey", (cx+s*.19, cy-.18, .40), (cx+s*.205, cy-.235, .74), .034, .034, (1, 0, 0))
+    for z in (.17,):
+        C.beam("honey", (cx-.19, cy-.19, z), (cx-.19, cy+.18, z), .03, .018, (0, 0, 1)); C.beam("honey", (cx+.19, cy-.19, z), (cx+.19, cy+.18, z), .03, .018, (0, 0, 1))
+    def back(u, v):
         a = math.pi*(1.0+u); t = v*2*math.pi
         r = 1+.055*math.cos(t)
-        return (cx+.245*math.cos(a)*r, cy-.06+.20*math.sin(a)*r, .68+.085*math.sin(t))
-    C.grid("sofa", back, 24, 14, flip=True)
+        return (cx+.235*math.cos(a)*r, cy-.14+.11*math.sin(a)*r, .75+.075*math.sin(t))
+    C.grid("beige", back, 24, 14, flip=True)
 for x in (2.42, 2.98, 3.54): chair(x, 2.97)
 # blind over the north window, let halfway down, and a roller over the sink
 C.box("blind", .92, 2.88, L-.075, L-.025, 2.02, 2.07)
@@ -405,52 +482,29 @@ for x in (1.25, 1.9, 2.55): C.box("blind", x-.001, x+.001, L-.051, L-.049, 1.40,
 def roll(u, v):
     a = u*2*math.pi; return (.74+1.10*v, .06+.03*math.cos(a), 2.06+.03*math.sin(a))
 C.grid("blind", roll, 16, 1); C.box("blind", .75, 1.83, .085, .088, 1.84, 2.06)
-# curtains drawn back either side of the door
-C.beam("frame", (.09, 2.92, 2.22), (.09, 6.44, 2.22), .024, .024)
-for a, b in ((2.98, 3.44), (6.02, 6.38)):
-    folds = 7
-    def cur(u, v, a=a, b=b):
-        s = u*folds*2*math.pi; z = 2.20-v*2.185
-        sw = .7+.3*v
-        return (.09+.036*math.sin(s)*sw+.006*math.sin(3*s+v*4), a+(b-a)*(u+.012*math.sin(2*s)), z)
-    C.grid("curtain", cur, 98, 10)
-# pictures over the bench wall, and a few things that make it lived in
-for y, z, w_, h_, m in ((7.05, 1.42, .50, .70, "print1"), (7.72, 1.52, .42, .42, "print2"), (8.28, 1.42, .50, .70, "print1")):
-    I.box("oak", W-.025, W, y-w_/2, y+w_/2, z-h_/2, z+h_/2, "tbnse")
-    for f, t, k in (("print0", .0255, .014), (m, .026, .075)): C.box(f, W-t, W-t+.0004, y-w_/2+k, y+w_/2-k, z-h_/2+k, z+h_/2-k, "e")
-    q = {"print1": ((-.06, .08, .20, .16), (.05, -.12, .17, .20)), "print2": ((0, .02, .15, .15),)}[m]
-    for i, (dy, dz, a_, b_) in enumerate(q): C.box("print3" if i else "print4", W-.0265-.0002*i, W-.0262-.0002*i, y+dy-a_/2, y+dy+a_/2, z+dz-b_/2, z+dz+b_/2, "e")
+# curtains: sheer by the glass, cream on the room side, on a white double track
+for x in (.05, .125):
+    C.box("white", x-.012, x+.012, 2.94, 6.68, 2.185, 2.21)
+for y in (3.0, 4.8, 6.6):
+    C.box("white", 0, .137, y-.02, y+.02, 2.21, 2.222)
+def drape(g, mat, x, a, b, folds, amp):
+    def f(u, v):
+        s = u*folds*2*math.pi; sw = .65+.35*v
+        return (x+amp*math.sin(s)*sw+.004*math.sin(3*s+v*4), a+(b-a)*(u+.010*math.sin(2*s)), 2.18-v*2.165)
+    g.grid(mat, f, folds*12, 8)
+drape(C, "curtain", .125, 2.96, 3.42, 6, .030); drape(C, "curtain", .125, 6.20, 6.66, 6, .030)
+drape(X, "sheer", .05, 2.98, 4.02, 9, .022); drape(X, "sheer", .05, 5.58, 6.62, 9, .022)
 # threshold under the bathroom door
 I.box("frame", 2.05, 2.85, 1.5, 1.6, -.02, .004, "tns")
-C.lathe("oak", 2.7, 3.73, [(0, .70), (.10, .702), (.155, .735), (.165, .765), (.150, .762), (.10, .725), (0, .72)], 32)
+C.lathe("honey", 2.7, 3.73, [(0, .75), (.10, .752), (.155, .785), (.165, .815), (.150, .812), (.10, .775), (0, .77)], 32)
 
-# ---------------------------------------------------------------- outside: ground, garden, neighbours
+# ---------------------------------------------------------------- outside: just the ground
 N = 48
 gx0, gx1, gy0, gy1 = -20.0, 18.0, -15.0, 25.0
 for i in range(N):
     for j in range(N):
         xs = [gx0+(gx1-gx0)*(i+k)/N for k in (0, 1)]; ys = [gy0+(gy1-gy0)*(j+k)/N for k in (0, 1)]
         G.quad("ground", [(xs[0], ys[0], GND), (xs[1], ys[0], GND), (xs[1], ys[1], GND), (xs[0], ys[1], GND)], (0, 0, 1))
-# vegetable plot east of the drive: raised soil, white posts, wires, blue net
-E.box("soil", -11.5, -6.6, .5, 9.5, GND, GND+.12, "tnsew")
-for y in (.6, 2.8, 5.0, 7.2, 9.4):
-    for x in (-6.7, -9.0, -11.3):
-        E.box("post", x-.04, x+.04, y-.04, y+.04, GND, 1.35, "nsewt")
-    D.beam("post", (-6.7, y, 1.33), (-11.3, y, 1.33), .03, .03)
-for x in (-6.7, -7.85, -9.0, -10.15, -11.3): D.beam("wire", (x, .6, 1.36), (x, 9.4, 1.36), .008, .008)
-for a, b in ((.6, 2.8), (5.0, 7.2)):
-    E.quad("bluenet", [(-6.66, a, GND+.1), (-6.66, b, GND+.1), (-6.66, b, .25), (-6.66, a, .25)], (1, 0, 0))
-# work shed to the north
-E.box("sheet", -6.5, .5, 19.0, 19.05, GND, 2.2, "s"); E.box("roof", -7, 1, 15.5, 19.4, 2.2, 2.26)
-for x in (-6.4, -3, .4):
-    for y in (15.8, 18.9): D.box("steelpaint", x-.05, x+.05, y-.05, y+.05, GND, 2.2, "nsew")
-# power pole and lines to the west
-E.box("concrete", 10.4, 10.62, 6.0, 6.18, GND, 8.0, "nsewt"); E.box("concrete", 10.45, 10.55, 5.2, 7.0, 7.4, 7.5)
-for y0 in (5.3, 5.8, 6.4, 6.9):
-    for d in (-1, 1):
-        pts = [(10.5+d*0, y0+d*28*t/12, 7.52-1.3*4*(t/24)*(1-t/24)) for t in range(13)]
-        for a, b in zip(pts, pts[1:]): D.beam("wire", a, b, .016, .016)
-
 objs = {g.name: g.build(mats, coll) for g in (I, E, G, C, D, R, X)}
 for k, o in objs.items():
     print("GEO", k, len(o.data.polygons), "faces")
@@ -487,17 +541,7 @@ def thin(obs, ratio):
         bpy.ops.object.modifier_apply(modifier="d")
 
 
-thin([o for o in bring("potted_plant_02", None, (.46, 9.24, 0), 0, .98, "vin") if len(o.data.polygons) > 20000], .06)
-thin(bring("ceramic_vase_03", None, (3.55, 3.75, .70), .4, .55, "vin"), .2)
-bring("calathea_orbifolia_01", ["_e"], (.22, 8.80, .45), .5, .55, "vin")
-kinds = [("shrub_02", "_a"), ("shrub_02", "_c"), ("shrub_03", "_a"), ("shrub_03", "_b"), ("shrub_03", "_c"), ("shrub_03", "_d"), ("fern_02", "_b"), ("fern_02", "_c")]
-spots = [(-7.3+random.uniform(-.3, .3), 1.2+i*.62, GND+.1) for i in range(13)]
-spots += [(-8.6+random.uniform(-.5, .5), 1.0+i*1.25, GND+.1) for i in range(7)]
-spots += [(6.6+random.uniform(-.3, .5), -1.0+i*.85, GND) for i in range(14)]
-for i, s in enumerate(spots):
-    n_, p_ = kinds[(i*5+i//3) % len(kinds)]
-    bring(n_, [p_], s, random.uniform(0, 6.28), random.uniform(.9, 1.35), "vout")
-
+thin(bring("ceramic_vase_03", None, (3.55, 3.75, .75), .4, .55, "vin"), .2)
 for o in list(bpy.data.objects):
     if o.name.startswith("plant_"):
         bb = [o.matrix_world @ __import__("mathutils").Vector(c) for c in o.bound_box]
@@ -513,14 +557,14 @@ def lamp(kind, name, group, loc, power, **k):
 from mathutils import Vector
 def aim(o, d): o.rotation_euler = Vector(V(*d)).to_track_quat("-Z", "Y").to_euler()
 
-for i, (x, y, b) in enumerate((L1, L2)): lamp("POINT", f"pendant{i}", "pendant", (x, y, b+.12), 60, shadow_soft_size=.10)
+for i, (x, y, b, dia) in enumerate((L1, L2)): lamp("POINT", f"pendant{i}", "pendant", (x, y, b+.12*dia/.35), 60, shadow_soft_size=.10)
 o = lamp("AREA", "bathcove", "pendant", ((BX+W)/2, .012, 2.125), 22, shape="RECTANGLE", size=1.9, size_y=.012); aim(o, (0, 1, .35))
 for nm, x, z, d, y0, y1 in (("e", .012, LED_E, 1, 0, L), ("w", W-.012, LED_W, -1, BY+T, L)):
     ln = y1-y0-.1
     o = lamp("AREA", "cove_"+nm, "cove", (x, (y0+y1)/2, z), 11*ln, shape="RECTANGLE", size=.012, size_y=ln)
     o.rotation_euler = (0, math.radians(90 if d > 0 else -90), 0)
-for y in (2.4, 7.2):
-    o = lamp("AREA", f"deckbox{y}", "deck", (-1.0, y, 2.885), 34, shape="RECTANGLE", size=.04, size_y=1.18)
+for y in DECK_LED:
+    o = lamp("AREA", f"deck{y}", "deck", (LED_X, y, LED_Z-.045), 30, shape="RECTANGLE", size=.035, size_y=.58)
 
 sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 5.0; sun.angle = math.radians(.6); sun.color = (1, .87, .70)
 so = bpy.data.objects.new("sun", sun); so["lamp"] = "day"; coll.objects.link(so)

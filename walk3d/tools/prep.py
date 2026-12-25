@@ -7,7 +7,7 @@ def only(*obs):
     ops.object.select_all(action="DESELECT")
     for o in obs: o.select_set(True)
     ctx.view_layer.objects.active = obs[0]
-for g in ("vin", "vout"):
+for g in ("vin",):
     ps = [o for o in bpy.data.objects if o.name.startswith("plant_") and o["group"] == g]
     only(*ps); ops.object.transform_apply(location=True, rotation=True, scale=True); ops.object.join()
     ctx.view_layer.objects.active.name = "p"+g
@@ -31,7 +31,7 @@ o = bpy.data.objects["gnd"]
 uv1 = o.data.uv_layers.new(name="UV1"); co = o.data.vertices
 for l in o.data.loops:
     v = co[l.vertex_index].co; uv1.data[l.index].uv = ((v.x+18)/38, (v.y+15)/40)
-for n in ("vin", "vout", "vroof", "pvin", "pvout"):
+for n in ("vin", "vout", "vroof", "pvin"):
     me = bpy.data.objects[n].data
     for c in list(me.color_attributes): me.color_attributes.remove(c)
     c = me.color_attributes.new("LIGHT", "FLOAT_COLOR", "CORNER"); me.color_attributes.active_color = c

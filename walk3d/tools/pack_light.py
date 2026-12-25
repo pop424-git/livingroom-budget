@@ -23,11 +23,5 @@ def one(n):
     save(f"lm_{n}_day.webp", day/m); save(f"lm_{n}_lamp.webp", np.stack([x/k for x, k in zip(lamps, lm)], -1))
     return n, dict(day=m, lamp=lm)
 with ThreadPoolExecutor(3) as ex: meta["light"] = dict(ex.map(one, ("int", "ext", "gnd")))
-for t in ("t1", "t2", "t3", "s1", "s2"):
-    im = Image.open(os.path.join(A, "trees", t+".png")).convert("RGBA"); im.thumbnail((768, 768))
-    a = np.asarray(im).astype(np.float32); al = a[..., 3:]/255
-    rgb = a[..., :3]; mean = (rgb*al).sum((0, 1))/al.sum()
-    a[..., :3] = np.where(al > .02, rgb, mean)                      # no dark fringe round the leaves
-    Image.fromarray(a.astype(np.uint8)).save(os.path.join(OUT, "tex", t+".webp"), quality=88, exact=True)
 json.dump(meta, open(os.path.join(OUT, "scene.json"), "w"))
 print({k: v for k, v in meta["light"].items()}, "tint", meta["tint"], "vday", meta["vday"], meta["vlamp"])
