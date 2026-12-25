@@ -6,8 +6,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from materials import MATS
 A = os.path.join(HERE, "..", "assets"); LIGHT = os.path.join(A, "light"); OUT = os.path.join(HERE, "..", "web", "data")
 os.makedirs(os.path.join(OUT, "tex"), exist_ok=True)
-STATES = ("day", "pendant", "cove", "deck")
-load = lambda st, n: np.load(os.path.join(LIGHT, f"{st}_{n}.npy"))
+STATES = ("day", "pendant", "cove", "deck", "strip")
+INDOOR = ("int", "vin", "pvin")                         # the strip is not baked for these
+load = lambda st, n: np.zeros_like(np.load(os.path.join(LIGHT, f"deck_{n}.npy"))) if st == "strip" and n in INDOOR else np.load(os.path.join(LIGHT, f"{st}_{n}.npy"))
 blob, prims, used, plant_mats = bytearray(), [], set(), {}
 
 lum = lambda c: c@np.array([.2126, .7152, .0722], np.float32)
@@ -17,7 +18,7 @@ for st in STATES[1:]:
     c = np.concatenate([load(st, "int").reshape(-1, 3), load(st, "ext").reshape(-1, 3)]).mean(0)
     tint[st] = (c/lum(c)).tolist()
 vday = max(float(np.percentile(load("day", n), 99.8)) for n in VN)
-vl = [max(float(np.percentile(lum(load(st, n)), 99.5)) for n in VN) for st in STATES[1:]]
+vl = [max(float(np.percentile(lum(load(st, n)), 99.5)) for n in VN) for st in STATES[1:]]; assert min(vl) > 0
 
 
 def heal(name, pos, nor):
@@ -89,8 +90,8 @@ for name in ("int", "ext", "gnd")+VN+("clear",):
         pad = lambda a: np.concatenate([a, np.zeros((len(a), 1), np.uint16)], 1)
         pick = heal(name, co[lv], no) if name in ("vin", "vout", "vroof") else slice(None)
         extra["day"] = pad(q(load("day", name)[pick], vday))
-        extra["lamp"] = pad(np.stack([q(lum(load(st, name))[pick], m) for st, m in zip(STATES[1:], vl)], -1))
-    if name == "vin":                                   # furniture frames sit so close to their cushions that some corners bake black
+        extra["lamp"] = np.stack([q(lum(load(st, name))[pick], m) for st, m in zip(STATES[1:], vl)], -1)
+    if name in ("vin", "vout"):                                   # furniture frames sit so close to their cushions that some corners bake black
         soft = {i for i, m in enumerate(me.materials) if m.name in ("birch", "sofa", "poang", "honey", "beige")}
         lm = np.empty(nl, np.int32)
         for q_ in me.polygons: lm[q_.loop_start:q_.loop_start+q_.loop_total] = q_.material_index

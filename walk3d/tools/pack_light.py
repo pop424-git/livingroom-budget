@@ -1,5 +1,5 @@
 """Pack the denoised lightmaps for the web and finish scene.json. Day keeps its
-colour; the three lamp circuits share one picture, one channel each."""
+colour; the three lamp circuits share one picture, one channel each, and the solar strip, which only shows outdoors, has its own."""
 import json, os
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
@@ -21,6 +21,9 @@ def one(n):
     lamps = [load(s, n)@L for s in ("pendant", "cove", "deck")]
     lm = [max(float(np.percentile(x[x > 0], 99.6)), 1e-4) for x in lamps]
     save(f"lm_{n}_day.webp", day/m); save(f"lm_{n}_lamp.webp", np.stack([x/k for x, k in zip(lamps, lm)], -1))
+    if n != "int":
+        x = load("strip", n)@L; k = max(float(np.percentile(x[x > 0], 99.6)), 1e-4); lm.append(k)
+        save(f"lm_{n}_strip.webp", np.repeat((x.reshape(len(x)//2, 2, -1, 2).mean((1, 3))/k)[..., None], 3, -1))   # half size is plenty for a soft glow
     return n, dict(day=m, lamp=lm)
 with ThreadPoolExecutor(3) as ex: meta["light"] = dict(ex.map(one, ("int", "ext", "gnd")))
 json.dump(meta, open(os.path.join(OUT, "scene.json"), "w"))

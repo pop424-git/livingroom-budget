@@ -1,4 +1,5 @@
-"""Bake one lighting state: blender -b assets/bake.blend -P tools/bake.py -- day|pendant|cove|deck samples"""
+"""Bake one lighting state: blender -b assets/bake.blend -P tools/bake.py -- day|pendant|cove|deck|strip samples
+The solar strip has its own colour and only reaches outdoor things."""
 import bpy, os, sys, time
 import numpy as np
 state, spp, *only_verts = sys.argv[sys.argv.index("--")+1:]
@@ -19,6 +20,7 @@ next(n for n in s.world.node_tree.nodes if n.type == "BACKGROUND").inputs[1].def
 def only(o):
     bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
 for n, size in () if only_verts else (("int", 2048), ("ext", 2048), ("gnd", 1024)):
+    if state == "strip" and n == "int": continue
     t = time.time(); o = bpy.data.objects[n]; only(o)
     im = bpy.data.images.new("bake_"+n, size, size, float_buffer=True, alpha=True)
     o.data.uv_layers.active = o.data.uv_layers["UV1"]
@@ -31,6 +33,7 @@ for n, size in () if only_verts else (("int", 2048), ("ext", 2048), ("gnd", 1024
     np.save(os.path.join(OUT, f"{state}_{n}.npy"), px.reshape(size, size, 4)[..., :3])
     print("BAKED", state, n, round(time.time()-t, 1), "s mean", px.reshape(-1, 4)[:, :3].mean(0).round(4), flush=True)
 for n in ("vin", "vout", "vroof", "pvin"):
+    if state == "strip" and n in ("vin", "pvin"): continue
     t = time.time(); o = bpy.data.objects[n]; only(o); b.target = "VERTEX_COLORS"
     s.cycles.samples = int(spp)*((32 if state == "day" else 12) if n in ("vin", "pvin") else 3)   # nothing denoises these
     bpy.ops.object.bake(type="DIFFUSE")

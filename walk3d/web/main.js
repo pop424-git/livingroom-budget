@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=4";
+import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=6";
 
 const $ = (s) => document.querySelector(s);
 const VER = new URL(import.meta.url).search; // same version on every file, so old copies are never mixed in
@@ -22,12 +22,15 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(66, 1, 0.04, 400);
 camera.rotation.order = "YXZ";
 
-// ---- light state. Every surface adds the same baked parts: day + three lamp circuits.
+// ---- light state. Every surface adds the same baked parts: day + three lamp circuits + the solar strip,
+// which goes with the deck lights but has a colour of its own.
 const LAMP = 0.12; // lamps against daylight
+const STRIP = 0.28; // how bright the strip is
+const AMBER = new THREE.Color(1, 0.25, 0.005);
 const state = { day: 1, lamps: [0, 0, 0], goal: { day: 1, lamps: [0, 0, 0] } };
 const U = {
-  uDay: { value: 1 }, uMoon: { value: new THREE.Vector3() }, uLamps: { value: new THREE.Vector3() },
-  uTintA: { value: new THREE.Vector3() }, uTintB: { value: new THREE.Vector3() }, uTintC: { value: new THREE.Vector3() },
+  uDay: { value: 1 }, uMoon: { value: new THREE.Vector3() }, uLamps: { value: new THREE.Vector4() },
+  uTintA: { value: new THREE.Vector3() }, uTintB: { value: new THREE.Vector3() }, uTintC: { value: new THREE.Vector3() }, uTintD: { value: new THREE.Vector3() },
   uSunV: { value: new THREE.Vector3() }, uUpV: { value: new THREE.Vector3() },
 };
 const az = THREE.MathUtils.degToRad(122), el = THREE.MathUtils.degToRad(23);
@@ -39,8 +42,8 @@ const LIGHT_GLSL = /* glsl */ `
 #else
 #define DAYWB vec3(1.0)
 #endif
-uniform float uDay; uniform vec3 uMoon, uLamps, uTintA, uTintB, uTintC;
-vec3 bakedLight(vec3 d, vec3 l) { l *= uLamps; return d * DAYWB * (uDay + uMoon) + l.r * uTintA + l.g * uTintB + l.b * uTintC; }`;
+uniform float uDay; uniform vec4 uLamps; uniform vec3 uMoon, uTintA, uTintB, uTintC, uTintD;
+vec3 bakedLight(vec3 d, vec4 l) { l *= uLamps; return d * DAYWB * (uDay + uMoon) + l.r * uTintA + l.g * uTintB + l.b * uTintC + l.a * uTintD; }`;
 const ENV_GLSL = /* glsl */ `
 uniform vec3 uSunV, uUpV; varying vec3 vPosW; uniform float uSpec;
 vec3 roomBox(vec3 r) {
@@ -67,14 +70,14 @@ function patch(mat, { kind, indoor, spec = 1, ground, light }) {
   mat.defines = { ...mat.defines, ...(indoor ? { INDOOR: 1 } : {}) };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, { uSpec: { value: spec } }, light || {});
-    const varying = kind === "map" ? "varying vec2 vLm;" : "varying vec3 vDayC; varying vec3 vLampC;";
+    const varying = kind === "map" ? "varying vec2 vLm;" : "varying vec3 vDayC; varying vec4 vLampC;";
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vPosW;\n${kind === "map" ? "attribute vec2 lm;" : "attribute vec3 ld; attribute vec3 ll;"}\n${varying}`)
+      .replace("#include <common>", `#include <common>\nvarying vec3 vPosW;\n${kind === "map" ? "attribute vec2 lm;" : "attribute vec3 ld; attribute vec4 ll;"}\n${varying}`)
       .replace("#include <project_vertex>", `#include <project_vertex>\nvPosW = (modelMatrix * vec4(transformed, 1.0)).xyz;\n${kind === "map" ? "vLm = lm;" : "vDayC = ld; vLampC = ll;"}`);
     let f = sh.fragmentShader
-      .replace("#include <envmap_physical_pars_fragment>", `#include <envmap_physical_pars_fragment>\n${LIGHT_GLSL}\n${ENV_GLSL}\n${varying}\n${kind === "map" ? "uniform sampler2D tDay, tLamp; uniform float uDayMax; uniform vec3 uLampMax;" : "uniform float uDayMax; uniform vec3 uLampMax;"}`)
+      .replace("#include <envmap_physical_pars_fragment>", `#include <envmap_physical_pars_fragment>\n${LIGHT_GLSL}\n${ENV_GLSL}\n${varying}\n${kind === "map" ? "uniform sampler2D tDay, tLamp, tStrip; uniform float uDayMax; uniform vec4 uLampMax;" : "uniform float uDayMax; uniform vec4 uLampMax;"}`)
       .replace("#include <lights_fragment_maps>", /* glsl */ `
-        vec3 L = ${kind === "map" ? "bakedLight(texture2D(tDay, vLm).rgb * uDayMax, texture2D(tLamp, vLm).rgb * uLampMax)" : "bakedLight(vDayC * vDayC * uDayMax, vLampC * vLampC * uLampMax)"};
+        vec3 L = ${kind === "map" ? `bakedLight(texture2D(tDay, vLm).rgb * uDayMax, vec4(texture2D(tLamp, vLm).rgb, ${indoor ? "0.0" : "texture2D(tStrip, vLm).r"}) * uLampMax)` : "bakedLight(vDayC * vDayC * uDayMax, vLampC * vLampC * uLampMax)"};
         float relief = dot(normal - nonPerturbedNormal, ${indoor ? "normalize(uUpV + uSunV)" : "uSunV"});
         L *= clamp(1.0 + 1.1 * relief, 0.35, 1.7);
         irradiance += L * PI;
@@ -125,20 +128,23 @@ async function grab(meta, onPart) {
   return out.buffer;
 }
 
-const glowLamps = { pendant: 0, cove: 1, deck: 2 };
+const glowLamps = { pendant: 0, cove: 1, deck: 2, strip: 2 };
+const WARM = new THREE.Color(1, 0.74, 0.46), WARMER = new THREE.Color(1, 0.68, 0.36);
 const emitters = [], roomMats = [], outMats = [], glassMats = [];
 
 function build(meta, bin) {
   const T = meta.tint;
-  const soft = (v, t) => v.value.fromArray(t).lerp(new THREE.Vector3(1, 1, 1), 0.42); // eyes adapt to lamplight
-  soft(U.uTintA, T.pendant); soft(U.uTintB, T.cove); soft(U.uTintC, T.deck);
+  const soft = (v, t, k = 0.42) => v.value.fromArray(t).lerp(new THREE.Vector3(1, 1, 1), k); // eyes adapt to lamplight
+  U.uTintD.value.set(AMBER.r, AMBER.g, AMBER.b).divideScalar(0.2126 * AMBER.r + 0.7152 * AMBER.g + 0.0722 * AMBER.b);
+  soft(U.uTintA, T.pendant); soft(U.uTintB, T.cove); soft(U.uTintC, T.deck, -0.2);
   const lights = {};
   for (const [n, l] of Object.entries(meta.light)) {
     const d = tex(`lm_${n}_day.webp`, true, false), m = tex(`lm_${n}_lamp.webp`, true, false);
     for (const t of [d, m]) t.anisotropy = 2;
-    lights[n] = { tDay: { value: d }, tLamp: { value: m }, uDayMax: { value: l.day }, uLampMax: { value: new THREE.Vector3(...l.lamp) } };
+    lights[n] = { tDay: { value: d }, tLamp: { value: m }, uDayMax: { value: l.day }, uLampMax: { value: new THREE.Vector4(...l.lamp, ...(l.lamp[3] === undefined ? [0] : [])) } };
+    if (l.lamp[3] !== undefined) { const s = tex(`lm_${n}_strip.webp`, true, false); s.anisotropy = 2; lights[n].tStrip = { value: s }; }
   }
-  const vl = { uDayMax: { value: meta.vday }, uLampMax: { value: new THREE.Vector3(...meta.vlamp) } };
+  const vl = { uDayMax: { value: meta.vday }, uLampMax: { value: new THREE.Vector4(...meta.vlamp) } };
   for (const p of meta.prims) {
     const g = new THREE.BufferGeometry();
     const add = (name, Type, off, size, norm, stride = size) => {
@@ -148,13 +154,13 @@ function build(meta, bin) {
     };
     add("position", Float32Array, p.pos, 3); add("normal", Int8Array, p.nor, 3, true, 4); add("uv", Float32Array, p.uv, 2);
     if (p.uv1 !== undefined) add("lm", Uint16Array, p.uv1, 2, true);
-    if (p.day !== undefined) { add("ld", Uint16Array, p.day, 3, true, 4); add("ll", Uint16Array, p.lamp, 3, true, 4); }
+    if (p.day !== undefined) { add("ld", Uint16Array, p.day, 3, true, 4); add("ll", Uint16Array, p.lamp, 4, true); }
     g.setIndex(new THREE.BufferAttribute(p.verts < 65536 ? new Uint16Array(new Uint32Array(bin, p.idx, p.count)) : new Uint32Array(bin, p.idx, p.count), 1));
     const d = meta.mats[p.mat];
     let mat;
     if (d.glass) { mat = glass(d); glassMats.push(mat); }
     else if (d.sheer) { mat = sheer(d); }
-    else if (d.emit) { mat = new THREE.MeshBasicMaterial({ toneMapped: true }); emitters.push({ mat, i: glowLamps[d.emit], base: new THREE.Color(d.color), k: { pendant: 0.75, cove: 1.2, deck: 1.4 }[d.emit] }); }
+    else if (d.emit) { mat = new THREE.MeshBasicMaterial({ toneMapped: true }); emitters.push({ mat, i: glowLamps[d.emit], base: new THREE.Color(d.color), k: { pendant: 0.75, cove: 1.2, deck: 1.4, strip: 0.7 }[d.emit], glow: { deck: WARMER, strip: AMBER }[d.emit] ?? WARM }); }
     else {
       const indoor = p.group === "int" || p.group === "vin" || p.group === "pvin";
       mat = new THREE.MeshStandardMaterial({ color: d.color, roughness: d.rough, metalness: d.metal || 0, side: d.double ? THREE.DoubleSide : THREE.FrontSide });
@@ -349,10 +355,10 @@ for (const p of PLACES) { const li = document.createElement("li"), b = document.
 let exposure = 0;
 function applyLight() {
   const d = state.day, l = state.lamps;
-  U.uDay.value = d; U.uMoon.value.set(0.0018, 0.0023, 0.0034).multiplyScalar(1 - d); U.uLamps.value.set(l[0], l[1], l[2]).multiplyScalar(LAMP);
+  U.uDay.value = d; U.uMoon.value.set(0.0018, 0.0023, 0.0034).multiplyScalar(1 - d); U.uLamps.value.set(l[0], l[1], l[2], l[2] * STRIP).multiplyScalar(LAMP);
   farMat.color.setRGB(1.6 * d + 0.0018 * (1 - d), 1.6 * d + 0.0024 * (1 - d), 1.6 * d + 0.0038 * (1 - d));
   const amb = 0.10 * d + 0.03 * LAMP * (l[0] + l[1]) * 3 + 0.0004;
-  for (const e of emitters) e.mat.color.copy(e.base).multiplyScalar(amb).add(new THREE.Color(1, 0.74, 0.46).multiplyScalar(l[e.i] * e.k));
+  for (const e of emitters) e.mat.color.copy(e.base).multiplyScalar(amb).add(e.glow.clone().multiplyScalar(l[e.i] * e.k));
   uSheer.value.setRGB(1, 0.98, 0.94).multiplyScalar(0.3 * d + 0.0008).add(new THREE.Color(1, 0.74, 0.46).multiplyScalar(0.012 * (l[0] + l[1])));
   for (const h of halos) h.m.color.setRGB(1, 0.66, 0.36).multiplyScalar(l[h.i] * h.k * (1 - 0.7 * d));
 }

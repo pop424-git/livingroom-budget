@@ -219,7 +219,7 @@ for y in POSTS:                                             # rafters
     y = min(max(y, 0), L)
     for a, b in ((X_E+.05, -.0), (0, X_W-.05)):
         D.beam("steelpaint", (a, y, under(a)+.05), (b, y, under(b)+.05), .05, .10)
-for x in (X_E+.10, -1.75, -.95, -.50, -.14, .55, 1.45, 2.35, 3.25, 4.16, X_W-.10):  # purlins
+for x in (X_E+.10, -1.75, -.95, -.14, .55, 1.45, 2.35, 3.25, 4.16, X_W-.10):  # purlins
     D.beam("steelpaint", (x, Y0+.03, under(x)+.125), (x, Y1-.03, under(x)+.125), .05, .05)
 for a, b in ((X_E, 0), (0, X_W)):
     E.quad("soffit", [(a, Y0, soffit(a)), (b, Y0, soffit(b)), (b, Y1, soffit(b)), (a, Y1, soffit(a))], (0, 0, -1), (0, 1, 0))
@@ -246,15 +246,15 @@ for a, b in ((-T, DOOR[0]), (DOOR[1], L+T)):
     E.box("baseboard_out", -T-.014, -T, a, b, 0, .08, "tnse")
 
 # ---------------------------------------------------------------- deck lights
-DECK_LED = (3.6, 8.4)                        # slim battens on the framing by the wall
-LED_X = -.50; LED_Z = under(LED_X)+.10
+DECK_LED = (3.6, 8.4)                        # slim battens under the middle purlin, clear of the rafters
+LED_X = -.95; LED_Z = under(LED_X)+.10
 for y in DECK_LED:
     D.box("white", LED_X-.022, LED_X+.022, y-.30, y+.30, LED_Z-.028, LED_Z, "tnsew")
     X.box("tube", LED_X-.018, LED_X+.018, y-.29, y+.29, LED_Z-.040, LED_Z-.028)
 
 # solar strip under the deck's edge, all three open sides
 EDGE = [((ex+.012, -T+.03, -.203), (ex+.012, L+T-.03, -.203)), ((ex+.05, -T+.025, -.203), (-T-.02, -T+.025, -.203)), ((ex+.05, L+T-.025, -.203), (-T-.02, L+T-.025, -.203))]
-for a, b in EDGE: X.beam("tube", a, b, .010, .004)
+for a, b in EDGE: X.beam("strip", a, b, .010, .004)
 
 # ---------------------------------------------------------------- pendants
 def pendant(x, y, bottom, dia):
@@ -481,7 +481,7 @@ def poang(cx, cy, face):
     loft("poang", lambda u, v: skin(u, v, .240, .033), 24, 42)
 
 
-poang(W-.52, 5.62, 262)       # past the side table, turned a little to the TV
+C, indoors = D, C; poang(-.60, 2.50, 275); C = indoors       # on the deck by outlet P7, back to the wall
 # side table under outlet P5
 tx0, tx1, ty0, ty1 = 3.59, 3.95, 6.05, 6.41
 C.cushion("honey", tx0, tx1, ty0, ty1, .375, .40, .010)
@@ -673,14 +673,15 @@ for i, (x, y, b, dia) in enumerate((L1, L2)): lamp("POINT", f"pendant{i}", "pend
 o = lamp("AREA", "bathcove", "pendant", ((BX+W)/2, .012, 2.125), 22, shape="RECTANGLE", size=1.9, size_y=.012); aim(o, (0, 1, .35))
 for nm, x, z, d, y0, y1 in (("e", .012, LED_E, 1, 0, L), ("w", W-.012, LED_W, -1, BY+T, L)):
     ln = y1-y0-.1
-    o = lamp("AREA", "cove_"+nm, "cove", (x, (y0+y1)/2, z+.032), 11*ln, shape="RECTANGLE", size=.07, size_y=ln)   # tall and soft: the glow reaches far over the ceiling with no edge
+    o = lamp("AREA", "cove_"+nm, "cove", (x, (y0+y1)/2, z+.032), 14*ln, shape="RECTANGLE", size=.07, size_y=ln)   # tall and soft: the glow reaches far over the ceiling with no edge
     o.rotation_euler = (0, math.radians(90 if d > 0 else -90), 0)
 for y in DECK_LED:
-    o = lamp("AREA", f"deck{y}", "deck", (LED_X, y, LED_Z-.045), 30, shape="RECTANGLE", size=.035, size_y=.58)
+    o = lamp("AREA", f"deck{y}", "deck", (LED_X, y, LED_Z-.045), 24, shape="RECTANGLE", size=.035, size_y=.58)
+    o.rotation_euler = (0, math.atan(.625)*(1 if V(1, 0, 0)[0] < 0 else -1), 0)          # square to the sloping roof, so it does not shine on the boards beside it
 
 for i, (a, b) in enumerate(EDGE):
     ln = math.dist(a, b)
-    o = lamp("AREA", f"edge{i}", "deck", tuple((a[k]+b[k])/2-(.006 if k == 2 else 0) for k in range(3)), 7*ln, shape="RECTANGLE", size=.015 if i == 0 else ln, size_y=ln if i == 0 else .015)
+    o = lamp("AREA", f"edge{i}", "strip", tuple((a[k]+b[k])/2-(.006 if k == 2 else 0) for k in range(3)), 7*ln, shape="RECTANGLE", size=.015 if i == 0 else ln, size_y=ln if i == 0 else .015)
 
 sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 5.0; sun.angle = math.radians(.6); sun.color = (1, .87, .70)
 so = bpy.data.objects.new("sun", sun); so["lamp"] = "day"; coll.objects.link(so)

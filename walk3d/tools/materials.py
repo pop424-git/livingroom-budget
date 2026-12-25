@@ -66,6 +66,7 @@ MATS = {
     "frosted":    dict(color="#eef3ee", rough=.6, glass=.75),
     "opal":       dict(color="#fff6e6", rough=.4, emit="pendant"),
     "sheer":      dict(color="#f6f2e8", rough=.9, sheer=.45),
-    "tube":       dict(color="#fff2dc", rough=.4, emit="deck"),
+    "tube":       dict(color="#ffe9c8", rough=.4, emit="deck"),
+    "strip":      dict(color="#ffc070", rough=.4, emit="strip"),
     "strip":      dict(color="#fff0d8", rough=.4, emit="cove"),
 }
