@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=6";
+import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=8";
 
 const $ = (s) => document.querySelector(s);
 const VER = new URL(import.meta.url).search; // same version on every file, so old copies are never mixed in

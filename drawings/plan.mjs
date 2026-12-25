@@ -30,7 +30,8 @@ const door = "#c0562f";
 const lamp = "#d9931f"; // light fittings and LED strip
 const lampFill = "#fff1cc";
 const linearX = -T - 100; // wooden-box lamps under the purlin, 100 out from the front wall
-const feedY = 486; // fed from the middle, down the rafter at the middle post
+const feedY = 480; // fed from the junction box at the middle of the deck
+const postY = [-T, 314, 634, L + T - 12]; // four 12 cm posts as built, 320 apart; the rafters sit on the same lines
 
 function wall(x, y, w, h) {
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#hatch)" stroke="${ink}" stroke-width="1.6"/>`;
@@ -206,7 +207,7 @@ parts.push(
 for (let x = -T - DECK + 20; x < -T; x += 20) {
   parts.push(`<line x1="${x}" y1="${-T}" x2="${x}" y2="${L + T}" stroke="#ddd0bc" stroke-width="0.8"/>`);
 }
-for (const y of [-T, 235, 480, 725, L + T - 12]) {
+for (const y of postY) {
   parts.push(`<rect x="${-T - DECK}" y="${y}" width="12" height="12" fill="#b47a45" stroke="#7d5430" stroke-width="0.8"/>`);
 }
 // Steps: 120 wide, centred on the deck's depth (40 clear of the wall line),
@@ -237,12 +238,12 @@ parts.push(text(-110, 150, `200 × 960 · 19.2 ตร.ม.`, { size: 13, fill: s
 
 if (power) parts.push(`<g opacity="0.3">`);
 // Deck lights: two wooden-box linear lamps hung under the purlin, one in each
-// half of the deck, fed at the middle through the rafter over the middle post
-// and on along the purlin to each lamp.
+// half of the deck, fed from the junction box at the middle and on along the
+// purlin to each lamp. The rafters over the two inner posts are dashed.
 const woodBox = (cx, cy, len) =>
   `<rect x="${cx - 6}" y="${cy - len / 2}" width="12" height="${len}" rx="1.5" fill="#c98b52" stroke="#7d5430" stroke-width="1.2"/><line x1="${cx}" y1="${cy - len / 2 + 5}" x2="${cx}" y2="${cy + len / 2 - 5}" stroke="${lampFill}" stroke-width="3" stroke-linecap="round"/>`;
 const boxY = [240, 720]; // quarter points of the deck
-parts.push(`<line x1="${-T - DECK}" y1="${feedY}" x2="${-T}" y2="${feedY}" stroke="${soft}" stroke-width="1" stroke-dasharray="8 5"/>`);
+for (const y of postY.slice(1, 3)) parts.push(`<line x1="${-T - DECK}" y1="${y + 6}" x2="${-T}" y2="${y + 6}" stroke="${soft}" stroke-width="1" stroke-dasharray="8 5"/>`);
 parts.push(`<line x1="${linearX}" y1="${boxY[0] + 60}" x2="${linearX}" y2="${boxY[1] - 60}" stroke="${lamp}" stroke-width="1.2" stroke-dasharray="4 3"/>`);
 for (const y of boxY) parts.push(woodBox(linearX, y, 120));
 parts.push(`<circle cx="${linearX}" cy="${feedY}" r="5" fill="${lamp}"/>`);
@@ -283,7 +284,7 @@ if (!power) {
   parts.push(`<rect x="1" y="648" width="12" height="16" fill="${lampFill}" stroke="${lamp}" stroke-width="1.6"/>`);
   parts.push(text(18, 661, "S2 สวิตช์ 2 ทาง", { size: 12, weight: 600, anchor: "start", fill: lamp }));
   parts.push(`<rect x="-23" y="648" width="12" height="16" fill="${lampFill}" stroke="${lamp}" stroke-width="1.6"/>`);
-  parts.push(text(-28, 644, "S4 สวิตช์ 2 ทาง", { size: 12, weight: 600, anchor: "end", fill: lamp }));
+  parts.push(text(-14, 680, "S4 สวิตช์ 2 ทาง", { size: 12, weight: 600, anchor: "end", fill: lamp }));
 }
 
 // Toilet partitions, with the door gap at the east end of the north partition.
@@ -422,7 +423,7 @@ if (!power) {
   const x = -370;
   const rows = [
     ["box", "โคมกล่องไม้ 2 ดวง ห้อยใต้แป ห่างผนัง 100 · ห่างปลายเดคข้างละ 240 · LED batten 120 ซม. 2700K 220V"],
-    ["rafter", "จันทันแนวเสากลาง · ร้อยสายในจันทันเข้าแป ป้อนไฟกลางเส้น (เจาะ + ร้อยลวดนำก่อนมุงหลังคา)"],
+    ["rafter", "จันทันแนวเสาคู่ใน · เสาขอบเดค 4 ต้น ห่างกัน 320 · ป้อนไฟจากกล่องต่อสายกลางเดค"],
     ["switch", "สวิตช์ 2 ทาง S2 ในห้อง (ใต้ S1) + S4 นอกผนัง: เปิด/ปิดโคมกล่องไม้ทั้งสองดวง · วงจร C1"],
   ];
   parts.push(text(x, 1062, "ไฟระเบียง", { size: 15, weight: 600, anchor: "start" }));
@@ -438,7 +439,7 @@ if (!power) {
 parts.push(
   power
     ? text(-370, 1716, "ผังปลั๊ก-สวิตช์ · ห้อง 400 × 960 cm · ความสูงวัดจากพื้นสำเร็จในห้อง · 22 พ.ย. 2026", { size: 17, anchor: "start" })
-    : text(-370, 1210, "ผังพื้น · ห้อง 400 × 960 cm · 38.4 ตร.ม. · ไฟระเบียง · ปรับ 22 พ.ย. 2026", { size: 17, anchor: "start" })
+    : text(-370, 1210, "ผังพื้น · ห้อง 400 × 960 cm · 38.4 ตร.ม. · ไฟระเบียง · ปรับ 25 ธ.ค. 2026", { size: 17, anchor: "start" })
 );
 
 const defs = `

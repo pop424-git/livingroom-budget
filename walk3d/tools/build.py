@@ -185,7 +185,7 @@ E.box("concrete", -T, W+T, -T, L+T, -.05, -.02, "b")
 for y in (-T, L+T-.05): D.box("steelpaint", -T, W+T, y, y+.05, -.14, base)
 for x in (-T, W+T-.05): D.box("steelpaint", x, x+.05, -T, L+T, -.14, base)
 for x in (-.05, W/2, W+.03):
-    for y in (0, 2.4, 4.8, 7.2, L):
+    for y in (0, 3.2, 6.4, L):
         D.box("steelpaint", x-.06, x+.06, y-.06, y+.06, GND+.10, -.14, "nsew")
         E.box("concrete", x-.14, x+.14, y-.14, y+.14, GND, GND+.10, "nsewt")
 
@@ -193,12 +193,12 @@ for x in (-.05, W/2, W+.03):
 E.box("deck", -T-DECK, -T, -T, L+T, -.022, 0, "tnse", (0, 1, 0))   # board joints are in the texture
 E.box("black", -T-DECK, -T, -T, L+T, -.05, -.03, "t")
 ex = -T-DECK
-D.box("steelpaint", ex, ex+.05, -T, L+T, -.065, -.022); D.box("steelpaint", ex, ex+.05, -T, L+T, -.20, -.15)
+D.box("steelpaint", ex, ex+.05, -T, L+T, -.047, -.022); D.box("steelpaint", ex, ex+.05, -T, L+T, -.21, -.11)
 y = -T+.02
 while y < L+T:
-    D.box("steelpaint", ex+.005, ex+.6, y, y+.045, -.15, -.065); y += .40
-for y in (-T, L+T-.05): D.box("steelpaint", ex, -T, y, y+.05, -.20, -.022)
-POSTS = (-.04, 2.4, 4.8, 7.2, L+.04)
+    D.box("steelpaint", ex+.005, ex+.6, y, y+.045, -.11, -.047); y += .455
+for y in (-T, L+T-.05): D.box("steelpaint", ex, -T, y, y+.05, -.21, -.022)
+POSTS = (-.04, 3.2, 6.4, L+.04)                             # four, evenly spaced, as in the site photos
 for y in POSTS:
     x = ex+.06
     D.box("steelpaint", x-.06, x+.06, y-.06, y+.06, GND+.12, under(x+.06), "nsew")
@@ -246,14 +246,14 @@ for a, b in ((-T, DOOR[0]), (DOOR[1], L+T)):
     E.box("baseboard_out", -T-.014, -T, a, b, 0, .08, "tnse")
 
 # ---------------------------------------------------------------- deck lights
-DECK_LED = (3.6, 8.4)                        # slim battens under the middle purlin, clear of the rafters
+DECK_LED = (2.55, 7.05)                        # slim battens under the middle purlin, clear of the rafters
 LED_X = -.95; LED_Z = under(LED_X)+.10
 for y in DECK_LED:
     D.box("white", LED_X-.022, LED_X+.022, y-.30, y+.30, LED_Z-.028, LED_Z, "tnsew")
     X.box("tube", LED_X-.018, LED_X+.018, y-.29, y+.29, LED_Z-.040, LED_Z-.028)
 
 # solar strip under the deck's edge, all three open sides
-EDGE = [((ex+.012, -T+.03, -.203), (ex+.012, L+T-.03, -.203)), ((ex+.05, -T+.025, -.203), (-T-.02, -T+.025, -.203)), ((ex+.05, L+T-.025, -.203), (-T-.02, L+T-.025, -.203))]
+EDGE = [((ex+.012, -T+.03, -.213), (ex+.012, L+T-.03, -.213)), ((ex+.05, -T+.025, -.213), (-T-.02, -T+.025, -.213)), ((ex+.05, L+T-.025, -.213), (-T-.02, L+T-.025, -.213))]
 for a, b in EDGE: X.beam("strip", a, b, .010, .004)
 
 # ---------------------------------------------------------------- pendants

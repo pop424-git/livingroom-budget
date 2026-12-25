@@ -186,7 +186,7 @@ parts.push(
   parts.push(text(-160, up(236), "โคมกล่องไม้ใต้แป ~2.70", { size: 12, weight: 600, anchor: "start", fill: lamp }));
   parts.push(text(-160, up(221), `ส่องลงตรง · ขอบกล่องบีบแสง ±${deg25}°`, { size: 12, anchor: "start", fill: lamp }));
 
-  // Wire inside the rafter at the middle post, up to the wall, down to the switch.
+  // Wire inside the rafter, up to the wall, down to the switch.
   parts.push(
     `<path d="M${sx} ${sy} L-6 ${up(roofAt(-6) - 8)} L6 ${up(roofAt(-6) - 8)} V${up(126)}" fill="none" stroke="${lamp}" stroke-width="1.4" stroke-dasharray="6 4"/>`
   );
@@ -240,7 +240,7 @@ parts.push(dimH(W, W + EAVE_R, dy, "1.00"));
 
 const notes = [
   ["ไฟระเบียง 2700K · สวิตช์ 2 ทาง S2 ในห้อง + S4 นอกผนัง เปิด/ปิดพร้อมกัน: โคมกล่องไม้ 2 ดวงใต้แป", ink],
-  ["ก่อนมุงหลังคา: ① เจาะรูร้อยสายจากจันทันแนวเสากลางเข้าแปที่ห่างผนัง 1.00 (ทะลุรอยต่อแป-จันทัน) และจุดลงผนัง ใส่ยางกันบาด", red],
+  ["ก่อนมุงหลังคา: ① เจาะรูร้อยสายจากจันทันเข้าแปที่ห่างผนัง 1.00 (ทะลุรอยต่อแป-จันทัน) และจุดลงผนัง ใส่ยางกันบาด", red],
   ["ร้อยลวดนำสายทิ้งไว้  ② ทาสี zinc กันสนิมทุกจุดที่เจาะ", red],
   ["โคมกล่องไม้ราง U 12×16 ยาว ~130 ส่องลงตรง · LED batten 120 ซม. 220V ไม่ต้องมี driver · ห่างปลายเดคข้างละ 2.40 · ป้อนไฟกลาง เดินสายเลียบแปไปทั้งสองดวง", ink],
   [`ฝ้าในห้อง: ยิปซัมกันชื้น 9 มม. แขวนขนานใต้จันทัน ${CEILING.drop} ซม. ${m(CEILING.hi)} (ผนังประตู) → ${m(CEILING.lo)} (ผนังโซฟา) ชนผนังยาว · รางไฟหลืบยื่น ${CEILING.cove.out} ห้อยใต้ฝ้าขนานฝ้าตามผนังยาว LED COB แปะผนังในรางส่องขึ้นฝ้า · ห้องน้ำฝ้าเรียบ 2.30`, ink],

@@ -27,7 +27,7 @@ parts.push(text(-100, -354, "ซ้าย = ทิศใต้ (ครัว) ·
 
 const rect = (x, h0, w, h, attrs) => `<rect x="${x}" y="${up(h0 + h)}" width="${w}" height="${h}" ${attrs}/>`;
 const label = (x, h, lines, { anchor = "start", fill = pw } = {}) =>
-  lines.map((t, i) => text(x, up(h) + 4 + i * 15, t, { size: 12.5, weight: i ? 400 : 600, anchor, fill: i ? ink : fill })).join("");
+  lines.map((t, i) => text(x, up(h) + 4 + i * 15, t, { size: 12.5, weight: i ? 400 : 600, anchor, fill: i ? ink : fill })).join("").replaceAll("<text ", `<text paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round" `); // the halo keeps the dashed posts out of the words
 
 // Roof underside and the wall up to it.
 parts.push(rect(0, 0, L, 300, `fill="#ffffff" stroke="${ink}" stroke-width="1.6"`));
@@ -55,8 +55,8 @@ parts.push(text(L + 30, up(-56), "บันไดลอย 3 ขั้น", { si
 
 
 // Deck-edge posts, 200 in front of the wall, faint.
-for (const x of [0, 240, 480, 720, L - 12]) parts.push(rect(x, 0, 12, 300, `fill="none" stroke="${faint}" stroke-width="1.2" stroke-dasharray="6 4"`));
-parts.push(text(18, up(160), "เสาขอบเดค", { size: 10, fill: soft, anchor: "start" }), text(18, up(147), "(อยู่หน้าผนัง 200)", { size: 10, fill: soft, anchor: "start" }));
+for (const x of [0, 314, 634, L - 12]) parts.push(rect(x, 0, 12, 300, `fill="none" stroke="${faint}" stroke-width="1.2" stroke-dasharray="6 4"`));
+parts.push(text(18, up(160), "เสาขอบเดค 4 ต้น ห่าง 320", { size: 10, fill: soft, anchor: "start" }), text(18, up(147), "(อยู่หน้าผนัง 200)", { size: 10, fill: soft, anchor: "start" }));
 
 // Sliding door 340–620, 200 high, four panels.
 parts.push(rect(340, 0, 280, 200, `fill="#eef3f4" stroke="${ink}" stroke-width="1.6"`));
@@ -87,7 +87,7 @@ parts.push(label(668, 104, ["P6 ปลั๊กคู่ ใต้ S4", "สู�
 // P7 left of the door, low, in a weatherproof box with a hinged lid that
 // closes over the plug even while something is plugged in.
 parts.push(big(310, up(40), 1.6, rect(304, 36, 12, 8, `rx="1.5" fill="${pwFill}" stroke="${pw}" stroke-width="1.1"`) + rect(301, 32, 18, 16, `rx="2" fill="none" stroke="${pw}" stroke-width="0.9"`) + `<line x1="301" y1="${up(48)}" x2="319" y2="${up(48)}" stroke="${pw}" stroke-width="1.6"/>`));
-parts.push(label(330, 72, ["P7 ปลั๊กคู่ ซ้ายประตู", "สูง 40 · กล่องกันน้ำฝาพับ IP55"], { anchor: "end" }));
+parts.push(label(330, 80, ["P7 ปลั๊กคู่ ซ้ายประตู", "สูง 40 · กล่องกันน้ำฝาพับ IP55"], { anchor: "end" }));
 
 // Height scale.
 for (const h of [0, 40, 100, 120, 200, 278]) {
@@ -107,6 +107,6 @@ parts.push(dimH(720, L, 90, "240"));
 
 parts.push(text(-100, 150, "· S4 กับ S2 ในห้องเป็นสวิตช์ 2 ทางธรรมดา โยงสายถึงกัน คุมไฟระเบียงชุดเดียวกัน (โคมกล่องไม้ 2 ดวง) · เน็ตล่มก็กดได้ทั้งสองจุด", { size: 13.5, anchor: "start" }));
 parts.push(text(-100, 174, "· ระเบียงมีชายคา ผนังอยู่ลึก 2.5 ม. ฝนตรงไม่ถึง แต่ฝนสาดแรงหรือฉีดน้ำล้างเดคยังโดนได้ · ใช้ฝาสปริงปิดเอง (IP44) ราคาไม่กี่ร้อย ไม่ต้องใช้กล่องใหญ่", { size: 13.5, anchor: "start" }));
-parts.push(text(-100, 212, "รูปด้านนอก ผนังหน้า ด้านระเบียง · 22 พ.ย. 2026", { size: 16, anchor: "start" }));
+parts.push(text(-100, 212, "รูปด้านนอก ผนังหน้า ด้านระเบียง · ปรับ 25 ธ.ค. 2026", { size: 16, anchor: "start" }));
 
 export const wallDeck = svgDoc({ x: -120, y: -420, w: 1200, h: 660, body: parts.join("\n"), font: FONT });
