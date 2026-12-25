@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=3";
+import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=4";
 
 const $ = (s) => document.querySelector(s);
 const VER = new URL(import.meta.url).search; // same version on every file, so old copies are never mixed in
@@ -158,7 +158,7 @@ function build(meta, bin) {
     else {
       const indoor = p.group === "int" || p.group === "vin" || p.group === "pvin";
       mat = new THREE.MeshStandardMaterial({ color: d.color, roughness: d.rough, metalness: d.metal || 0, side: d.double ? THREE.DoubleSide : THREE.FrontSide });
-      const at = (t) => { if (d.scale !== 1) { t = t.clone(); t.repeat.setScalar(1 / d.scale); texClones.push(t); } return t; };
+      const at = (t) => { if (d.scale !== 1) { t = t.clone(); const [su, sv] = [d.scale].flat().concat(d.scale); t.repeat.set(1 / su, 1 / sv); texClones.push(t); } return t; };
       if (d.map) mat.map = at(tex(d.map, true));
       if (d.nor) { mat.normalMap = at(tex(d.nor, false)); mat.normalScale.setScalar(d.nscale ?? 1); }
       if (d.cut) mat.alphaTest = 0.45;
@@ -344,7 +344,7 @@ function wantExposure() {
   const lit = 0.05 * d + LAMP * (0.31 * l[0] + 0.45 * l[1]) + 0.0006, outLit = 0.85 * d + LAMP * 0.05 * l[2] + 0.0016;
   const edge = inRoom(me.x, me.y) ? Math.min(1, 0.55 + Math.max(0, me.x) * 0.45) : 0;
   const bath = me.x > 1.95 && me.y < 1.6 ? 1 + 0.9 * d : 1;
-  const a = Math.min(26, (0.32 + 0.12 * d) * bath / Math.pow(lit, 0.78)), b = Math.min(26, 0.72 / Math.pow(outLit, 0.72));
+  const a = Math.min(26, (0.32 + 0.21 * d) * bath / Math.pow(lit, 0.78)), b = Math.min(26, 0.72 / Math.pow(outLit, 0.72));
   return Math.exp(Math.log(a) * edge + Math.log(b) * (1 - edge));
 }
 let last = performance.now(), retakeAt = 0, slow = 0, frames = 0;

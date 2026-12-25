@@ -38,3 +38,20 @@ h = -np.clip(1-edge/.006, 0, 1)*3
 g = (np.roll(h, -1)-np.roll(h, 1))/2
 nrm = np.stack([np.zeros(N), -g, np.ones(N)], -1); nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
 Image.fromarray(np.broadcast_to(((nrm*.5+.5)*255).astype(np.uint8)[::-1, None], (N, N, 3)).copy()).save(os.path.join(T, "deckboard_nor.jpg"), quality=95)
+
+# Small drawn patterns: mats, the perforated bin (one picture round the whole side) and the brushed front of the air conditioner.
+def put(name, a): Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(T, name+"_diff.jpg"), quality=92)
+n = 256; y, x = np.mgrid[0:n, 0:n]/n*8                      # 1 cm loops, every other row shifted
+r = np.hypot((x+.5*(y.astype(int) % 2)) % 1-.5, y % 1-.5)[..., None]
+put("matgold", np.where(r < .2, (44, 36, 26), np.array((196, 160, 104))*(1.12-.45*r))+rng.normal(0, 7, (n, n, 1)))
+y, x = np.mgrid[0:n, 0:n]; f = (y/n*4) % 1                 # 3 cm ribs
+put("matrib", np.where(((f < .10) | ((f > .5) & (f < .54)))[..., None], (38, 28, 25), (92, 74, 67))+rng.normal(0, 13, (n, n, 1)))
+W_, H_ = 2048, 672; y, x = np.mgrid[0:H_, 0:W_].astype(float)   # 0.95 m round, 0.31 m high
+u, v = x/W_*108, (H_-y)/H_*41
+r = np.hypot((u+.5*(v.astype(int) % 2)) % 1-.5, v % 1-.5); hole = np.clip((.31-r)/.07, 0, 1)*((v > 2) & (v < 35))
+put("perf", np.array((226, 214, 192))-hole[..., None]*np.array((120, 118, 112)))
+put("brushed", np.broadcast_to(np.repeat(243+rng.normal(0, 4.5, 256), 2)[None, :, None], (512, 512, 3)))
+# one plank without its joints, mirrored so that it tiles: tops and cabinet sides
+a = np.asarray(Image.open(os.path.join(T, "laminate_floor_02_diff.jpg")).convert("RGB")).astype(np.float32); n = len(a)
+a = a[int(.202*n):int(.302*n), int(.02*n):int(.87*n)]; a = (a-a.reshape(-1, 3).mean(0))*.8+np.array((210, 168, 116))
+a = np.concatenate([a, a[:, ::-1]], 1); put("board", np.concatenate([a, a[::-1]], 0))

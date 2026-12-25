@@ -90,6 +90,15 @@ for name in ("int", "ext", "gnd")+VN+("clear",):
         pick = heal(name, co[lv], no) if name in ("vin", "vout", "vroof") else slice(None)
         extra["day"] = pad(q(load("day", name)[pick], vday))
         extra["lamp"] = pad(np.stack([q(lum(load(st, name))[pick], m) for st, m in zip(STATES[1:], vl)], -1))
+    if name == "vin":                                   # furniture frames sit so close to their cushions that some corners bake black
+        soft = {i for i, m in enumerate(me.materials) if m.name in ("birch", "sofa", "poang", "honey", "beige")}
+        lm = np.empty(nl, np.int32)
+        for q_ in me.polygons: lm[q_.loop_start:q_.loop_start+q_.loop_total] = q_.material_index
+        cell = np.round(pos/.7).astype(np.int64); cid = cell[:, 0]*10007+cell[:, 2]
+        for i in soft:
+            for c_ in np.unique(cid[lm == i]):
+                k_ = np.flatnonzero((lm == i) & (cid == c_))
+                for e in extra: extra[e][k_] = np.maximum(extra[e][k_], (np.median(extra[e][k_], 0)*.62).astype(np.uint16))
     n8 = np.concatenate([(np.clip(nor, -1, 1)*127).round().astype(np.int8), np.zeros((nl, 1), np.int8)], 1)
     base = lambda m: m.name if m.name in MATS else m.name.split(".")[0]
     kinds = {}

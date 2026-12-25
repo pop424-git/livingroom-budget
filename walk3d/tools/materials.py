@@ -7,7 +7,7 @@ def tex(name, scale, src=None, **k):
 
 MATS = {
     # room
-    "spc":        tex("oakfloor", 2.0, "laminate_floor_02", color="#ffffff", rough=.75, nscale=.5),
+    "spc":        tex("oakfloor", (1.24, 1.456), "laminate_floor_02", color="#ffffff", rough=.75, nscale=.5),
     "wall_in":    dict(color="#efe4c4", rough=.85, nor=T+"white_plaster_02_nor.jpg", scale=2.0, nscale=.12),
     "ceiling":    dict(color="#f3ecd8", rough=.95),
     "skirting":   dict(color="#efe8d6", rough=.5),
@@ -39,7 +39,17 @@ MATS = {
     "baseboard_out": tex("teak", 1.0, "laminate_floor_03", color="#7c443c", rough=.15, nscale=.1),
     "curtain":    dict(color="#e9dfca", rough=.95, nor=T+"rough_linen_nor.jpg", scale=.4, nscale=.5, double=True),
     "blind":      tex("oaklight", 1.4, "laminate_floor_02", color="#f3d6b0", rough=.6, nscale=.1),
+    "board":      dict(map=T+"board_diff.jpg", color="#ffffff", rough=.5, scale=(3.4, .44)),
+    "venetian":   dict(color="#dcb073", rough=.5),
+    "tape":       dict(color="#c99c62", rough=.95),
+    "brushed":    dict(map=T+"brushed_diff.jpg", color="#ffffff", rough=.4, scale=1),
+    "perf":       dict(map=T+"perf_diff.jpg", color="#ffffff", rough=.6, scale=1),
+    "taupe":      dict(color="#a8988a", rough=.6, double=True),
     # outside
+    "rubber":     dict(color="#1c1c1d", rough=.8),
+    "matgold":    dict(map=T+"matgold_diff.jpg", color="#ffffff", rough=.95, scale=.08),
+    "matrib":     dict(map=T+"matrib_diff.jpg", color="#ffffff", rough=1, scale=.12),
+    "bronze":     dict(color="#8f8468", rough=.5),
     "wall_out":   dict(color="#cfb988", rough=.6, nor=T+"white_plaster_02_nor.jpg", scale=2.0, nscale=.15),
     "steelpaint": dict(color="#ad672f", rough=.32),
     "deck":       dict(map=T+"deckboard_diff.jpg", nor=T+"deckboard_nor.jpg", color="#ffffff", rough=.32, scale=2.0, nscale=.8),
