@@ -93,7 +93,7 @@ C.box("trim", 2.9, W, BY-.012, BY, 1.19, 1.215)
 # skirting: pale wood inside, the west one stops where the slats begin
 for a, b in ((0.0, DOOR[0]), (DOOR[1], L)):
     I.box("baseboard", 0, .012, a, b, 0, .08, "tw")
-I.box("baseboard", W-.012, W, BY+T, L-3.2, 0, .08, "te")
+I.box("baseboard", W-.012, W, BY+T, L-3.04, 0, .08, "te")
 I.box("baseboard", 0, W, L-.012, L, 0, .08, "ts")
 I.box("baseboard", 2.92, W, BY+T, BY+T+.012, 0, .08, "tn")
 
@@ -117,7 +117,7 @@ def cove(side, y0, y1, out=.15, lip=.10, gap=.10, bd=.009):
 
 LED_E = cove("door", 0, L)[0]
 LED_W, SLAT_TOP = cove("sofa", BY+T, L)
-SLAT_Y = L-3.2
+SLAT_Y = L-3.04         # 19 panels of 16 cm
 # bathroom: a flat trough on the south wall over the vent
 I.box("ceiling", BX, W, 0, .15, 2.09, 2.10, "bt"); I.box("ceiling", BX, W, .14, .15, 2.10, 2.19, "nst")
 X.box("strip", BX+.05, W-.05, 0, .004, 2.12, 2.13)
@@ -388,9 +388,16 @@ C.box("steel", 3.93, 3.985, .28, .31, .60, .70); tube("steel", [(3.95, .295, .60
 C.box("steel", 3.80, 3.90, .10, .20, .001, .004)
 
 # ---------------------------------------------------------------- living end
-# TV, 65", on the door wall, and the cabinet under it
-I.box("black", .035, .075, 7.375, 8.825, .75, 1.58, "tbnse"); I.box("screen", .035, .076, 7.382, 8.818, .757, 1.573, "w")
-C.box("black", 0, .035, 7.95, 8.25, 1.05, 1.30)
+# TV, Xiaomi A Pro 55 (122.6 x 71.1), on the door wall in front of the slats, and the cabinet under it
+I.box("black", .065, .105, 7.487, 8.713, .75, 1.461, "tbnse"); I.box("screen", .065, .106, 7.493, 8.707, .756, 1.455, "w")
+C.box("black", 0, .065, 7.95, 8.25, 1.05, 1.30)
+# slats behind the TV: the 87 cm offcuts of the sofa wall, 11 panels of 16 cm in two rows, standing on the cabinet
+I.box("slatbase", 0, .006, 7.22, 8.98, .312, 2.052, "w")
+for row in range(2):
+    for i in range(44):
+        for k in range(4):
+            z0 = .312+.87*row+.2171*k
+            C.box("slat", .006, .028, 7.229+i*.04, 7.251+i*.04, z0, z0+.2171, "wns"+("t" if k == 3 else ""), (0, 0, 1))
 I.box("board", .05, .32, 7.20, 9.00, 0, .05, "nsew", (0, 1, 0)); I.box("board", .02, .365, 7.10, 9.10, .05, .285, "bnsew")
 I.box("board", .02, .387, 7.10, 9.10, .287, .31, "tbnsew", (0, 1, 0))
 for i in range(4): I.box("white", .365, .383, 7.102+i*.4995, 7.102+i*.4995+.4965, .054, .283)
@@ -413,7 +420,7 @@ def digit(x, segs):                                      # seven-segment figures
             q = {"tl": (0, 1), "tr": (w_, 1), "bl": (0, 0), "br": (w_, 0)}[k]
             C.box("white", x-q[0]-.001, x-q[0]+.001, y-.0004, y, 2.351+q[1]*h_, 2.351+(q[1]+1)*h_, "s")
 digit(1.544, ("t", "tr", "m", "bl", "b")); digit(1.526, ("t", "tl", "m", "bl", "br", "b"))
-# slatted panel behind the sofa, 3.2 m from the north-west corner
+# slatted panel behind the sofa, 3.04 m from the north-west corner
 I.box("slatbase", W-.006, W, SLAT_Y, L, 0, SLAT_TOP, "e")
 y = SLAT_Y+.006
 while y < L-.024:

@@ -9,3 +9,4 @@ The living room as a place you can walk through in a browser, day and night.
 `tools/build.py` holds the house; sizes come from `../drawings/`. `web/walk.js` holds what blocks you and where the floor is: change both when something moves.
 Models, textures and skies are from Poly Haven (CC0). 
 `python tools/publish.py` writes the small copy the website serves, `../public/walk/`; that one is in the repo.
+`python tools/patch_tv_slats.py` put the TV-wall slats and the 55" TV into the published copy without a new bake, borrowing the light of the bare wall. A full rebuild replaces it.
