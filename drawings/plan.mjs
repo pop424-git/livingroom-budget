@@ -379,7 +379,7 @@ parts.push(text(341, 798, "โซฟา", { size: 13 }));
 parts.push(text(341, 815, "280", { size: 11, fill: soft }));
 parts.push(text(315, 890, "เชส", { size: 11, fill: soft }));
 parts.push(`<rect x="2" y="720" width="40" height="180" rx="2" ${fx}/>`);
-parts.push(`<line x1="40" y1="745" x2="40" y2="875" stroke="${ink}" stroke-width="3"/>`);
+parts.push(`<line x1="40" y1="748.7" x2="40" y2="871.3" stroke="${ink}" stroke-width="3"/>`);
 parts.push(text(21, 815, "ทีวี", { size: 12 }));
 
 parts.push(text(170, 648, "ห้องนั่งเล่น", { size: 19, weight: 600 }));
