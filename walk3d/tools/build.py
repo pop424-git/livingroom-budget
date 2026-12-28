@@ -93,7 +93,7 @@ C.box("trim", 2.9, W, BY-.012, BY, 1.19, 1.215)
 # skirting: pale wood inside, the west one stops where the slats begin
 for a, b in ((0.0, DOOR[0]), (DOOR[1], L)):
     I.box("baseboard", 0, .012, a, b, 0, .08, "tw")
-I.box("baseboard", W-.012, W, BY+T, L-3.2, 0, .08, "te")
+I.box("baseboard", W-.012, W, BY+T, L-3.04, 0, .08, "te")
 I.box("baseboard", 0, W, L-.012, L, 0, .08, "ts")
 I.box("baseboard", 2.92, W, BY+T, BY+T+.012, 0, .08, "tn")
 
@@ -117,7 +117,7 @@ def cove(side, y0, y1, out=.15, lip=.10, gap=.10, bd=.009):
 
 LED_E = cove("door", 0, L)[0]
 LED_W, SLAT_TOP = cove("sofa", BY+T, L)
-SLAT_Y = L-3.2
+SLAT_Y = L-3.04         # 19 panels of 16 cm
 # bathroom: a flat trough on the south wall over the vent
 I.box("ceiling", BX, W, 0, .15, 2.09, 2.10, "bt"); I.box("ceiling", BX, W, .14, .15, 2.10, 2.19, "nst")
 X.box("strip", BX+.05, W-.05, 0, .004, 2.12, 2.13)
@@ -436,7 +436,7 @@ def digit(x, segs):                                      # seven-segment figures
             q = {"tl": (0, 1), "tr": (w_, 1), "bl": (0, 0), "br": (w_, 0)}[k]
             C.box("white", x-q[0]-.001, x-q[0]+.001, y-.0004, y, 2.351+q[1]*h_, 2.351+(q[1]+1)*h_, "s")
 digit(1.544, ("t", "tr", "m", "bl", "b")); digit(1.526, ("t", "tl", "m", "bl", "br", "b"))
-# slatted panel behind the sofa, 3.2 m from the north-west corner
+# slatted panel behind the sofa, 3.04 m from the north-west corner
 I.box("slatbase", W-.006, W, SLAT_Y, L, 0, SLAT_TOP, "e")
 y = SLAT_Y+.006
 while y < L-.024:

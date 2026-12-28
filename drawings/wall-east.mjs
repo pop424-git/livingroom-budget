@@ -59,10 +59,10 @@ parts.push(text(X(30), up(50), "ตู้เย็น 97", { size: 12, fill: sof
 parts.push(`<rect x="${X(52)}" y="${up(125)}" width="40" height="28" fill="none" stroke="${faint}" stroke-width="1.4" stroke-dasharray="3 3"/>`);
 parts.push(text(X(32), up(108), "ไมโครเวฟ?", { size: 10, fill: soft }));
 
-// TV on its bracket: plan 720–900, so 60–240 here. 65" ≈ 145 × 83, bottom at 75.
-const tv = { x: 150 - 72.5, w: 145, b: 75, h: 83 };
+// TV on its bracket, centred on plan 810, so 150 here. Xiaomi TV A Pro 55 2026: 122.6 × 71.1, bottom at 75.
+const tv = { x: 150 - 61.3, w: 122.6, b: 75, h: 71.1 };
 parts.push(`<rect x="${tv.x}" y="${up(tv.b + tv.h)}" width="${tv.w}" height="${tv.h}" rx="2" fill="#2f2e2b" fill-opacity="0.12" stroke="${ink}" stroke-width="1.6"/>`);
-parts.push(text(150, up(146), "ทีวีแขวน", { size: 13, fill: soft }));
+parts.push(text(150, up(133), "ทีวีแขวน 55 นิ้ว", { size: 10.5, fill: soft }));
 // Bracket, dashed behind the screen.
 parts.push(`<rect x="120" y="${up(130)}" width="60" height="30" fill="none" stroke="${soft}" stroke-width="1.2" stroke-dasharray="4 3"/>`);
 parts.push(text(150, up(130) + 13, "ขาแขวน", { size: 10, fill: soft }));
@@ -124,9 +124,9 @@ for (const h of [40, 95, 120, 200, CEIL]) {
 parts.push(`<line x1="-20" y1="0" x2="-20" y2="${up(CEIL)}" stroke="${ink}" stroke-width="0.8"/>`);
 
 // Horizontal positions.
-parts.push(dimH(0, 60, 40, "60"));
-parts.push(dimH(60, 240, 40, "ทีวี 180"));
-parts.push(dimH(240, sx, 40, "70"));
+parts.push(dimH(0, tv.x, 40, "89"));
+parts.push(dimH(tv.x, tv.x + tv.w, 40, "ทีวี 123"));
+parts.push(dimH(tv.x + tv.w, sx, 40, "98"));
 parts.push(dimH(sx, d0, 40, "30"));
 parts.push(dimH(d0, d1, 40, "280"));
 parts.push(dimH(d1, L, 40, "340"));
