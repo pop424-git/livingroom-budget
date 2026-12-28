@@ -345,7 +345,7 @@ SW = 6.50                                                # one line for S1, S2, 
 plate("x", 0, SW, 1.245, 1, gangs=3); plate("x", 0, SW, 1.155, 1)                       # S1 over S2
 plate("y", BY+T, 3.08, 1.20, 1, gangs=2)                                                # S3
 plate("x", -T, SW, 1.20, -1, cover=True, g=D)                                           # S4
-plate("x", 0, 8.00, .95, 1, "outlet"); plate("x", 0, SW, .40, 1, "outlet")              # P1 behind the TV, P2
+plate("x", 0, 8.00, 1.10, 1, "outlet"); plate("x", 0, SW, .40, 1, "outlet")              # P1 behind the TV, P2
 plate("y", 0, .57, 1.16, 1, "outlet", upright=True)                                     # P3
 plate("x", W, 3.73, .60, -1, "outlet"); plate("x", W, 6.17, .50, -1, "outlet")          # P4, P5 (clear of the 40 cm side table)
 plate("x", -T, SW, 1.00, -1, "outlet", cover=True, g=D)                                 # P6, straight under S4
@@ -394,27 +394,33 @@ C.box("steel", 3.80, 3.90, .10, .20, .001, .004)
 TVY, TVZ, TVW, TVH = 8.10, 1.345, 1.23, .71               # lower edge at 99 cm, measured from a photo
 I.box("black", .035, .075, TVY-TVW/2, TVY+TVW/2, TVZ-TVH/2, TVZ+TVH/2, "tbnse"); I.box("screen", .035, .076, TVY-TVW/2+.007, TVY+TVW/2-.007, TVZ-TVH/2+.007, TVZ+TVH/2-.007, "w")
 TS0, TSB, TST, TR = DOOR[1]+.012, TVZ-.52, TVZ+.52, .012       # TR: width of the edge trim, outside the slats
-HY0, HY1, HZ0, HZ1 = SW-.075, SW+.075, 1.104, 1.296           # opening round S1 and S2, trimmed the same way
-OY0, OY1, OZ0, OZ1 = HY0-TR, HY1+TR, HZ0-TR, HZ1+TR
-for a, b, c, d in ((TS0, OY0, TSB, TST), (OY1, L, TSB, TST), (OY0, OY1, TSB, OZ0), (OY0, OY1, OZ1, TST)):
-    I.box("slatbase", 0, .006, a, b, c, d, "w")
+# opening round S1 and S2, trimmed the same way; P1 is out of sight behind the screen
+HOLES = [(SW-.075, SW+.075, 1.104, 1.296)]
+y = TS0
+for h0, h1, z0, z1 in HOLES:
+    for a, b, c, d in ((y, h0-TR, TSB, TST), (h0-TR, h1+TR, TSB, z0-TR), (h0-TR, h1+TR, z1+TR, TST)): I.box("slatbase", 0, .006, a, b, c, d, "w")
+    y = h1+TR
+I.box("slatbase", 0, .006, y, L, TSB, TST, "w")
 def strip_(a, b, c, d, dep0, dep1):                      # one upright slat, in short lengths so that it takes the light
     n = max(1, math.ceil((d-c)/.27-1e-6))
     for i in range(n): C.box("slat", dep0, dep1, a, b, c+(d-c)*i/n, c+(d-c)*(i+1)/n, "wns", (0, 0, 1))
 y = TS0+.006
 while y < L-.024:
     y0, y1 = y, y+.022
-    if y1 <= OY0 or y0 >= OY1: strip_(y0, y1, TSB, TST, .006, .028)
+    hole = next((h for h in HOLES if y1 > h[0]-TR and y0 < h[1]+TR), None)
+    if not hole: strip_(y0, y1, TSB, TST, .006, .028)
     else:
-        strip_(y0, y1, TSB, OZ0, .006, .028); strip_(y0, y1, OZ1, TST, .006, .028)
-        for a, b in ((y0, OY0), (OY1, y1)):
-            if b-a > .004: strip_(a, b, OZ0, OZ1, .006, .028)
+        h0, h1, z0, z1 = hole[0]-TR, hole[1]+TR, hole[2]-TR, hole[3]+TR
+        strip_(y0, y1, TSB, z0, .006, .028); strip_(y0, y1, z1, TST, .006, .028)
+        for a, b in ((y0, h0), (h1, y1)):
+            if b-a > .004: strip_(a, b, z0, z1, .006, .028)
     y += .040
 def rail(a, b, z):                                             # level trim
     n = math.ceil((b-a)/.28)
     for i in range(n): C.box("slat", 0, .031, a+(b-a)*i/n, a+(b-a)*(i+1)/n, z, z+TR, "wtb"+("s" if i == 0 else "")+("n" if i == n-1 else ""), (0, 1, 0))
 rail(TS0-TR, L, TSB-TR); rail(TS0-TR, L, TST); strip_(TS0-TR, TS0, TSB, TST, 0, .031)
-rail(OY0, OY1, OZ0); rail(OY0, OY1, HZ1); strip_(OY0, HY0, HZ0, HZ1, 0, .031); strip_(HY1, OY1, HZ0, HZ1, 0, .031)
+for h0, h1, z0, z1 in HOLES:
+    rail(h0-TR, h1+TR, z0-TR); rail(h0-TR, h1+TR, z1); strip_(h0-TR, h0, z0, z1, 0, .031); strip_(h1, h1+TR, z0, z1, 0, .031)
 C.box("black", 0, .035, 7.95, 8.25, 1.05, 1.30)
 I.box("board", .05, .32, 7.20, 9.00, 0, .05, "nsew", (0, 1, 0)); I.box("board", .02, .365, 7.10, 9.10, .05, .285, "bnsew")
 I.box("board", .02, .387, 7.10, 9.10, .287, .31, "tbnsew", (0, 1, 0))
