@@ -388,8 +388,31 @@ C.box("steel", 3.93, 3.985, .28, .31, .60, .70); tube("steel", [(3.95, .295, .60
 C.box("steel", 3.80, 3.90, .10, .20, .001, .004)
 
 # ---------------------------------------------------------------- living end
-# TV, 65", on the door wall, and the cabinet under it
-I.box("black", .035, .075, 7.375, 8.825, .75, 1.58, "tbnse"); I.box("screen", .035, .076, 7.382, 8.818, .757, 1.573, "w")
+# TV, 55", on the door wall, over 104 cm slats that run from the corner to the door frame, both on one centre line
+TVY, TVZ, TVW, TVH = 8.10, 1.165, 1.23, .71
+I.box("black", .035, .075, TVY-TVW/2, TVY+TVW/2, TVZ-TVH/2, TVZ+TVH/2, "tbnse"); I.box("screen", .035, .076, TVY-TVW/2+.007, TVY+TVW/2-.007, TVZ-TVH/2+.007, TVZ+TVH/2-.007, "w")
+TS0, TSB, TST, TR = DOOR[1]+.012, TVZ-.52, TVZ+.52, .012       # TR: width of the edge trim, outside the slats
+HY0, HY1, HZ0, HZ1 = SW-.075, SW+.075, 1.104, 1.296           # opening round S1 and S2, trimmed the same way
+OY0, OY1, OZ0, OZ1 = HY0-TR, HY1+TR, HZ0-TR, HZ1+TR
+for a, b, c, d in ((TS0, OY0, TSB, TST), (OY1, L, TSB, TST), (OY0, OY1, TSB, OZ0), (OY0, OY1, OZ1, TST)):
+    I.box("slatbase", 0, .006, a, b, c, d, "w")
+def strip_(a, b, c, d, dep0, dep1):                      # one upright slat, in short lengths so that it takes the light
+    n = max(1, math.ceil((d-c)/.27-1e-6))
+    for i in range(n): C.box("slat", dep0, dep1, a, b, c+(d-c)*i/n, c+(d-c)*(i+1)/n, "wns", (0, 0, 1))
+y = TS0+.006
+while y < L-.024:
+    y0, y1 = y, y+.022
+    if y1 <= OY0 or y0 >= OY1: strip_(y0, y1, TSB, TST, .006, .028)
+    else:
+        strip_(y0, y1, TSB, OZ0, .006, .028); strip_(y0, y1, OZ1, TST, .006, .028)
+        for a, b in ((y0, OY0), (OY1, y1)):
+            if b-a > .004: strip_(a, b, OZ0, OZ1, .006, .028)
+    y += .040
+def rail(a, b, z):                                             # level trim
+    n = math.ceil((b-a)/.28)
+    for i in range(n): C.box("slat", 0, .031, a+(b-a)*i/n, a+(b-a)*(i+1)/n, z, z+TR, "wtb"+("s" if i == 0 else "")+("n" if i == n-1 else ""), (0, 1, 0))
+rail(TS0-TR, L, TSB-TR); rail(TS0-TR, L, TST); strip_(TS0-TR, TS0, TSB, TST, 0, .031)
+rail(OY0, OY1, OZ0); rail(OY0, OY1, HZ1); strip_(OY0, HY0, HZ0, HZ1, 0, .031); strip_(HY1, OY1, HZ0, HZ1, 0, .031)
 C.box("black", 0, .035, 7.95, 8.25, 1.05, 1.30)
 I.box("board", .05, .32, 7.20, 9.00, 0, .05, "nsew", (0, 1, 0)); I.box("board", .02, .365, 7.10, 9.10, .05, .285, "bnsew")
 I.box("board", .02, .387, 7.10, 9.10, .287, .31, "tbnsew", (0, 1, 0))
@@ -555,17 +578,17 @@ def roll(u, v):
     a = u*2*math.pi; return (.74+1.10*v, .06+.03*math.cos(a), 2.06+.03*math.sin(a))
 C.grid("blind", roll, 16, 1); C.box("blind", .75, 1.83, .085, .088, 1.84, 2.06)
 # curtains: sheer by the glass, cream on the room side, on a white double track
-for x in (.05, .125):
-    C.box("white", x-.012, x+.012, 2.94, 6.68, 2.185, 2.21)
-for y in (3.0, 4.8, 6.6):
+for x in (.060, .125):
+    C.box("white", x-.012, x+.012, 3.30, 6.30, 2.185, 2.21)          # 3 m, 10 cm past the door each side
+for y in (3.36, 4.8, 6.24):
     C.box("white", 0, .137, y-.02, y+.02, 2.21, 2.222)
 def drape(g, mat, x, a, b, folds, amp):
     def f(u, v):
         s = u*folds*2*math.pi; sw = .65+.35*v
         return (x+amp*math.sin(s)*sw+.004*math.sin(3*s+v*4), a+(b-a)*(u+.010*math.sin(2*s)), 2.18-v*2.165)
     g.grid(mat, f, folds*12, 8)
-drape(C, "curtain", .125, 2.96, 3.42, 6, .030); drape(C, "curtain", .125, 6.20, 6.66, 6, .030)
-drape(X, "sheer", .05, 2.98, 4.02, 9, .022); drape(X, "sheer", .05, 5.58, 6.62, 9, .022)
+drape(C, "curtain", .125, 3.31, 3.77, 6, .030); drape(C, "curtain", .125, 5.83, 6.29, 6, .030)
+drape(X, "sheer", .060, 3.32, 4.12, 9, .022); drape(X, "sheer", .060, 5.48, 6.28, 9, .022)
 # threshold under the bathroom door
 I.box("frame", 2.05, 2.85, 1.5, 1.6, -.02, .004, "tns")
 C.lathe("honey", 2.7, 3.73, [(0, .75), (.10, .752), (.155, .785), (.165, .815), (.150, .812), (.10, .775), (0, .77)], 32)
