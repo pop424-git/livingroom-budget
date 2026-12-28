@@ -66,3 +66,11 @@ put("brushed", np.broadcast_to(np.repeat(243+rng.normal(0, 4.5, 256), 2)[None, :
 a = np.asarray(Image.open(os.path.join(T, "laminate_floor_02_diff.jpg")).convert("RGB")).astype(np.float32); n = len(a)
 a = a[int(.202*n):int(.302*n), int(.02*n):int(.87*n)]; a = (a-a.reshape(-1, 3).mean(0))*.8+np.array((210, 168, 116))
 a = np.concatenate([a, a[:, ::-1]], 1); put("board", np.concatenate([a, a[::-1]], 0))
+# kitchen mat: soft pads 1.8 x 2.4 cm on a flat weave, 7.2 cm tile
+n = 384; y, x = np.mgrid[0:n, 0:n]/n; u, v = (x*4) % 1-.5, (y*3) % 1-.5
+pad = np.clip((1-(np.abs(u/.43)**3+np.abs(v/.44)**3))*2.2, 0, 1)[..., None]; light = (.86-.30*v-.12*(u*u+v*v))[..., None]
+put("matgrey", (1-pad)*np.array((82, 81, 86))+pad*np.array((146, 143, 145))*light+rng.normal(0, 7, (n, n, 1)))
+# bath mat: rows of small loops, 5 mm apart, 8 cm tile
+row = (x*16).astype(int); u, v = (x*16) % 1-.5, (y*12+.5*(row % 2)) % 1-.5
+r = np.clip(np.hypot(u/.5, v/.62), 0, 1.3)[..., None]
+put("matbeige", np.array((214, 180, 134))*(1.06-.24*r**2)+rng.normal(0, 5, (n, n, 1)))

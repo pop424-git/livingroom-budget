@@ -541,9 +541,10 @@ def bin_(cx, cy, w=.26, h=.31):
 
 
 bin_(3.06, .17); bin_(.16, 6.90)
-# slim pedal bin by the bathroom partition, in front of the sink
-C.cushion("white", 1.692, 1.888, .645, .955, .004, .475, .025); C.cushion("white", 1.688, 1.890, .640, .962, .474, .52, .018, (0, 0, .004), 10)
-C.box("black", 1.735, 1.845, .9555, .9565, .015, .075, "n"); C.cushion("white", 1.745, 1.835, .945, .985, .022, .036, .006)
+# slim pedal bin by the bathroom partition, just past the kitchen mat
+PB = .45
+C.cushion("white", 1.692, 1.888, PB+.645, PB+.955, .004, .475, .025); C.cushion("white", 1.688, 1.890, PB+.640, PB+.962, .474, .52, .018, (0, 0, .004), 10)
+C.box("black", 1.735, 1.845, PB+.9555, PB+.9565, .015, .075, "n"); C.cushion("white", 1.745, 1.835, PB+.945, PB+.985, .022, .036, .006)
 poang(1.72, L-.52, 180)       # in front of the north window
 # dining set in honey wood: splayed end frames on floor rails, padded chairs and bench
 I.box("honey", 1.98, 3.98, 3.23, 4.23, .69, .75)
@@ -600,6 +601,10 @@ drape(X, "sheer", .060, 3.32, 4.12, 9, .022); drape(X, "sheer", .060, 5.48, 6.28
 # threshold under the bathroom door
 I.box("frame", 2.05, 2.85, 1.5, 1.6, -.02, .004, "tns")
 C.lathe("honey", 2.7, 3.73, [(0, .75), (.10, .752), (.155, .785), (.165, .815), (.150, .812), (.10, .775), (0, .77)], 32)
+
+# mats with a sewn hem: 45 x 120 along the counter, end to end; 40 x 60 at the bathroom door and inside the sliding door
+for m, x0, x1, y0, y1 in (("grey", .69, 1.89, .62, 1.07), ("beige", 2.15, 2.75, 1.63, 2.03), ("beige", .05, .45, 4.50, 5.10)):
+    I.box("hem"+m, x0, x1, y0, y1, 0, .008, "tnsew"); I.box("mat"+m, x0+.010, x1-.010, y0+.010, y1-.010, .008, .012, "tnsew")
 
 # ---------------------------------------------------------------- on the deck
 # shoe cabinet under S4 and P6, clear of the door
