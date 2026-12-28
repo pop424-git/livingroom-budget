@@ -55,4 +55,20 @@ export const PLACES = [
   ["หลังบ้าน", 5.7, 12.6, 146, 3, "back"],
 ];
 export const inRoom = (x, y) => x > 0 && x < W && y > 0 && y < L;
+// Seats: name, x, y and height of the eyes, heading. The eyes sit about 0.74 above the cushion, for someone 1.70 tall.
+export const SEATS = [
+  ["นั่งโซฟา", 3.34, 7.255, 1.12, 90], ["นั่งโซฟา", 3.34, 8.185, 1.12, 90], ["นั่งโซฟา", 3.34, 9.115, 1.12, 90, 2.7], // reached from its footstool end
+  ["นั่งอาร์มแชร์", 1.72, 9.3, 1.08, 180], ["นั่งอาร์มแชร์", -0.38, 2.48, 1.08, 85],
+  ...[2.42, 2.98, 3.54].flatMap((x) => [["นั่งเก้าอี้", x, 2.94, 1.22, 0], ["นั่งม้านั่ง", x, 4.5, 1.2, 180]]),
+  ["นั่งม้านั่ง", -0.28, 7.3, 1.15, 90], ["นั่งม้านั่ง", -0.28, 7.8, 1.15, 90],
+];
+/** The closest seat within reach, on the same side of the walls and on the same floor. */
+export function seatNear(p) {
+  let best = null, far = 1.15;
+  if (Math.abs(p.z) < 0.1) for (const s of SEATS) {
+    const d = Math.hypot((s[5] ?? s[1]) - p.x, s[2] - p.y);
+    if (d < far && inRoom(p.x, p.y) === inRoom(s[1], s[2])) { best = s; far = d; }
+  }
+  return best;
+}
 export { GND };

@@ -1,5 +1,5 @@
 // Can you walk from the drive to every place, only by taking real steps? node tools/walk_test.mjs
-import { step, floorAt, PLACES } from "../web/walk.js";
+import { step, floorAt, PLACES, SEATS, seatNear } from "../web/walk.js";
 const G = 0.1, key = (x, y) => `${Math.round(x / G)},${Math.round(y / G)}`;
 const start = { x: -5.6, y: 12.4, z: floorAt(-5.6, 12.4) }, seen = new Map([[key(start.x, start.y), start]]), queue = [start];
 while (queue.length) {
@@ -13,6 +13,8 @@ while (queue.length) {
 let bad = 0;
 const check = (name, ok) => { console.log(ok ? "ok  " : "FAIL", name); bad += !ok; };
 for (const [n, x, y] of PLACES) check(n, [...seen.values()].some((p) => Math.hypot(p.x - x, p.y - y) < 0.15));
+const offered = new Set([...seen.values()].map(seatNear));
+for (const s of SEATS) check(`seat offered: ${s[1]}, ${s[2]}`, offered.has(s));
 const at = (x, y) => [...seen.values()].some((p) => Math.hypot(p.x - x, p.y - y) < 0.15);
 check("by the toilet", at(2.9, 1.0)); check("kitchen counter", at(1.2, 0.95)); check("between sofa and TV", at(1.6, 7.6));
 check("not inside a wall", !at(-0.05, 1.5)); check("not through the west wall", !at(4.05, 5)); check("not on the dining table", !at(3, 3.7)); check("not on the sofa", !at(3.6, 7.5));

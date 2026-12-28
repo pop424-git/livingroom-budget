@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=14";
+import { step, floorAt, inRoom, PLACES, GND, seatNear } from "./walk.js?v=15";
 
 const $ = (s) => document.querySelector(s);
 const VER = new URL(import.meta.url).search; // same version on every file, so old copies are never mixed in
@@ -284,15 +284,37 @@ const mirror = new Reflector(new THREE.PlaneGeometry(0.64, 0.49), { textureWidth
 mirror.position.set(-2.47, 1.575, -0.029); mirror.rotation.y = Math.PI; mirror.visible = false; scene.add(mirror);
 
 // ---- moving about
-const me = { x: -1.55, y: 9, z: 0, yaw: 0, pitch: 0, eye: 1.58 };
+const EYE = 1.58; // someone about 1.70 tall
+const me = { x: -1.55, y: 9, z: 0, yaw: 0, pitch: 0, eye: EYE };
 function go(place) {
   const [, x, y, h, p] = place;
   Object.assign(me, { x, y, z: floorAt(x, y), yaw: -THREE.MathUtils.degToRad(h), pitch: THREE.MathUtils.degToRad(p) });
-  me.eye = me.z + 1.58;
+  me.eye = me.z + EYE; seat = shift = null;
+}
+// Sitting: the camera eases to the seat; walking, or the button again, gets you up where you stood.
+let seat = null, shift = null, stood = null, rested = false;
+function sit(s) {
+  if (shift || seat || !s) return;
+  const turn = -THREE.MathUtils.degToRad(s[4]) - me.yaw;
+  stood = { x: me.x, y: me.y }; seat = s; rested = false;
+  shift = { t: 0, from: { ...me }, to: { x: s[1], y: s[2], eye: me.z + s[3], yaw: me.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)), pitch: -0.05 } };
+}
+function rise() {
+  if (shift || !seat) return;
+  seat = null; shift = { t: 0, from: { ...me }, to: { ...stood, eye: me.z + EYE } };
+}
+const sitButton = $("#sit"); let offer = null;
+const toggleSeat = () => (seat ? rise() : sit(offer));
+sitButton.addEventListener("click", () => { toggleSeat(); hideHint(); sitButton.blur(); });
+function showSeat() {
+  offer = seat || shift ? null : seatNear(me);
+  const text = shift ? "" : seat ? "ลุก" : offer ? offer[0] : "", label = text && text + (touch ? "" : " (E)");
+  if (label && sitButton.textContent !== label) sitButton.textContent = label;
+  if (sitButton.hidden === !!label) sitButton.hidden = !label;
 }
 const keys = new Set();
 const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], KeyD: [1, 0], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-addEventListener("keydown", (e) => { if (e.code in MOVE || e.code.startsWith("Shift")) { keys.add(e.code); if (e.code.startsWith("Arrow")) e.preventDefault(); hideHint(); } if (e.code === "KeyN" && !e.repeat) setTime(state.goal.day ? "night" : "day"); });
+addEventListener("keydown", (e) => { if (e.code in MOVE || e.code.startsWith("Shift")) { keys.add(e.code); if (e.code.startsWith("Arrow")) e.preventDefault(); hideHint(); } if (e.code === "KeyE" && !e.repeat) { toggleSeat(); hideHint(); } if (e.code === "KeyN" && !e.repeat) setTime(state.goal.day ? "night" : "day"); });
 addEventListener("keyup", (e) => keys.delete(e.code)); addEventListener("blur", () => keys.clear());
 
 // Two fingers pinch the view wider or closer. A finger that has only just landed on the walking side counts as half of a pinch.
@@ -332,7 +354,7 @@ const upright = () => innerWidth < innerHeight;
 let tip = false; if (touch && upright()) { try { tip = !localStorage.getItem("walk-tip"); localStorage.setItem("walk-tip", "1"); } catch { tip = true; } } // only on the first visit
 const touchHint = () => "นิ้วซ้ายเดิน · นิ้วขวาหันมอง · จีบซูม" + (tip && upright() ? "\nหมุนจอแนวนอน เห็นกว้างขึ้น" : "");
 if (touch) addEventListener("resize", () => (hint.textContent = touchHint()));
-hint.textContent = touch ? touchHint() : "คลิกภาพแล้วขยับเมาส์เพื่อมอง · W A S D เดิน · Shift เดินเร็ว · Esc ปล่อยเมาส์";
+hint.textContent = touch ? touchHint() : "คลิกภาพแล้วขยับเมาส์เพื่อมอง · W A S D เดิน · E นั่ง · Shift เดินเร็ว · Esc ปล่อยเมาส์";
 let hintOff = false; function hideHint() { if (!hintOff) { hintOff = true; setTimeout(() => (hint.style.opacity = 0), 2500); } }
 function show() {
   for (const b of document.querySelectorAll("#time button")) b.setAttribute("aria-pressed", String((b.dataset.t === "day") === !!state.goal.day));
@@ -384,12 +406,19 @@ function tick(now) {
   let mx = stick.x, my = stick.y;
   for (const k of keys) if (MOVE[k]) { mx += MOVE[k][0]; my += MOVE[k][1]; }
   const n = Math.hypot(mx, my);
-  if (n > 0.05) {
+  if (n < 0.05) rested = true;
+  if (seat && rested && n > 0.3) rise();
+  if (shift) {
+    shift.t = Math.min(1, shift.t + dt / 0.7); const k = shift.t * shift.t * (3 - 2 * shift.t);
+    for (const i in shift.to) me[i] = shift.from[i] + (shift.to[i] - shift.from[i]) * k;
+    if (shift.t === 1) shift = null;
+  } else if (seat) { /* stay put, only look about */ } else if (n > 0.05) {
     const v = ((keys.has("ShiftLeft") || keys.has("ShiftRight") ? 3.4 : 1.7) * dt) / Math.max(1, n), s = Math.sin(me.yaw), c = Math.cos(me.yaw);
     const ex = (c * mx - s * my) * v, north = (s * mx + c * my) * v; // east, north
     step(me, -ex, north);
   } else step(me, 0, 0);
-  me.eye += (me.z + 1.58 - me.eye) * Math.min(1, dt * 12);
+  if (!seat && !shift) me.eye += (me.z + EYE - me.eye) * Math.min(1, dt * 12);
+  showSeat();
   camera.position.set(-me.x, me.eye, -me.y); camera.rotation.set(me.pitch, me.yaw, 0);
   camera.updateMatrixWorld();
   U.uSunV.value.copy(SUN).transformDirection(camera.matrixWorldInverse); U.uUpV.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
@@ -422,7 +451,7 @@ try {
   exposure = wantExposure();
   renderer.setAnimationLoop(tick);
   $("#load").style.opacity = 0; setTimeout(() => $("#load").remove(), 650);
-  window.__walk = { camera, me, state, renderer, scene, go, PLACES, setTime, step, exposure: () => exposure, frame: () => tick(performance.now()) };
+  window.__walk = { camera, me, state, renderer, scene, go, sit, rise, PLACES, setTime, step, exposure: () => exposure, frame: () => tick(performance.now()) };
 } catch (e) {
   console.error(e);
   $("#load p").textContent = "โหลดไม่สำเร็จ ลองรีเฟรชอีกครั้ง"; $("#load div").remove();

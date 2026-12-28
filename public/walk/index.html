@@ -31,6 +31,8 @@
   #stick { position:fixed; z-index:1; width:120px; height:120px; border-radius:50%; border:2px solid rgba(255,255,255,.65); background:rgba(40,30,15,.18); left:calc(24px + env(safe-area-inset-left)); bottom:calc(28px + env(safe-area-inset-bottom)); pointer-events:none; display:none; }
   #stick b { position:absolute; left:34px; top:34px; width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,.85); }
   .touch #stick { display:block; } .touch #hint { bottom:calc(170px + env(safe-area-inset-bottom)); }
+  #sit { left:50%; bottom:calc(72px + env(safe-area-inset-bottom)); transform:translateX(-50%); padding:0 22px; min-height:48px; background:var(--on); color:#fff; } #sit[hidden] { display:none; }
+  .touch #sit { left:auto; right:calc(20px + env(safe-area-inset-right)); bottom:calc(64px + env(safe-area-inset-bottom)); transform:none; }
   #load { position:fixed; inset:0; z-index:5; background:#efe8da; display:grid; place-content:center; gap:14px; text-align:center; transition:opacity .6s; }
   #load h1 { font-size:22px; font-weight:600; margin:0; } #load p { margin:0; font-size:15px; }
   #load div { width:220px; height:4px; background:var(--line); border-radius:2px; justify-self:center; overflow:hidden; } #load span { display:block; height:100%; width:0; background:var(--on); }
@@ -51,8 +53,9 @@
 <div id="time" class="bar" role="group" aria-label="เวลา"><button data-t="day" aria-pressed="true">กลางวัน</button><button data-t="night" aria-pressed="false">กลางคืน</button></div>
 <div id="lights" class="bar" role="group" aria-label="ไฟ"><button class="fold" aria-expanded="false">ไฟ…</button><button data-l="0" aria-pressed="false">โคมแขวน<i></i></button><button data-l="1" aria-pressed="false">ไฟหลืบ<i></i></button><button data-l="2" aria-pressed="false">ไฟเดค<i></i></button></div>
 <div id="stick"><b></b></div>
+<button id="sit" class="bar" hidden></button>
 <div id="hint" class="bar"></div>
 <div id="load"><h1>เดินดูห้องนั่งเล่น</h1><div><span></span></div><p>กำลังโหลด</p></div>
-<script type="module" src="./main.js?v=14"></script>
+<script type="module" src="./main.js?v=15"></script>
 </body>
 </html>
