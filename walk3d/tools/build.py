@@ -345,7 +345,7 @@ plate("y", BY+T, 3.08, 1.20, 1, gangs=2)                                        
 plate("x", -T, SW, 1.20, -1, cover=True, g=D)                                           # S4
 plate("x", 0, 8.00, .95, 1, "outlet"); plate("x", 0, SW, .40, 1, "outlet")              # P1 behind the TV, P2
 plate("y", 0, .57, 1.16, 1, "outlet", upright=True)                                     # P3
-plate("x", W, 3.73, .60, -1, "outlet"); plate("x", W, 6.17, .40, -1, "outlet")          # P4, P5
+plate("x", W, 3.73, .60, -1, "outlet"); plate("x", W, 6.17, .50, -1, "outlet")          # P4, P5 (clear of the 40 cm side table)
 plate("x", -T, SW, 1.00, -1, "outlet", cover=True, g=D)                                 # P6, straight under S4
 plate("x", -T, 3.10, .40, -1, "outlet", cover=True, g=D)                                # P7
 

@@ -69,13 +69,13 @@ parts.push(text(373, up(30), "โต๊ะกินข้าว", { size: 11, fi
 parts.push(big(373, up(60), 1.6, rect(367, 56, 12, 8, `rx="1.5" fill="${pwFill}" stroke="${pw}" stroke-width="1.1"`)));
 parts.push(label(373, 130, ["P4 ปลั๊กคู่", "กึ่งกลางโต๊ะ · สูง 60 ใต้ท็อป"], { anchor: "middle" }));
 
-// Armchair, back to the wall; P5 behind its middle, low.
+// Armchair, back to the wall; P5 behind its middle, clear of a 40 cm side table.
 parts.push(rect(580, 0, 75, 42, furn));
 parts.push(rect(580, 42, 75, 38, furn));
-parts.push(text(617, up(55), "อาร์มแชร์", { size: 11, fill: soft }));
-parts.push(big(617, up(40), 1.8, rect(611, 36, 12, 8, `rx="1.5" fill="none" stroke="${pw}" stroke-width="1.1" stroke-dasharray="2 2"`)));
-parts.push(label(617, 120, ["P5 ปลั๊กคู่", "หลังอาร์มแชร์ · สูง 40"], { anchor: "middle" }));
-parts.push(`<line x1="617" y1="${up(48)}" x2="617" y2="${up(103)}" stroke="${pw}" stroke-width="0.8"/>`);
+parts.push(text(617, up(18), "อาร์มแชร์", { size: 11, fill: soft }));
+parts.push(big(617, up(50), 1.8, rect(611, 46, 12, 8, `rx="1.5" fill="none" stroke="${pw}" stroke-width="1.1" stroke-dasharray="2 2"`)));
+parts.push(label(617, 120, ["P5 ปลั๊กคู่", "หลังอาร์มแชร์ · สูง 50"], { anchor: "middle" }));
+parts.push(`<line x1="617" y1="${up(58)}" x2="617" y2="${up(97)}" stroke="${pw}" stroke-width="0.8"/>`);
 
 // Sofa, back to the wall, chaise at the north end.
 parts.push(rect(660, 0, 280, 42, furn));
@@ -84,7 +84,7 @@ parts.push(text(800, up(55), "โซฟา 280", { size: 11, fill: soft }));
 parts.push(text(800, up(140), "ไม่มีปลั๊กหลังโซฟา", { size: 11, fill: soft }));
 
 // Height scale.
-for (const h of [40, 60, 70, CEIL]) {
+for (const h of [50, 60, 70, CEIL]) {
   parts.push(`<line x1="-26" y1="${up(h)}" x2="-14" y2="${up(h)}" stroke="${ink}" stroke-width="1"/>`);
   parts.push(text(-30, up(h) + 4, String(h), { size: 12, anchor: "end" }));
 }
