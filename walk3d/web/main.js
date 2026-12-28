@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=11";
+import { step, floorAt, inRoom, PLACES, GND } from "./walk.js?v=12";
 
 const $ = (s) => document.querySelector(s);
 const VER = new URL(import.meta.url).search; // same version on every file, so old copies are never mixed in
@@ -25,8 +25,8 @@ camera.rotation.order = "YXZ";
 // ---- light state. Every surface adds the same baked parts: day + three lamp circuits + the solar strip,
 // which has a colour of its own and no switch: it comes on by itself at night.
 const LAMP = 0.12; // lamps against daylight
-const STRIP = 0.28; // how bright the strip is
-const AMBER = new THREE.Color(1, 0.25, 0.005);
+const STRIP = 0.42; // how bright the strip is
+const AMBER = new THREE.Color(1, 0.21, -0.08); // blue below zero, or the tone curve washes the amber out to cream
 const state = { day: 1, lamps: [0, 0, 0], goal: { day: 1, lamps: [0, 0, 0] } };
 const U = {
   uDay: { value: 1 }, uMoon: { value: new THREE.Vector3() }, uLamps: { value: new THREE.Vector4() },

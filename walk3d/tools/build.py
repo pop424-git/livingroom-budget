@@ -252,8 +252,10 @@ for y in DECK_LED:
     D.box("white", LED_X-.022, LED_X+.022, y-.30, y+.30, LED_Z-.028, LED_Z, "tnsew")
     X.box("tube", LED_X-.018, LED_X+.018, y-.29, y+.29, LED_Z-.040, LED_Z-.028)
 
-# solar strip under the deck's edge, all three open sides
-EDGE = [((ex+.012, -T+.03, -.213), (ex+.012, L+T-.03, -.213)), ((ex+.05, -T+.025, -.213), (-T-.02, -T+.025, -.213)), ((ex+.05, L+T-.025, -.213), (-T-.02, L+T-.025, -.213))]
+# solar strip on the inner side of the edge beams, round the deck and under both gable walls: the beam hides the strip and cuts
+# the light off just outside the edge, as in the evening photos
+EDGE = [((ex+.075, -T+.08, -.130), (ex+.075, L+T-.08, -.130)), ((ex+.10, -T+.075, -.130), (-T-.05, -T+.075, -.130)), ((ex+.10, L+T-.075, -.130), (-T-.05, L+T-.075, -.130)),
+        ((.05, -T+.075, -.085), (W-.05, -T+.075, -.085)), ((.05, L+T-.075, -.085), (W-.05, L+T-.075, -.085))]
 for a, b in EDGE: X.beam("strip", a, b, .010, .004)
 
 # ---------------------------------------------------------------- pendants
@@ -389,7 +391,7 @@ C.box("steel", 3.80, 3.90, .10, .20, .001, .004)
 
 # ---------------------------------------------------------------- living end
 # TV, 55", on the door wall, over 104 cm slats that run from the corner to the door frame, both on one centre line
-TVY, TVZ, TVW, TVH = 8.10, 1.165, 1.23, .71
+TVY, TVZ, TVW, TVH = 8.10, 1.345, 1.23, .71               # lower edge at 99 cm, measured from a photo
 I.box("black", .035, .075, TVY-TVW/2, TVY+TVW/2, TVZ-TVH/2, TVZ+TVH/2, "tbnse"); I.box("screen", .035, .076, TVY-TVW/2+.007, TVY+TVW/2-.007, TVZ-TVH/2+.007, TVZ+TVH/2-.007, "w")
 TS0, TSB, TST, TR = DOOR[1]+.012, TVZ-.52, TVZ+.52, .012       # TR: width of the edge trim, outside the slats
 HY0, HY1, HZ0, HZ1 = SW-.075, SW+.075, 1.104, 1.296           # opening round S1 and S2, trimmed the same way

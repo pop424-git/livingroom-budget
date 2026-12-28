@@ -23,7 +23,7 @@ def one(n):
     save(f"lm_{n}_day.webp", day/m); save(f"lm_{n}_lamp.webp", np.stack([x/k for x, k in zip(lamps, lm)], -1))
     if n != "int":
         x = load("strip", n)@L; k = max(float(np.percentile(x[x > 0], 99.6)), 1e-4); lm.append(k)
-        save(f"lm_{n}_strip.webp", np.repeat((x.reshape(len(x)//2, 2, -1, 2).mean((1, 3))/k)[..., None], 3, -1))   # half size is plenty for a soft glow
+        save(f"lm_{n}_strip.webp", np.repeat(((x if n == "gnd" else x.reshape(len(x)//2, 2, -1, 2).mean((1, 3)))/k)[..., None], 3, -1))   # half size will do, but the ground has the sharp edge
     return n, dict(day=m, lamp=lm)
 with ThreadPoolExecutor(3) as ex: meta["light"] = dict(ex.map(one, ("int", "ext", "gnd")))
 json.dump(meta, open(os.path.join(OUT, "scene.json"), "w"))
