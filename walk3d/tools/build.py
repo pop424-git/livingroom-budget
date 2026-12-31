@@ -586,17 +586,18 @@ for x in (1.12, 1.64, 2.16, 2.68):
 def roll(u, v):
     a = u*2*math.pi; return (.74+1.10*v, .06+.03*math.cos(a), 2.06+.03*math.sin(a))
 C.grid("blind", roll, 16, 1); C.box("blind", .75, 1.83, .085, .088, 1.84, 2.06)
-# curtains: sheer by the glass, cream on the room side, on a white double track
+# curtains: sheer by the glass, cream on the room side, on a white double track hung high so that the 2.40 m panels stay uncut; they end 9 cm off the floor
+CT = 2.53               # top of the track, measured from two photos
 for x in (.060, .125):
-    C.box("white", x-.012, x+.012, 3.30, 6.30, 2.185, 2.21)          # 3 m, 10 cm past the door each side
-for y in (3.36, 4.8, 6.24):
-    C.box("white", 0, .137, y-.02, y+.02, 2.21, 2.222)
+    C.box("white", x-.012, x+.012, 3.30, 6.30, CT-.025, CT)          # 3 m, 10 cm past the door each side
+for y in (3.34, 4.11, 4.90, 5.50, 6.24):
+    C.box("white", 0, .137, y-.012, y+.012, CT, CT+.004); C.box("white", 0, .004, y-.012, y+.012, CT, CT+.05)
 def drape(g, mat, x, a, b, folds, amp):
     def f(u, v):
         s = u*folds*2*math.pi; sw = .65+.35*v
-        return (x+amp*math.sin(s)*sw+.004*math.sin(3*s+v*4), a+(b-a)*(u+.010*math.sin(2*s)), 2.18-v*2.165)
-    g.grid(mat, f, folds*12, 8)
-drape(C, "curtain", .125, 3.31, 3.77, 6, .030); drape(C, "curtain", .125, 5.83, 6.29, 6, .030)
+        return (x+amp*math.sin(s)*sw+.004*math.sin(3*s+v*4), a+(b-a)*(u+.010*math.sin(2*s)), CT-.035-v*2.40)
+    g.grid(mat, f, folds*18, 10)
+drape(C, "curtain", .128, 3.31, 3.85, 5, .034); drape(C, "curtain", .128, 5.75, 6.29, 5, .034)
 drape(X, "sheer", .060, 3.32, 4.12, 9, .022); drape(X, "sheer", .060, 5.48, 6.28, 9, .022)
 # threshold under the bathroom door
 I.box("frame", 2.05, 2.85, 1.5, 1.6, -.02, .004, "tns")

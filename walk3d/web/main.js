@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { step, floorAt, inRoom, PLACES, GND, seatNear } from "./walk.js?v=15";
+import { step, floorAt, inRoom, PLACES, GND, seatNear } from "./walk.js?v=16";
 
 const $ = (s) => document.querySelector(s);
 const VER = new URL(import.meta.url).search; // same version on every file, so old copies are never mixed in
@@ -230,17 +230,18 @@ function glass(d) {
   });
 }
 
-/** The thin curtain: lets the view through, glows with the daylight behind it. */
-const uSheer = { value: new THREE.Color() };
+/** The thin curtain: lets the view through, takes the light of the room, and glows with the daylight where there is glass behind it. */
+const uSheer = { value: new THREE.Color() }, uRoom = { value: new THREE.Color() };
 function sheer(d) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: { k: uSheer, col: { value: new THREE.Color(d.color) }, body: { value: d.sheer } },
-    vertexShader: "varying vec3 vN; void main() { vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    fragmentShader: /* glsl */ `varying vec3 vN; uniform vec3 k, col; uniform float body;
+    uniforms: { k: uSheer, room: uRoom, col: { value: new THREE.Color(d.color) }, body: { value: d.sheer } },
+    vertexShader: "varying vec3 vN, vP; void main() { vN = normal; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: /* glsl */ `varying vec3 vN, vP; uniform vec3 k, room, col; uniform float body;
       void main() { float face = abs(normalize(vN).x);
-        gl_FragColor = vec4(col * k * (.55 + .45 * face), clamp(body + (1. - face) * .35, 0., 1.));
+        float glass = (1. - smoothstep(1.95, 1.97, vP.y)) * step(3.45, -vP.z) * step(-vP.z, 6.15);
+        gl_FragColor = vec4(col * (k * glass + room) * (.55 + .45 * face), clamp(body + (1. - face) * .35, 0., 1.));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -382,7 +383,8 @@ function applyLight() {
   farMat.color.setRGB(1.6 * d + 0.0018 * (1 - d), 1.6 * d + 0.0024 * (1 - d), 1.6 * d + 0.0038 * (1 - d));
   const amb = 0.10 * d + 0.03 * LAMP * (l[0] + l[1]) * 3 + 0.0004;
   for (const e of emitters) e.mat.color.copy(e.base).multiplyScalar(amb).add(e.glow.clone().multiplyScalar(on[e.i] * e.k));
-  uSheer.value.setRGB(1, 0.98, 0.94).multiplyScalar(0.3 * d + 0.0008).add(new THREE.Color(1, 0.74, 0.46).multiplyScalar(0.012 * (l[0] + l[1])));
+  uSheer.value.setRGB(1, 0.98, 0.94).multiplyScalar(0.3 * d + 0.0008 * (1 - d));
+  uRoom.value.setRGB(1, 0.93, 0.82).multiplyScalar(0.06 * d).add(new THREE.Color(1, 0.74, 0.46).multiplyScalar(LAMP * (0.5 * l[0] + 0.7 * l[1])));
   for (const h of halos) h.m.color.setRGB(1, 0.66, 0.36).multiplyScalar(l[h.i] * h.k * (1 - 0.7 * d));
 }
 function wantExposure() {
