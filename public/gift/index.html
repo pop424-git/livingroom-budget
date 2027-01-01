@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>จับฉลากของขวัญ</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A prize draw for a party, made for a TV screen. Each person is a cartoon character, standing below a shelf of gift boxes in gold knit-pattern paper, in a calm Japanese-style living room reached by a 3D walk through the front door of a house; a check screen shows all prizes and names first; people drop out one by one until the winner jumps out of the prize box. Names and prizes are editable. Also known as a lucky draw, raffle or random name picker.">
+<meta name="claude:search" content="A prize draw for a party, made for a TV screen. Each person is a cartoon character, standing below a shelf of gift boxes in gold knit-pattern paper, in a calm Japanese-style living room reached by a 3D walk through the front door of a house; a check screen shows all prizes and names first; people drop out one by one until the winner jumps out of the prize box, with the two hosts presenting. Names and prizes are editable. Also known as a lucky draw, raffle or random name picker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mitr:wght@400;500&display=swap">
 <style>
 /* Old TV browsers: no clamp(), min(), inset, flex gap or optional chaining. --u is set by script (1% of a 16:9 frame).
@@ -38,8 +38,10 @@ body.tall #pane,body.tall #veil,body.tall #lamp{display:none}
 #walk{opacity:0;transition:opacity .4s}
 #home.in #walk{opacity:1}
 #home.out{opacity:0;pointer-events:none}
-#home div{position:absolute;left:0;right:0;top:0;padding:4vh 0 9vh;text-align:center;color:#fff;background:linear-gradient(rgba(18,44,82,.75),rgba(18,44,82,0));transition:opacity .4s}
-#home.in div{opacity:0}
+#home>div{position:absolute;left:0;right:0;top:0;padding:4vh 0 9vh;text-align:center;color:#fff;background:linear-gradient(rgba(18,44,82,.75),rgba(18,44,82,0));transition:opacity .4s}
+#home.in>div,#home.in #hosts{opacity:0}
+#hosts{position:absolute;top:0;left:0;right:0;bottom:0;transition:opacity .4s}
+#welcome{margin:0 0 calc(var(--u)*1.4);font-size:calc(var(--u)*2.4)}
 #home h2{margin:0 0 calc(var(--u)*.8);font:400 calc(var(--u)*5.4)/1.35 Chonburi,Mitr,serif}
 header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*.9) calc(var(--u)*2.5);z-index:3}
 header>div{display:flex;align-items:baseline;flex-wrap:wrap}
@@ -93,6 +95,11 @@ body.tense .won{opacity:.35}
 body.ready .man{cursor:pointer}
 body.ready #lamp{display:none}
 .jump{position:absolute;bottom:0;transform:scale(.3);transform-origin:50% 100%;transition:transform .8s .1s cubic-bezier(.2,1.6,.4,1)}
+body.tense .host .in{animation:joy .6s ease-in-out infinite}
+.host .plate{background:#b3152b;color:#fff}
+.holder{position:absolute;opacity:0;transform:translateY(60%);transition:transform .6s .5s cubic-bezier(.2,1.5,.4,1),opacity .2s .5s}
+.holder svg{display:block;width:100%;height:100%}
+#big.open .holder{opacity:1;transform:none}
 #big.open .jump{transform:translateY(-22%)}
 #win{position:fixed;top:0;left:0;right:0;bottom:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(29,16,7,.74)}
 #win.on{display:flex}
@@ -130,7 +137,8 @@ dialog button,dialog button.main{font-size:16px;margin:4px 0 4px 8px}
 <section id="home" hidden>
   <video id="loop" src="house-loop.mp4" poster="house-loop.jpg" autoplay muted loop playsinline></video>
   <video id="walk" src="house-enter.mp4" preload="auto" muted playsinline></video>
-  <div><h2>จับฉลากของขวัญ</h2><button id="enter" class="main">เริ่มจับรางวัล</button></div>
+  <aside id="hosts"></aside>
+  <div><h2>จับฉลากของขวัญ</h2><p id="welcome"></p><button id="enter" class="main">เริ่มจับรางวัล</button></div>
 </section>
 <main id="sky"></main>
 
@@ -162,12 +170,13 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let S = {
   names: range(18, i => 'ชื่อ ' + (i + 1)),
   prizes: range(9, i => i < 8 ? 'รางวัลที่ ' + (i + 1) : 'รางวัลใหญ่'),   // the last line is always the grand prize
+  hosts: [],            // give the presents away, never drawn; up to two
   results: [], skipped: []
 };
 const KEY = 'gift-draw', DRAFT = KEY + '-draft';
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const store = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} };
-S = load(KEY) || S;
+S = Object.assign(S, load(KEY));
 const save = () => store(KEY, S);
 
 // Unbiased random integer in [0,n)
@@ -370,11 +379,14 @@ const gift = (w, red, name, sub) => {
 // ---- Cartoon people, drawn from the name. A tag after the name decides: (ช) (ญ) man, woman; (ดช) (ดญ) boy, girl;
 // an age may follow, as in (ดญ5). Without a tag, family words such as ปู่ ย่า ลุง ป้า do. Names are seen from the youngest child.
 const TAG = /\s*[(（]\s*(ดช|ดญ|ช|ญ)\s*(\d*)\s*[)）]\s*$/;
-const label = id => S.names[id].replace(TAG, '');
+const isHost = id => typeof id === 'string';
+const HOSTS = () => range(S.hosts.length, i => 'h' + i);
+const nameOf = id => isHost(id) ? S.hosts[id[1]] : S.names[id];      // a person is a position in names; 'h0' and 'h1' are the hosts
+const label = id => nameOf(id).replace(TAG, '');
 const WORDS = [['ปู่', 'm', 'old'], ['ตา', 'm', 'old'], ['ย่า', 'f', 'old'], ['ยาย', 'f', 'old'], ['พ่อ', 'm', 'adult'], ['ลุง', 'm', 'adult'],
   ['แม่', 'f', 'adult'], ['ป้า', 'f', 'adult'], ['พี่', '', 'kid'], ['น้อง', '', 'kid']];
 const kindOf = id => {
-  const t = TAG.exec(S.names[id]), w = WORDS.filter(x => S.names[id].indexOf(x[0]) === 0)[0] || ['', '', 'adult'];
+  const t = TAG.exec(nameOf(id)), w = WORDS.filter(x => nameOf(id).indexOf(x[0]) === 0)[0] || ['', '', 'adult'];
   const sex = t ? (t[1].slice(-1) === 'ช' ? 'm' : 'f') : w[1] || (id % 2 ? 'f' : 'm');
   const age = t && t[1].length > 1 ? 'kid' : t && w[2] === 'kid' ? 'adult' : w[2];
   return {sex, age, tiny: age === 'kid' && t && +t[2] > 0 && +t[2] < 7};
@@ -382,7 +394,7 @@ const kindOf = id => {
 // People of one kind get different looks in turn; a click on the check screen moves on to the next
 const variant = id => {
   const k = kindOf(id), same = i => { const o = kindOf(i); return o.sex === k.sex && o.age === k.age; };
-  return range(id, i => i).filter(same).length + (S.looks && S.looks[id] || 0);
+  return (isHost(id) ? (k.sex === 'f' ? 4 : 2) : range(id, i => i).filter(same).length) + (S.looks && S.looks[id] || 0);
 };
 const fringe = '<path d="M25 42Q24 15 50 15 76 15 75 42 62 31 50 31 36 31 25 42Z"/>', cap = '<path d="M23 46Q20 13 50 13 80 13 77 46 73 30 50 29 27 30 23 46Z"/>';
 const swept = '<path d="M24 44Q19 15 46 12 82 9 77 44 72 34 65 25 46 37 24 44Z"/>', parted = '<path d="M25 44Q25 15 50 15 75 15 75 44 66 38 58 25 46 38 25 44Z"/>';
@@ -416,11 +428,12 @@ const person = id => {
   const beard = old && !girl ? `<path fill="${hair}" d="M50 52Q43 49 38 55 44 57 50 55 56 57 62 55 57 49 50 52Z"/>` : '';
   const ribbon = girl && kid ? '<path fill="#c41e33" d="M66 20L56 13V27ZM66 20L76 13V27Z"/><circle cx="66" cy="20" r="3.5" fill="#a01224"/>' : '';
   const neck = old && girl ? '<path fill="none" stroke="#fff6e4" stroke-width="2.600" stroke-dasharray=".1 4" stroke-linecap="round" d="M40 72Q50 84 60 72"/>' : old ? '<path fill="#fff6e4" d="M43 70L50 82 57 70Z"/>' : '';
+  const apron = isHost(id) ? '<path fill="none" stroke="#b3152b" stroke-width="4" d="M42 70L41 84M58 70L59 84"/><path fill="#b3152b" d="M38 81H62V92H67L69 114H31L33 92H38Z"/><path fill="none" stroke="#e6bf6a" stroke-width="3" d="M33 92H67"/><path fill="#fff" d="M50 79.500L54 85H46ZM50 82.500L55 89H45ZM40 96L43 101H37ZM60 96L63 101H57ZM50 96L53 101H47Z"/><path fill="none" stroke="#fff" stroke-width="1.800" d="M32 109L35 105 38 109 41 105 44 109 47 105 50 109 53 105 56 109 59 105 62 109 65 105 68 109"/>' : '';
   return `<svg viewBox="0 0 100 130" aria-hidden="true"><ellipse cx="50" cy="125" rx="${30 * size}" ry="4.5" fill="#3a1c00" opacity=".28"/>
 <g transform="translate(50 126) scale(${size}) translate(-50 -126)"><g transform="translate(50 70) scale(${headSize}) translate(-50 -70)" fill="${hair}">${st[0]}</g>
 ${legs}
 ${arm('down', 'M33 82L26 98M67 82L74 98', 25, 102)}${arm('up', 'M33 82L17 64M67 82L83 64', 13, 60)}
-<path fill="${shirt}" d="M30 82Q31 71 43 70H57Q69 71 70 82L68 107H32Z"/><path fill="#3a1c00" opacity=".12" d="M60 70Q69 72 70 82L68 107H59Z"/><path fill="${skin}" d="M43 64h14v7q-7 7-14 0z"/>${neck}
+<path fill="${shirt}" d="M30 82Q31 71 43 70H57Q69 71 70 82L68 107H32Z"/><path fill="#3a1c00" opacity=".12" d="M60 70Q69 72 70 82L68 107H59Z"/><path fill="${skin}" d="M43 64h14v7q-7 7-14 0z"/>${neck}${apron}
 <g transform="translate(50 70) scale(${headSize}) translate(-50 -70)"><circle cx="24" cy="47" r="5" fill="${skin}"/><circle cx="76" cy="47" r="5" fill="${skin}"/><circle cx="50" cy="44" r="26" fill="${skin}"/>
 <circle cx="35" cy="54" r="4.5" fill="#ef8f7c" opacity=".55"/><circle cx="65" cy="54" r="4.5" fill="#ef8f7c" opacity=".55"/>
 <g fill="#2b1a12"><ellipse cx="41" cy="46" rx="2.8" ry="3.8"/><ellipse cx="59" cy="46" rx="2.8" ry="3.8"/></g><circle cx="42" cy="44.6" r="1.1" fill="#fff"/><circle cx="60" cy="44.6" r="1.1" fill="#fff"/>${lash}${aged}
@@ -430,7 +443,7 @@ ${arm('down', 'M33 82L26 98M67 82L74 98', 25, 102)}${arm('up', 'M33 82L17 64M67 
 // One person of height h with a name plate below; winners hold their box and get a second line
 const figure = (id, cw, h, plate, prize, red) => {
   const el = document.createElement('div'), tag = document.createElement('div'), fw = h / 1.3;
-  el.className = 'man'; el.style.width = cw + 'px'; el.style.height = h + plate + 'px';
+  el.className = isHost(id) ? 'man host' : 'man'; el.style.width = cw + 'px'; el.style.height = h + plate + 'px';
   el.innerHTML = `<div class="in"><div class="glow"></div><div class="fig">${person(id)}</div></div>`;
   const fig = el.querySelector('.fig');
   fig.style.cssText = `width:${fw}px;height:${h}px;left:${(cw - fw) / 2}px`;
@@ -442,6 +455,7 @@ const figure = (id, cw, h, plate, prize, red) => {
   return el;
 };
 
+const restyle = (el, id) => { el.onclick = () => { S.looks = S.looks || {}; S.looks[id] = (S.looks[id] || 0) + 1; save(); el.querySelector('svg').outerHTML = person(id); }; };
 let men = {}, gifts = [], busy = false, ready = !S.results.length, pop = false;
 const show = (el, delay) => { if (pop && !calm) el.animate([{opacity: 0, transform: 'translateY(30%) scale(.6)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {opacity: 1, transform: 'none'}], {duration: 380, delay, easing: 'ease-out', fill: 'backwards'}); };
 const draw = () => {
@@ -465,7 +479,7 @@ const draw = () => {
   // The shelf: one box per prize, the grand prize largest. A box that has been won makes room for its happy winner.
   let top = head;
   if (!done) {
-    const n = S.prizes.length, zone = H * .215, unit = Math.min(wide / (n + .5), zone * .88 / TALL / 1.45), shelf = head + zone;
+    const n = S.prizes.length, zone = H * .215, crew = tall ? [] : HOSTS(), hw = crew.length ? u * 8.5 : 0, unit = Math.min((wide - hw * 2) / (n + .5), zone * .88 / TALL / 1.45), shelf = head + zone;
     const s = document.createElement('div'); s.className = 'shelf'; put(s, 0, shelf); s.style.left = '';
     let x = W / 2 - unit * (n + .45) / 2;
     S.prizes.forEach((p, i) => {
@@ -484,11 +498,18 @@ const draw = () => {
       }
       x += cell;
     });
+    crew.forEach((id, i) => {                      // the hosts stand at the two ends of the shelf
+      const plate = u * 2.5, h = Math.min(zone * .9 - plate, hw * 1.3), el = figure(id, hw, h, plate);
+      put(el, i ? W - side - hw : side, shelf - h - plate); show(el, i * 150);
+      if (ready) restyle(el, id);
+    });
     top = shelf + u * 1.6;
   }
 
   // The people, as large as rows allow
-  const ids = done ? S.results : left, area = H - top - u * .8;
+  // At the end, a group photo: the grand prize winner stands between the hosts
+  const wins = S.results.slice(), last = wins.length - 1, crew = HOSTS();
+  const ids = !done ? left : wins.slice(0, Math.max(0, last - 1)).concat(crew[0] || [], wins[last], crew[1] || [], wins.slice(Math.max(0, last - 1), last)), area = H - top - u * .8;
   let best = {k: 0, c: 1};
   for (let c = 1; c <= ids.length; c++) {
     const k = Math.min(wide / c, area / Math.ceil(ids.length / c) * .62);
@@ -498,14 +519,24 @@ const draw = () => {
   const plate = Math.min(ch * (done ? .25 : .19), u * (done ? 5.4 : 3.6)), h = Math.min(ch * .97 - plate, cw * 1.5);
   ids.forEach((id, k) => {
     const r = Math.floor(k / best.c), inRow = r < rows - 1 ? best.c : ids.length - r * best.c;
-    const el = figure(id, cw * .96, h, plate, done ? S.prizes[k] : '', isGrand(k));
+    const el = figure(id, cw * .96, h, plate, done && !isHost(id) ? S.prizes[wins.indexOf(id)] : '', isGrand(wins.indexOf(id)));
     put(el, W / 2 + (k % best.c - inRow / 2) * cw + cw * .02, top + ch * (r + 1) - h - plate);
     el.firstChild.style.animationDelay = -(k * 2.3 % 7) + 's';
     if (done) el.classList.add('yay');
-    if (ready) el.onclick = () => { S.looks = S.looks || {}; S.looks[id] = (S.looks[id] || 0) + 1; save(); el.querySelector('svg').outerHTML = person(id); };
+    if (ready) restyle(el, id);
     men[id] = el; show(el, (ready ? S.prizes.length * 110 + 150 : 0) + k * 45);
   });
   cv.width = W; cv.height = H; pop = false;
+
+  // Opening: the hosts greet from in front of the house
+  const door = $('hosts'), gh = H * (tall ? .26 : .42), gp = u * 4, gw = gh * .8;
+  door.textContent = '';
+  HOSTS().forEach((id, i) => {
+    const el = figure(id, gw, gh, gp);
+    el.classList.add('yay'); el.style.bottom = u * 2 + 'px'; el.style[i ? 'right' : 'left'] = u * 3 + 'px';
+    el.firstChild.style.animationDelay = -i * 3 + 's'; door.appendChild(el);
+  });
+  $('welcome').textContent = S.hosts.length ? HOSTS().map(label).join(' และ ') + ' ยินดีต้อนรับ' : '';
 };
 
 // ---- Pace. Early prizes move briskly, the two before the grand prize build up, the grand prize takes its time.
@@ -572,7 +603,14 @@ const reveal = async id => {
   card.id = 'card'; card.textContent = label(id); prize.textContent = S.prizes[p]; card.appendChild(prize);
   card.style.cssText = `right:0;top:${tall ? 0 : (bh - ch) / 2}px;width:${cw}px;height:${ch}px;font-size:${fit(label(id), cw * .86, ch * .66, ch * .42)}px`;
   prize.style.fontSize = fit(S.prizes[p], cw * .86, ch * .2, ch * .15) + 'px';
-  big.appendChild(el); big.appendChild(card);
+  big.appendChild(el);
+  if (!tall) HOSTS().forEach((h, i, all) => {        // the hosts hold up the name card
+    const d = document.createElement('div'), dh = ch * .66;
+    d.className = 'holder yay'; d.innerHTML = person(h);
+    d.style.cssText = `width:${dh / 1.3}px;height:${dh}px;right:${cw * (all.length < 2 ? .5 : i ? .2 : .8) - dh / 2.6}px;top:${(bh - ch) / 2 - dh * .62}px`;
+    big.appendChild(d);
+  });
+  big.appendChild(card);
   $('acts').style.visibility = 'hidden';
   $('next').textContent = finished() ? 'ดูผลทั้งหมด' : 'รางวัลต่อไป';
   $('redo').disabled = !pool().length;
@@ -702,7 +740,7 @@ const pull = async () => {
   // results point at positions in the list, so once the draw has started only people added at the end are safe
   if ((S.results.length || S.skipped.length) && !(added && d.prizes.length === S.prizes.length)) return;
   if (!added) S.looks = {};
-  S.names = d.names; S.prizes = d.prizes; S.rev = d.rev; save(); draw();
+  S.names = d.names; S.prizes = d.prizes; S.hosts = d.hosts; S.rev = d.rev; save(); draw();
 };
 if (location.pathname.indexOf('/gift') === 0) { pull(); setInterval(pull, 5000); }
 

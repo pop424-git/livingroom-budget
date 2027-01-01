@@ -37,6 +37,9 @@ button{cursor:pointer}
 <h2>ของรางวัล</h2>
 <p>จับจากบนลงล่าง ช่องสุดท้ายคือรางวัลใหญ่</p>
 <div id="prizes"></div><button class="add" id="addPrize">เพิ่มรางวัล</button>
+<h2>เจ้าภาพ</h2>
+<p>เป็นคนมอบของ ไม่ร่วมจับ เว้นว่างได้</p>
+<div id="hosts"></div>
 <div id="bar"><div><p id="msg" role="status">กำลังโหลด</p><button id="save" disabled>บันทึก</button></div></div>
 <script>
 {
@@ -56,11 +59,11 @@ const mark = () => {
 const changed = () => { mark(); $('save').disabled = false; say('ยังไม่ได้บันทึก'); };
 const row = (id, value) => {
   const r = document.createElement('div'), input = document.createElement('input'), del = document.createElement('button');
-  const t = id === 'names' && TAG.exec(value);
+  const t = id !== 'prizes' && TAG.exec(value);
   r.className = 'row'; input.maxLength = 60; input.value = t ? value.replace(TAG, '') : value;
-  input.setAttribute('aria-label', id === 'names' ? 'ชื่อ' : 'รางวัล');
+  input.setAttribute('aria-label', id === 'prizes' ? 'รางวัล' : 'ชื่อ');
   r.appendChild(input);
-  if (id === 'names') {
+  if (id !== 'prizes') {
     const s = document.createElement('select'), small = t && t[1].length > 1 && +t[2] > 0 && +t[2] < 7;
     s.setAttribute('aria-label', 'ตัวการ์ตูน');
     KINDS.forEach(k => s.add(new Option(k[1], k[0])));
@@ -68,14 +71,16 @@ const row = (id, value) => {
     r.appendChild(s);
   }
   del.className = 'del'; del.textContent = 'ลบ'; del.onclick = () => { r.remove(); changed(); };
-  r.appendChild(del); $(id).appendChild(r);
+  if (id !== 'hosts') r.appendChild(del);
+  $(id).appendChild(r);
   return input;
 };
 const load = async () => {
   try {
     const d = await (await fetch('/api/gift', {cache: 'no-store'})).json();
-    rev = d.rev; $('names').textContent = $('prizes').textContent = '';
+    rev = d.rev; ['names', 'prizes', 'hosts'].forEach(i => { $(i).textContent = ''; });
     d.names.forEach(n => row('names', n)); d.prizes.forEach(p => row('prizes', p));
+    [0, 1].forEach(i => row('hosts', d.hosts[i] || ''));
     mark(); $('save').disabled = true;
     say(location.hash.length > 1 ? 'รายชื่อล่าสุด' : 'ลิงก์นี้ดูได้อย่างเดียว ใช้ลิงก์แก้ไขฉบับเต็มเพื่อบันทึก');
   } catch (e) { say('โหลดไม่ได้ เช็กอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'); }
@@ -90,7 +95,7 @@ $('save').onclick = async () => {
   $('save').disabled = true; say('กำลังบันทึก');
   let status = 0;
   try {
-    const r = await fetch('/api/gift', {method: 'PUT', headers: {'Content-Type': 'application/json', 'X-Gift-Key': location.hash.slice(1)}, body: JSON.stringify({names, prizes, rev})});
+    const r = await fetch('/api/gift', {method: 'PUT', headers: {'Content-Type': 'application/json', 'X-Gift-Key': location.hash.slice(1)}, body: JSON.stringify({names, prizes, hosts: values('hosts'), rev})});
     status = r.status;
     if (r.ok) { rev = (await r.json()).rev; return say('บันทึกแล้ว'); }
   } catch (e) {}
