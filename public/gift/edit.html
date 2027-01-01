@@ -17,7 +17,6 @@ p{margin:4px 0;color:#6b5136}
 .person{flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #dccbae}
 .person input{flex:1 1 60%}
 .person .kind{margin:8px 0 0;flex:1}
-.person .shirt{margin-top:8px;flex:1;border-left:18px solid var(--c,#e6dac4)}
 .person .del{margin-top:8px}
 .come{width:84px;background:#3f7d3a;border-color:#3f7d3a;color:#fff;font-weight:500}
 .away .come{background:#8a837a;border-color:#8a837a}
@@ -40,7 +39,7 @@ button{cursor:pointer}
 <body>
 <h1>แก้รายชื่อจับฉลาก</h1>
 <p>กดบันทึกแล้วจอทีวีเปลี่ยนตามใน 5 วินาที เริ่มจับแล้วก็แก้ได้ ยกเว้นลบคนที่ได้รางวัลไปแล้ว</p>
-<p>กด มา/ไม่มา และเลือกสีเสื้อให้ตรงกับวันงานได้ที่นี่</p>
+<p>ใครไม่มา กดปุ่ม มา ให้เป็น ไม่มา</p>
 <h2>รายชื่อ <span id="count"></span></h2>
 <div id="names"></div><button class="add" id="addName">เพิ่มคน</button>
 <h2>ของรางวัล</h2>
@@ -55,20 +54,18 @@ button{cursor:pointer}
 const $ = id => document.getElementById(id);
 const TAG = /\s*[(（]\s*(ดช|ดญ|ช|ญ)\s*(\d*)\s*[)）]\s*$/;       // same tags as index.html
 const KINDS = [['', 'อัตโนมัติ'], ['(ช)', 'ผู้ชาย'], ['(ญ)', 'ผู้หญิง'], ['(ช55)', 'ชาย 50+'], ['(ญ55)', 'หญิง 50+'], ['(ช70)', 'ชาย 65+'], ['(ญ70)', 'หญิง 65+'], ['(ดช)', 'เด็กชาย'], ['(ดญ)', 'เด็กหญิง'], ['(ดช5)', 'ดช. เล็ก'], ['(ดญ5)', 'ดญ. เล็ก']];
-const SHIRTS = [['แดง', '#c8322f'], ['ส้ม', '#e8792b'], ['เหลือง', '#efc02f'], ['เขียว', '#4f9d4a'], ['ฟ้า', '#5fb4e0'], ['น้ำเงิน', '#2f55a4'], ['ม่วง', '#8154a8'], ['ชมพู', '#ec8fb0'], ['น้ำตาล', '#8a5a36'], ['ขาว', '#fbfaf5'], ['เทา', '#9a9a98'], ['ดำ', '#2d2b2e']];       // same order as index.html
 let rev = 0;
 const say = t => { $('msg').textContent = t; };
 const values = id => Array.from($(id).children).map(r => {
   const text = r.querySelector('input').value.trim(), kind = r.querySelector('.kind');
   return text && text + (kind ? kind.value : '');
 }).filter(Boolean);
-// Away and shirt by name, leaving out whoever is on the defaults
+// Who is away, by name
 const looks = () => {
   const all = {};
   ['names', 'hosts'].forEach(id => Array.from($(id).children).forEach(r => {
-    const text = r.querySelector('input').value.trim(), shirt = r.querySelector('.shirt').value, m = {};
+    const text = r.querySelector('input').value.trim(), m = {};
     if (r.classList.contains('away')) m.away = true;
-    if (shirt) m.shirt = +shirt;
     if (text && Object.keys(m).length) all[text + r.querySelector('.kind').value] = m;
   }));
   return all;
@@ -87,20 +84,17 @@ const row = (id, value, look) => {
   r.appendChild(input);
   if (id !== 'prizes') {
     const s = document.createElement('select'), n = t ? +t[2] : 0, kid = t && t[1].length > 1;
-    const c = document.createElement('select'), tint = () => c.style.setProperty('--c', c.value ? SHIRTS[c.value][1] : '#e6dac4');
-    s.className = 'kind'; c.className = 'shirt'; r.classList.add('person');
+    s.className = 'kind'; r.classList.add('person');
     if (id === 'names') {
       const b = document.createElement('button'), show = () => { const off = r.classList.contains('away'); b.textContent = off ? 'ไม่มา' : 'มา'; b.setAttribute('aria-pressed', !off); };
       b.className = 'come'; r.classList.toggle('away', !!(look && look.away)); show();
       b.onclick = () => { r.classList.toggle('away'); show(); changed(); };
       r.appendChild(b);
     }
-    s.setAttribute('aria-label', 'ตัวการ์ตูน'); c.setAttribute('aria-label', 'สีเสื้อ');
-    c.add(new Option('เสื้อ: อัตโนมัติ', '')); SHIRTS.forEach((x, i) => c.add(new Option('เสื้อ: ' + x[0], i)));
-    c.value = look && look.shirt >= 0 ? look.shirt : ''; tint(); c.onchange = tint;
+    s.setAttribute('aria-label', 'ตัวการ์ตูน');
     KINDS.forEach(k => s.add(new Option(k[1], k[0])));
     s.value = t ? `(${t[1]}${kid ? (n > 0 && n < 7 ? 5 : '') : n >= 65 ? 70 : n >= 40 ? 55 : ''})` : '';
-    r.appendChild(s); r.appendChild(c);
+    r.appendChild(s);
   }
   del.className = 'del'; del.textContent = 'ลบ'; del.onclick = () => { r.remove(); changed(); };
   if (id !== 'hosts') r.appendChild(del);

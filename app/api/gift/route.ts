@@ -21,14 +21,13 @@ const list = (v: unknown, max: number) =>
     ? JSON.stringify(v.map((s: string) => s.trim()))
     : null;
 
-// Per person, by name: away, and the shirt colour as a position in the page's colour list
+// Per person, by name: whether they are away
 const marks = (v: unknown) => {
   if (!v || typeof v !== "object" || Array.isArray(v)) return null;
-  const all = Object.entries(v as Record<string, { away?: unknown; shirt?: unknown } | null>);
+  const all = Object.entries(v as Record<string, { away?: unknown } | null>);
   const ok = all.length <= 102 && all.every(([name, m]) =>
-    name.length <= 80 && m && (m.away === undefined || m.away === true) &&
-    (m.shirt === undefined || (Number.isInteger(m.shirt) && (m.shirt as number) >= 0 && (m.shirt as number) < 12)));
-  return ok ? JSON.stringify(Object.fromEntries(all.map(([name, m]) => [name, { away: m!.away, shirt: m!.shirt }]))) : null;
+    name.length <= 80 && m && (m.away === undefined || m.away === true));
+  return ok ? JSON.stringify(Object.fromEntries(all.map(([name, m]) => [name, { away: m!.away }]))) : null;
 };
 
 export async function GET() {

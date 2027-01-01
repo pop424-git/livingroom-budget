@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>จับฉลากของขวัญ</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A prize draw for a party, made for a TV screen. Each person is a cartoon character, standing below a shelf of gift boxes in gold knit-pattern paper, in a calm Japanese-style living room reached by a 3D walk through the front door of a house; a check screen shows all prizes and names first; people drop out one by one until the winner jumps out of the prize box, with the two hosts presenting. Names and prizes are editable. Also known as a lucky draw, raffle or random name picker.">
+<meta name="claude:search" content="A prize draw for a party, made for a TV screen. Each person is a cartoon character, standing below a shelf of gift boxes in gold knit-pattern paper, in a calm Japanese-style living room reached through the front door of a house; a check screen shows all prizes and names first; people drop out one by one until the winner jumps out of the prize box, with the two hosts presenting. Names and prizes are editable. Also known as a lucky draw, raffle or random name picker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mitr:wght@400;500&display=swap">
 <style>
 /* Old TV browsers: no clamp(), min(), inset, flex gap or optional chaining. --u is set by script (1% of a 16:9 frame).
@@ -34,9 +34,8 @@ body.grand header,body.tense header{color:#fff6e4}
 body.grand #lamp i,body.tense #lamp i{opacity:1}
 body.tall #pane,body.tall #veil,body.tall #lamp{display:none}
 #home{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:#1d1007;overflow:hidden;transition:opacity .6s}
-#home video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
-#walk{opacity:0;transition:opacity .4s}
-#home.in #walk{opacity:1}
+#house{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transform-origin:46% 62%;transition:transform 1.3s cubic-bezier(.5,0,.8,.6)}
+#home.in #house{transform:scale(3.2)}
 #home.out{opacity:0;pointer-events:none}
 #home>div{position:absolute;left:0;right:0;top:0;padding:4vh 0 9vh;text-align:center;color:#fff;background:linear-gradient(rgba(18,44,82,.75),rgba(18,44,82,0));transition:opacity .4s}
 #home.in>div,#home.in #hosts{opacity:0}
@@ -56,13 +55,13 @@ button.main{background:#b3172a;border-color:#b3172a;color:#fff;font-size:calc(va
 #redo{position:fixed;left:calc(50% + var(--u)*11.5);bottom:calc(var(--u)*1.9);margin:0}
 body:not(.ready) #go:disabled{visibility:hidden}
 button:focus{outline:calc(var(--u)*.35) solid #fff;outline-offset:0;box-shadow:0 0 0 calc(var(--u)*.75) #6f4327}
-.man [tabindex]:focus{outline:calc(var(--u)*.4) solid #b3172a;outline-offset:calc(var(--u)*.1);border-radius:calc(var(--u)*.7)}
-.man .fig:focus{background:rgba(255,255,255,.5)}
+.guest:focus{outline:calc(var(--u)*.4) solid #b3172a;border-radius:calc(var(--u)*.7);background:rgba(255,255,255,.5)}
 button:disabled{opacity:.35;cursor:default}
 #sky{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2}
 .shelf{position:absolute;left:calc(var(--side) - var(--u)*1.2);right:calc(var(--side) - var(--u)*1.2);height:calc(var(--u)*.8);border-radius:2px;background:linear-gradient(#e6bf8c,#b98550);box-shadow:0 calc(var(--u)*.5) calc(var(--u)*.6) rgba(50,25,5,.5)}
 .box{position:absolute;transition:transform .8s cubic-bezier(.4,0,.3,1),opacity .7s;transform-origin:50% 100%}
-.box .in{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:50% 100%;animation:hop 7s ease-in-out infinite}
+.box .in{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:50% 100%}
+.now .in{animation:hop 4s ease-in-out infinite}
 .glow{position:absolute;left:-40%;top:-40%;width:180%;height:180%;background:radial-gradient(closest-side,rgba(255,232,170,.85),rgba(255,222,140,0));opacity:0;transition:opacity .4s}
 .face,.lid{position:absolute;background-image:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,0) 30%,rgba(60,30,0,0) 65%,rgba(60,30,0,.35)),var(--paper)}
 .face{left:4%;right:4%;top:32%;bottom:0;border-radius:0 0 3px 3px}
@@ -83,21 +82,17 @@ body.tense .prize:not(.now){opacity:.3}
 @keyframes joy{0%,100%{transform:scale(1.06,.93)}18%{transform:none}50%{transform:translateY(-9%) rotate(3deg)}82%{transform:none}}
 body.tense .won{opacity:.35}
 .man{position:absolute;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .5s;transform-origin:50% 90%}
-.man .in{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:50% 85%;animation:hop 7s ease-in-out infinite}
+.man .in{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:50% 85%}
 .man .fig{position:absolute;top:0}
-.man svg,.jump svg,.holder svg{overflow:visible}
-.man svg,.jump svg{display:block;width:100%;height:100%}
 .man .box svg{width:36%;height:auto}
 .plate{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2;font-weight:500;background:#fffdf8;color:#4a0d14;border-radius:calc(var(--u)*.7);box-shadow:0 2px 5px rgba(50,25,0,.35);overflow-wrap:anywhere}
 .plate small{font-weight:400;color:#6b5136}
-.up,.sad,.laugh{display:none}
-.halo *{fill:#fff!important;stroke:#fff!important;stroke-width:var(--w)!important;opacity:1!important}
-.halo .a{fill:none!important;stroke-width:var(--a)!important}
-.halo .a+path,.halo .a+path+path{fill:none!important}
-.hot .up,.yay .up,.hot .laugh,.yay .laugh,.off .sad{display:inline}
-.hot .open,.yay .open,.hot .down,.yay .down,.hot .smile,.yay .smile,.off .smile{display:none}
+/* The picture is a little larger than its slot: room for bows, buns and raised hands */
+.calm,.joy,.sad{position:absolute;left:-6.9%;top:-6.6%;width:113.8%;height:106.6%}
+.joy,.sad{display:none}
+.hot .joy,.yay .joy,.off .sad{display:block}
+.hot .calm,.yay .calm,.off .calm{display:none}
 .man.off{opacity:.24;transform:scale(.84)}
-.man.off .in{animation:none}
 .man.hot{transform:scale(1.16);z-index:4}
 .man.hot .glow{opacity:1}
 .man.weak{opacity:.55}
@@ -107,10 +102,10 @@ body.duel .prize.now{z-index:4}
 .man.duo.hot{transform:scale(1.1)}
 .man.duo.weak{opacity:.5;transform:scale(.92)}
 .man.duo.off{opacity:.2;transform:scale(.8)}
-body.ready .man{cursor:pointer}
+#sky .man *,#sky .box,#sky .box *{pointer-events:none}
+#sky .guest{cursor:pointer}
 .guest .plate::after{content:"มา";position:absolute;right:calc(var(--u)*-.2);top:calc(var(--u)*-1);padding:0 .5em;border-radius:1em;background:#3f7d3a;color:#fff;font-size:calc(var(--u)*1.15);line-height:1.6}
 .gone .plate::after{content:"ไม่มา";background:#77716a}
-.gone .in{animation:none}
 .gone .fig{filter:grayscale(1);opacity:.4}
 .gone .plate{background:#d5d0c8;color:#77716a}
 body.ready #lamp{display:none}
@@ -118,7 +113,6 @@ body.ready #lamp{display:none}
 body.tense .host .in{animation:joy .6s ease-in-out infinite}
 .host .plate{background:#b3152b;color:#fff}
 .holder{position:absolute;opacity:0;transform:translateY(60%);transition:transform .6s .5s cubic-bezier(.2,1.5,.4,1),opacity .2s .5s}
-.holder svg{display:block;width:100%;height:100%}
 #big.open .holder{opacity:1;transform:none}
 #big.open .jump{transform:translateY(-22%)}
 #win{position:fixed;top:0;left:0;right:0;bottom:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;padding-bottom:calc(var(--u)*5);box-sizing:border-box;background:rgba(29,16,7,.74)}
@@ -155,8 +149,7 @@ dialog button,dialog button.main{font-size:16px;margin:4px 0 4px 8px}
   <nav><button id="check">เช็กคน</button><button id="edit">รายชื่อ</button><button id="full">เต็มจอ</button><button id="go" class="main">จับรางวัล</button></nav>
 </header>
 <section id="home" hidden>
-  <video id="loop" src="house-loop.mp4" poster="house-loop.jpg" autoplay muted loop playsinline></video>
-  <video id="walk" src="house-enter.mp4" preload="auto" muted playsinline></video>
+  <img id="house" src="house-loop.jpg" alt="">
   <aside id="hosts"></aside>
   <div><h2>จับฉลากของขวัญ</h2><p id="welcome"></p><button id="enter" class="main">เริ่มจับรางวัล</button></div>
 </section>
@@ -185,13 +178,13 @@ const FAST = location.hash === '#fast';           // rehearsal: same draw, about
 const wait = ms => new Promise(r => setTimeout(r, FAST ? ms / 20 : ms));
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-// ---- State. results[p] = index of the person who won prize p; away = people who are not here, shirts = shirt colours picked on the check screen.
+// ---- State. results[p] = index of the person who won prize p; away = people who are not here.
 // EDIT HERE to ship the real lists inside the file.
 let S = {
   names: range(18, i => 'ชื่อ ' + (i + 1)),
   prizes: range(9, i => i < 8 ? 'รางวัลที่ ' + (i + 1) : 'รางวัลใหญ่'),   // the last line is always the grand prize
   hosts: [],            // give the presents away, never drawn; up to two
-  results: [], away: {}, shirts: {}
+  results: [], away: {}
 };
 const KEY = 'gift-draw', DRAFT = KEY + '-draft';
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -207,7 +200,7 @@ const rnd = n => {
 };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pool = () => range(S.names.length, i => i).filter(i => S.results.indexOf(i) < 0 && !S.away[i]);
-// Swap in edited lists. Results, absences and shirts follow each person by name; a renamed line keeps its place.
+// Swap in edited lists. Results and absences follow each person by name; a renamed line keeps its place.
 // Returns false, changing nothing, if someone who already won would be lost.
 const setLists = (names, prizes) => {
   const bare = n => n.replace(TAG, ''), old = S.names.map(bare), now = names.map(bare);      // a changed (ญ55) is still the same person
@@ -218,7 +211,7 @@ const setLists = (names, prizes) => {
   const won = S.results.map(at);
   if (won.length && (prizes.length < S.prizes.length || won.indexOf(-1) >= 0 || new Set(won).size < won.length)) return false;
   const move = o => { const m = {}; Object.keys(o).forEach(id => { const j = id[0] === 'h' ? id : at(id); if (j !== -1) m[j] = o[id]; }); return m; };
-  S.away = move(S.away); S.shirts = move(S.shirts); S.results = won; S.names = names; S.prizes = prizes;
+  S.away = move(S.away); S.results = won; S.names = names; S.prizes = prizes;
   return true;
 };
 const finished = () => S.results.length >= S.prizes.length;
@@ -460,11 +453,10 @@ const HAIR = {                                        // [behind the head, in fr
 };
 const MID = ['#4d433d', '#6b5f57', '#38302c', '#5b4a3e'];
 const DARK = ['#2b1a12', '#4a2c18', '#171310', '#5d3820'], GREY = ['#d8d4cd', '#b4afa8', '#ece8e1', '#9d9891'], SKIN = ['#f6d2b0', '#eabf96', '#f3c9a3', '#e0b088'];
-// red, orange, yellow, green, sky, blue, purple, pink, brown, white, grey, black: a click on the check screen moves to the next
+// red, orange, yellow, green, sky, blue, purple, pink, brown, white, grey, black
 const SHIRTS = ['#c8322f', '#e8792b', '#efc02f', '#4f9d4a', '#5fb4e0', '#2f55a4', '#8154a8', '#ec8fb0', '#8a5a36', '#fbfaf5', '#9a9a98', '#2d2b2e'];
 const WEAR = {m: [5, 0, 3, 4, 1], f: [7, 2, 6, 3, 4]};
 const shirtOf = id => {
-  if (id in S.shirts) return S.shirts[id];
   const k = kindOf(id), wear = WEAR[k.sex];
   return wear[(variant(id) + {old: 2, mid: 3, kid: 1, adult: 0}[k.age]) % wear.length];
 };
@@ -473,7 +465,7 @@ const dark = (c, t) => mix(c, '#2a1008', t), light = (c, t) => mix(c, '#ffffff',
 const stroke = (d, col, w, o) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"${o ? ` opacity="${o}"` : ''}/>`;
 // A sticker: big head, small body, brown ink line, and a white border as thick around the body as around the head
 const INK = '#4a2618', EDGE = 11, CREAM = '#fff8ec';
-const person = id => {
+const drawing = id => {
   const {sex, age, tiny} = kindOf(id), v = variant(id), old = age === 'old', mid = age === 'mid', kid = age === 'kid', girl = sex === 'f';
   const styles = HAIR[sex + ' ' + age], [backName, front] = styles[v % styles.length], back = BACK[backName] || '';
   const hair = (old ? GREY : mid ? MID : DARK)[v % 4], skin = SKIN[(v + (girl ? 0 : 1)) % 4], shirt = SHIRTS[shirtOf(id)];
@@ -525,12 +517,21 @@ const person = id => {
 
   const border = (at, k, parts) => `<g class="halo" transform="${at}" style="--w:${EDGE / k};--a:${EDGE / k + 11}">${parts}</g>`;
   const ink = (at, w, parts) => `<g transform="${at}" stroke="${INK}" stroke-width="${w}">${parts}</g>`;
-  return `<svg viewBox="-8 -12 116 151" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="50" cy="127" rx="${27 * size}" ry="4" fill="#3a1c00" opacity=".28"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="528" height="644" viewBox="-16 -22 132 161" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="50" cy="127" rx="${27 * size}" ry="4" fill="#3a1c00" opacity=".28"/>
 ${border(atHead, head, back + skull + shape(front[0]) + pin)}${border(atBody, body, legs + down + up + shape(torso))}
 ${ink(atHead, 2.2, `<g fill="${dark(hair, .1)}">${back}</g>`)}
 ${ink(atBody, 3, legs + down + fill(torso, shirt) + `<path d="M45 62H55V72Q50 77 45 72Z" fill="${dark(skin, .1)}" stroke="none"/>` + wear + apron)}
 ${ink(atHead, 2.2, `<g fill="${skin}">${skull}</g>${cheeks}${stroke('M49.200 52.600Q50 53.300 50.800 52.600', '#c9764f', 1.2)}${face}${moustache}${aged}${fill(front[0], hair)}${stroke(front[1], dark(hair, .3), 1, .6)}${streaks}${shine}${pin}${specs}`)}
 ${ink(atBody, 3, up)}</svg>`;
+};
+const MOODS = {calm: '.up,.laugh,.sad', joy: '.down,.open,.smile,.sad', sad: '.up,.laugh,.smile'}, drawn = {};
+const person = id => {
+  const k = kindOf(id), key = [k.sex, k.age, k.tiny, variant(id), isHost(id)].join();
+  if (!drawn[key]) {
+    const svg = drawing(id), at = svg.indexOf('>') + 1;
+    drawn[key] = Object.keys(MOODS).map(m => `<img class="${m}" alt="" decoding="sync" draggable="false" src="data:image/svg+xml,${encodeURIComponent(svg.slice(0, at) + `<style>${MOODS[m]}{display:none}.halo *{fill:#fff!important;stroke:#fff!important;stroke-width:var(--w)!important;opacity:1!important}.halo .a{fill:none!important;stroke-width:var(--a)!important}.halo .a+path,.halo .a+path+path{fill:none!important}</style>` + svg.slice(at))}">`).join('');
+  }
+  return drawn[key];
 };
 // One person of height h with a name plate below; winners hold their box and get a second line
 const figure = (id, cw, h, plate, prize, red) => {
@@ -547,12 +548,22 @@ const figure = (id, cw, h, plate, prize, red) => {
   return el;
 };
 
-const reach = (el, k, name) => { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('data-k', k); el.setAttribute('aria-label', name); };   // arrow keys can land here
-const restyle = (el, id) => { reach(el.querySelector('.fig'), 'f' + id, 'สีเสื้อ ' + label(id)); el.onclick = () => { S.shirts[id] = (shirtOf(id) + 1) % SHIRTS.length; save(); el.querySelector('svg').outerHTML = person(id); }; };
 const attend = (el, id) => {
-  el.classList.add('guest'); el.classList.toggle('gone', !!S.away[id]);
-  reach(el.querySelector('.plate'), 'p' + id, label(id) + (S.away[id] ? ' ไม่มา' : ' มา'));
-  el.querySelector('.plate').onclick = e => { e.stopPropagation(); if (S.away[id]) delete S.away[id]; else S.away[id] = 1; save(); draw(); };
+  const show = () => { el.classList.toggle('gone', !!S.away[id]); el.setAttribute('aria-label', label(id) + (S.away[id] ? ' ไม่มา' : ' มา')); };
+  let at = 0;
+  el.classList.add('guest'); el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('data-k', 'p' + id); show();      // arrow keys can land here
+  el.onclick = () => {
+    if (Date.now() - at < 350) return;            // some remotes send one press twice
+    at = Date.now();
+    if (S.away[id]) delete S.away[id]; else S.away[id] = 1;
+    save(); show(); tell();
+  };
+};
+// The line under the title, and whether the main button can be pressed
+const tell = () => {
+  const done = finished() && !ready, now = S.results.length, left = pool().length, short = S.prizes.length - now - left;
+  $('sub').textContent = ready ? (short > 0 ? `คนน้อยกว่ารางวัลที่เหลือ ${short} คน` : `${S.prizes.length - now} รางวัล  มา ${left} จาก ${S.names.length - now} คน`) + '\nใครไม่มา กดที่ตัว  กดอีกทีคือมา' : done ? 'ยินดีด้วย' : `จับครั้งที่ ${now + 1} จาก ${S.prizes.length}  มีลุ้น ${left} คน`;
+  $('go').disabled = done || !left || (ready && short > 0);
 };
 let men = {}, gifts = [], busy = false, ready = !S.results.length, pop = false;
 const show = (el, delay) => { if (pop && !calm) el.animate([{opacity: 0, transform: 'translateY(30%) scale(.6)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {opacity: 1, transform: 'none'}], {duration: 380, delay, easing: 'ease-out', fill: 'backwards'}); };
@@ -565,10 +576,8 @@ const draw = () => {
   document.body.classList.toggle('ready', ready);
   document.body.classList.toggle('grand', !ready && (done || isGrand(now)));
   $('title').textContent = ready ? 'เช็กความพร้อม' : done ? 'ครบทุกรางวัลแล้ว' : S.prizes[now];
-  const short = S.prizes.length - now - left.length, all = S.names.length - now;
-  $('sub').textContent = ready ? (short > 0 ? `คนน้อยกว่ารางวัลที่เหลือ ${short} คน` : `${S.prizes.length - now} รางวัล  มา ${left.length} จาก ${all} คน`) + '\nกดที่ตัว เปลี่ยนสีเสื้อ  กดที่ชื่อ มา/ไม่มา' : done ? 'ยินดีด้วย' : `จับครั้งที่ ${now + 1} จาก ${S.prizes.length}  มีลุ้น ${left.length} คน`;
   $('go').textContent = ready ? 'พร้อมแล้ว' : 'จับรางวัล';
-  $('go').disabled = done || !left.length || (ready && short > 0);
+  tell();
   $('check').style.display = ready || done ? 'none' : '';
   $('go').style.display = done ? 'none' : '';
   const head = Math.max(document.querySelector('header').offsetHeight, u * 6.4);
@@ -602,7 +611,6 @@ const draw = () => {
     crew.forEach((id, i) => {                      // the hosts stand at the two ends of the shelf
       const plate = u * 2.5, h = Math.min(zone * .9 - plate, hw * 1.3), el = figure(id, hw, h, plate);
       put(el, i ? W - side - hw : side, shelf - h - plate); show(el, i * 150);
-      if (ready) restyle(el, id);
     });
     top = shelf + u * 1.6;
   }
@@ -622,13 +630,12 @@ const draw = () => {
     const r = Math.floor(k / best.c), inRow = r < rows - 1 ? best.c : ids.length - r * best.c;
     const el = figure(id, cw * .96, h, plate, done && !isHost(id) ? S.prizes[wins.indexOf(id)] : '', isGrand(wins.indexOf(id)));
     put(el, W / 2 + (k % best.c - inRow / 2) * cw + cw * .02, top + ch * (r + 1) - h - plate);
-    el.firstChild.style.animationDelay = -(k * 2.3 % 7) + 's';
     if (done) el.classList.add('yay');
-    if (ready) { restyle(el, id); attend(el, id); }
-    men[id] = el; show(el, (ready ? S.prizes.length * 110 + 150 : 0) + k * 45);
+    if (ready) attend(el, id);
+    men[id] = el;
   });
   const again = held && sky.querySelector(`[data-k="${held}"]`); if (again) again.focus();
-  cv.width = W; cv.height = H; pop = false;
+  cv.width = W / 2; cv.height = H / 2; pop = false;
 
   // Opening: the hosts greet from in front of the house
   const door = $('hosts'), gh = H * (tall ? .26 : .42), gp = u * 4, gw = gh * .8;
@@ -763,20 +770,17 @@ const close = () => {
   ['go', 'edit', 'check'].forEach(i => $(i).disabled = false);
   draw(); if (finished()) document.activeElement.blur(); else $('go').focus();      // a stray press at the end does nothing
 };
-// Opening: the house turns slowly until the button is pressed, then we walk in and stop at the TV. Press again to skip.
+// Opening: a still of the house (video was too heavy for the TV). Press to move in through the door; press again to skip.
 const arrive = () => {
   if ($('home').classList.contains('out')) return;
   $('home').classList.add('out'); pop = true; draw(); $('go').focus();
-  setTimeout(() => { $('home').hidden = true; $('loop').pause(); $('walk').pause(); }, 700);
+  setTimeout(() => { $('home').hidden = true; }, 700);
 };
 const enter = () => {
   if ($('home').classList.contains('in') || calm) return arrive();
   wake(); bell(659); bell(523, .45);               // doorbell
-  const v = $('walk');
-  v.playbackRate = 1.5; v.onended = v.onerror = arrive;
-  const p = v.play(); if (p) p.catch(arrive);
   $('home').classList.add('in');
-  setTimeout(() => { if (v.currentTime === 0) arrive(); }, 2500);   // clip missing or too slow to load
+  setTimeout(arrive, 1000);
 };
 // A remote can send one press twice, and the next button appears in the same spot
 let pressed = 0;
@@ -795,18 +799,19 @@ $('check').onclick = () => { if (!busy) { clearTimeout(auto); ready = true; draw
 
 // ---- Canvas: paper scraps on a win
 const cv = $('fx'), cx = cv.getContext('2d');
-let bits = [];
+let bits = [], falling = false;      // the canvas runs only while paper is in the air, at half resolution: TVs are slow
 const burst = () => {
   if (calm) return;
   const u = innerWidth / 100, ox = innerWidth * (bits.length ? .2 + Math.random() * .6 : .5);
-  bits = bits.concat(range(150, i => ({x: ox, y: innerHeight * .5, vx: (Math.random() - .5) * u * 1.9, vy: -Math.random() * u * 1.3 - u * .2,
+  bits = bits.concat(range(90, i => ({x: ox, y: innerHeight * .5, vx: (Math.random() - .5) * u * 1.9, vy: -Math.random() * u * 1.3 - u * .2,
     a: Math.random() * 6, s: u * (.5 + Math.random() * .7), c: ['#c41e33', '#d9b054', '#fff', '#c87a1c'][i % 4]})));
+  if (!falling) { falling = true; last = performance.now(); requestAnimationFrame(frame); }
 };
 let last = 0;
 const frame = t => {
   const d = Math.min(3, (t - last) / 16.7); last = t;
-  const W = cv.width, H = cv.height;
-  cx.clearRect(0, 0, W, H);
+  const W = innerWidth, H = innerHeight;
+  cx.setTransform(.5, 0, 0, .5, 0, 0); cx.clearRect(0, 0, W, H);
   for (const b of bits) {
     b.vy += W * .00022 * d; b.vx *= .985; b.x += b.vx * d; b.y += b.vy * d; b.a += .07 * d;
     cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.scale(1, Math.abs(Math.sin(b.a * 1.7)) + .1);
@@ -814,7 +819,8 @@ const frame = t => {
   }
   cv.style.zIndex = bits.length ? 6 : 1;
   bits = bits.filter(b => b.y < H + 40);
-  requestAnimationFrame(frame);
+  falling = bits.length > 0;
+  if (falling) requestAnimationFrame(frame);
 };
 
 // ---- Edit lists
@@ -880,13 +886,12 @@ addEventListener('resize', () => { if (!busy && !$('win').classList.contains('on
 
 // Online at /gift, the lists come from a shared copy that phones edit at /gift/edit. A list is taken once per saved
 // version, so an edit made on this screen stays until a phone saves again.
-// Who is away and shirt colours, as set on a phone. Only what changed there since last time is taken, so presses on this screen stay.
+// Who is away, as set on a phone. Only what changed there since last time is taken, so presses on this screen stay.
 const mark = looks => {
   const seen = S.seen || {};
   range(S.names.length, i => i).concat(HOSTS()).forEach(id => {
     const a = looks[nameOf(id)] || {}, b = seen[nameOf(id)] || {};
     if (!a.away !== !b.away) { if (a.away) S.away[id] = 1; else delete S.away[id]; }
-    if (a.shirt !== b.shirt) { if (a.shirt >= 0) S.shirts[id] = a.shirt; else delete S.shirts[id]; }
   });
   S.seen = looks;
 };
@@ -899,7 +904,7 @@ const pull = async () => {
 };
 if (location.pathname.indexOf('/gift') === 0) { pull(); setInterval(pull, 5000); }
 
-draw(); $('go').focus(); requestAnimationFrame(frame);
+draw(); $('go').focus();
 if (!S.results.length) { $('home').hidden = false; $('enter').focus(); }
 }
 </script>
