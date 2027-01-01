@@ -735,7 +735,8 @@ addEventListener('resize', () => { if (!busy && !$('win').classList.contains('on
 // version, so an edit made on this screen stays until a phone saves again.
 const pull = async () => {
   let d; try { d = await (await fetch('/api/gift', {cache: 'no-store'})).json(); } catch (e) { return; }
-  if (!d.rev || d.rev === S.rev || busy || $('dlg').open || $('win').classList.contains('on')) return;
+  const same = d.rev === S.rev && String(d.hosts) === String(S.hosts);   // an older page may have noted rev without the hosts
+  if (!d.rev || same || busy || $('dlg').open || $('win').classList.contains('on')) return;
   const added = S.names.every((n, i) => n === d.names[i]);
   // results point at positions in the list, so once the draw has started only people added at the end are safe
   if ((S.results.length || S.skipped.length) && !(added && d.prizes.length === S.prizes.length)) return;
