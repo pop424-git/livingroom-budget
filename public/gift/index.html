@@ -34,9 +34,12 @@ body.grand header,body.tense header{color:#fff6e4}
 body.grand #lamp i,body.tense #lamp i{opacity:1}
 body.tall #pane,body.tall #veil,body.tall #lamp{display:none}
 #home{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:#1d1007;overflow:hidden;transition:opacity .6s}
-#house,#roof{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transform-origin:46% 62%;transition:transform 1.3s cubic-bezier(.5,0,.8,.6)}
+#house,#night,#roof{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transform-origin:46% 62%;transition:transform 1.3s cubic-bezier(.5,0,.8,.6)}
 #roof{pointer-events:none}
-#home.in #house,#home.in #roof{transform:scale(3.2)}
+/* Day and night take turns: the same view at night fades in and out over the day picture */
+#night{opacity:0;animation:night 24s ease-in-out infinite}
+@keyframes night{0%,34%,100%{opacity:0}48%,86%{opacity:1}}
+#home.in #house,#home.in #night,#home.in #roof{transform:scale(3.2)}
 #home.out{opacity:0;pointer-events:none}
 #home>div{position:absolute;left:0;right:0;top:0;padding:4vh 0 9vh;text-align:center;color:#fff;background:linear-gradient(rgba(18,44,82,.75),rgba(18,44,82,0));transition:opacity .4s}
 #home.in>div,#home.in #hosts{opacity:0}
@@ -90,9 +93,9 @@ body.tense .won{opacity:.35}
 /* The child on the roof: runs across and back, leaning into the run, with a small bounce per step */
 .man.run{animation:lap var(--lap) ease-in-out infinite}
 .run .fig{transform-origin:50% 80%;animation:lean var(--lap) ease-in-out infinite}
-.man.run .in{animation:bounce .2s ease-in-out infinite alternate}
-.step{position:absolute;left:-6.9%;top:-6.6%;width:113.8%;height:106.6%;animation:step .4s step-end infinite}
-.step+.step{opacity:0;animation-delay:-.2s}
+.man.run .in{animation:bounce .16s ease-in-out infinite alternate}
+.step{position:absolute;left:-6.9%;top:-6.6%;width:113.8%;height:106.6%;animation:step .32s step-end infinite}
+.step+.step{opacity:0;animation-delay:-.16s}
 @keyframes lap{0%,100%{transform:translateX(calc(var(--run)*-1))}50%{transform:translateX(var(--run))}}
 @keyframes lean{0%,50%,100%{transform:none}8%,42%{transform:rotate(9deg)}58%,92%{transform:rotate(-9deg)}}
 @keyframes bounce{from{transform:none}to{transform:translateY(-4%)}}
@@ -160,7 +163,7 @@ textarea{display:block;width:100%;height:42vh;margin-top:4px;padding:10px;border
 #msg{min-height:1.5em;margin:10px 0;color:#a11325}
 dialog div.row{display:flex;flex-wrap:wrap;justify-content:flex-end}
 dialog button,dialog button.main{font-size:16px;margin:4px 0 4px 8px}
-@media (prefers-reduced-motion:reduce){.in,.man img,.man.run,.man.run .in,.run .fig{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.in,#night,.man img,.man.run,.man.run .in,.run .fig{animation:none!important}}
 </style>
 </head>
 <body>
@@ -175,6 +178,7 @@ dialog button,dialog button.main{font-size:16px;margin:4px 0 4px 8px}
 </header>
 <section id="home" hidden>
   <img id="house" src="house-loop.jpg" alt="">
+  <img id="night" src="house-night.jpg" alt="">
   <aside id="hosts"></aside>
   <div><h2>จับฉลากของขวัญ</h2><p id="welcome"></p><button id="enter" class="main">เริ่มจับรางวัล</button></div>
   <aside id="roof"></aside>
@@ -688,7 +692,7 @@ const draw = () => {
       run = Math.min(600 * z, W / 2 - rw / 2);      // as far as the roof, or the screen, goes
     const svg = drawing(star);
     el.querySelector('.fig').innerHTML = STEPS.map(hide => picture(svg, 'step', hide)).join('');
-    el.classList.add('run'); el.style.setProperty('--run', run + 'px'); el.style.setProperty('--lap', Math.max(4, run / z / 65) + 's');
+    el.classList.add('run'); el.style.setProperty('--run', run + 'px'); el.style.setProperty('--lap', Math.max(3, run / z / 92) + 's');
     el.style.left = W / 2 - rw / 2 + 'px'; el.style.top = H / 2 - 50 * z - rh + 'px';
     roof.appendChild(el);
   }
