@@ -36,6 +36,8 @@ body.tall #pane,body.tall #veil,body.tall #lamp{display:none}
 #home{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:#1d1007;overflow:hidden;transition:opacity .6s}
 #house,#night,#roof{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transform-origin:46% 62%;transition:transform 1.3s cubic-bezier(.5,0,.8,.6)}
 #roof{pointer-events:none}
+/* The room waits unpainted behind the opening: one crowd moving at a time is enough for a TV */
+#home:not([hidden]):not(.out)~#sky{visibility:hidden}
 /* Day and night take turns: the same view at night fades in and out over the day picture */
 #night{opacity:0;animation:night 24s ease-in-out infinite}
 @keyframes night{0%,34%,100%{opacity:0}48%,86%{opacity:1}}
@@ -614,6 +616,42 @@ const tell = () => {
 };
 let men = {}, gifts = [], busy = false, ready = !S.results.length, pop = false;
 const show = (el, delay) => { if (pop && !calm) el.animate([{opacity: 0, transform: 'translateY(30%) scale(.6)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {opacity: 1, transform: 'none'}], {duration: 380, delay, easing: 'ease-out', fill: 'backwards'}); };
+const opening = (W, H, u, tall) => {
+  // Opening. The smallest child who is here (the first name marked under 7) runs left and right on the roof. Places are in pixels of the 1920 x 1080 picture, which covers the screen
+  const roof = $('roof'), here = range(S.names.length, i => i).filter(i => !S.away[i]), star = here.filter(i => kindOf(i).tiny)[0],
+    z = Math.max(W / 1920, H / 1080);
+  roof.textContent = '';
+  if (star !== undefined) {
+    const rh = 250 * z, rp = 42 * z, rw = 220 * z, el = figure(star, rw, rh, rp),
+      run = Math.min(600 * z, W / 2 - rw / 2);      // as far as the roof, or the screen, goes
+    const svg = drawing(star);
+    el.querySelector('.fig').innerHTML = STEPS.map(hide => picture(svg, 'step', hide)).join('');
+    el.classList.add('run'); el.style.setProperty('--run', run + 'px'); el.style.setProperty('--lap', Math.max(3, run / z / 92) + 's');
+    el.style.left = W / 2 - rw / 2 + 'px'; el.style.top = H / 2 - 50 * z - rh + 'px';
+    roof.appendChild(el);
+  }
+  // Everyone else who is here lines up as for a group photo: grown-ups on the deck, then the ground row with the children in the middle and the hosts at the ends
+  const line = $('hosts'), rest = here.filter(i => i !== star), kids = rest.filter(i => kindOf(i).age === 'kid'), grown = rest.filter(i => kids.indexOf(i) < 0), hosts = HOSTS();
+  const back = Math.min(grown.length, Math.floor((rest.length + hosts.length) / 2)), side = grown.slice(back), half = side.length >> 1;
+  const front = hosts.slice(0, 1).concat(side.slice(0, half), kids, side.slice(half), hosts.slice(1)), Y = y => H / 2 + (y - 540) * z;
+  const row = (ids, span, feet, size, plate, above) => ids.forEach((id, i) => {
+    const cell = Math.min(span / ids.length, size * 1.15), el = figure(id, cell * .96, size, plate);
+    el.style.left = W / 2 + (i - ids.length / 2 + .02) * cell + 'px'; el.style.top = feet - size + 'px';
+    el.style.setProperty('--d', i * .22 - 6 + 's');                  // the cheer runs along the row
+    if (isHost(id)) el.classList.add('yay');
+    if (above) { const t = el.querySelector('.plate').style; t.bottom = 'auto'; t.top = above - feet + size + 'px'; }
+    line.appendChild(el);
+  });
+  line.textContent = '';
+  if (tall) {                                                        // a phone held upright: four short rows under the eave
+    const all = grown.slice(0, back).concat(front), n = Math.ceil(all.length / 4), top = Y(580), step = (H - u * 11 - top) / 4;
+    range(4, k => row(all.slice(k * n, k * n + n), W * .96, top + step * (k + .78), step * .78, step * .2));
+  } else {
+    row(grown.slice(0, back), 1230 * z, Y(792), 182 * z, 30 * z, Y(545));      // names of the deck row hang on the eave, clear of the heads in front
+    const feet = H - u * 9.3;                                        // just above the button; no taller than leaves the faces on the deck clear
+    row(front, Math.min(W * .97, 1800 * z), feet, Math.min(200 * z, Math.max(90 * z, feet - Y(707))), 32 * z);
+  }
+};
 const draw = () => {
   const W = innerWidth, H = innerHeight, tall = W < H, root = document.documentElement.style;
   const u = tall ? W / 56 : Math.min(W / 100, H / 56.25), side = u * (tall ? 2 : 5), wide = W - side * 2;
@@ -685,26 +723,7 @@ const draw = () => {
   const again = held && sky.querySelector(`[data-k="${held}"]`); if (again) again.focus();
   cv.width = W / 2; cv.height = H / 2; pop = false;
 
-  // Opening: the hosts greet from in front of the house
-  const door = $('hosts'), gh = H * (tall ? .26 : .42), gp = u * 4, gw = gh * .8;
-  door.textContent = '';
-  HOSTS().forEach((id, i) => {
-    const el = figure(id, gw, gh, gp);
-    el.classList.add('yay'); el.style.bottom = u * 2 + 'px'; el.style[i ? 'right' : 'left'] = u * 3 + 'px';
-    el.firstChild.style.animationDelay = -i * 3 + 's'; door.appendChild(el);
-  });
-  // The smallest child (the first name marked under 7) runs left and right on the roof. Places are in pixels of the 1920 x 1080 picture, which covers the screen
-  const roof = $('roof'), star = range(S.names.length, i => i).filter(i => kindOf(i).tiny)[0];
-  roof.textContent = '';
-  if (star !== undefined) {
-    const z = Math.max(W / 1920, H / 1080), rh = 250 * z, rp = 42 * z, rw = 220 * z, el = figure(star, rw, rh, rp),
-      run = Math.min(600 * z, W / 2 - rw / 2);      // as far as the roof, or the screen, goes
-    const svg = drawing(star);
-    el.querySelector('.fig').innerHTML = STEPS.map(hide => picture(svg, 'step', hide)).join('');
-    el.classList.add('run'); el.style.setProperty('--run', run + 'px'); el.style.setProperty('--lap', Math.max(3, run / z / 92) + 's');
-    el.style.left = W / 2 - rw / 2 + 'px'; el.style.top = H / 2 - 50 * z - rh + 'px';
-    roof.appendChild(el);
-  }
+  opening(W, H, u, tall);
   $('welcome').textContent = S.hosts.length ? HOSTS().map(label).join(' และ ') + ' ยินดีต้อนรับ' : '';
 };
 
