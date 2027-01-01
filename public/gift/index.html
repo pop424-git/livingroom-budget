@@ -157,6 +157,18 @@ body.tense .host .in{animation:joy .6s ease-in-out infinite}
 #card small{color:#3b2818;font-family:Mitr,"Leelawadee UI",sans-serif}
 #big.open #card{opacity:1;transform:none}
 #acts{z-index:1}
+/* The gift swap uses the same room, with its own people */
+#swap{position:fixed;top:0;left:0;right:0;bottom:0;z-index:4;text-align:center}
+body.swap #home,body.swap #sky,body.swap header,body.swap #lamp{display:none}
+#swap h2{position:absolute;left:0;right:0;top:calc(var(--u)*3.2);margin:0;padding:0 calc(var(--u)*2);font:400 calc(var(--u)*3.8)/1.35 Chonburi,Mitr,serif}
+#swap p{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*8.7);margin:0;padding:.15em 1em;border-radius:2em;background:#fffdf8;white-space:nowrap;font-size:calc(var(--u)*1.8)}
+.host .plate small{color:#ffe9c9}
+#swap nav{position:absolute;right:calc(var(--u)*1.5);top:calc(var(--u)*.9);margin:0;z-index:2}
+#swap .drawn{opacity:.22}
+#swap .drawn .in,#swap .drawn img{animation:none}
+#swap .mid{position:absolute;display:flex;align-items:center;justify-content:center;font-family:Chonburi,Mitr,serif;color:#a11325}
+#spin{position:fixed;left:50%;bottom:calc(var(--u)*1.5);transform:translateX(-50%);min-width:calc(var(--u)*20);margin:0;white-space:nowrap}
+#skip,#toSwap{position:fixed;left:calc(50% + var(--u)*11.5);bottom:calc(var(--u)*1.9);margin:0;white-space:nowrap}
 dialog{width:760px;max-width:94vw;max-height:94vh;overflow:auto;border:0;border-radius:12px;padding:24px;background:#fffdf8;color:#2b2110}
 dialog::backdrop{background:rgba(29,16,7,.7)}
 dialog h2{margin:0 0 8px;font:400 28px/1.35 Chonburi,Mitr,serif}
@@ -176,13 +188,13 @@ dialog button,dialog button.main{font-size:16px;margin:4px 0 4px 8px}
 
 <header>
   <div><h1 id="title"></h1><p id="sub" aria-live="polite"></p></div>
-  <nav><button id="check">เช็กคน</button><button id="edit">รายชื่อ</button><button id="full">เต็มจอ</button><button id="go" class="main">จับรางวัล</button></nav>
+  <nav><button id="check">เช็กคน</button><button id="edit">รายชื่อ</button><button id="swap2">แลกของ</button><button id="full">เต็มจอ</button><button id="go" class="main">จับรางวัล</button></nav>
 </header>
 <section id="home" hidden>
   <img id="house" src="house-loop.jpg" alt="">
   <img id="night" src="house-night.jpg" alt="">
   <aside id="hosts"></aside>
-  <div><h2>จับฉลากของขวัญ</h2><p id="welcome"></p><button id="enter" class="main">เริ่มจับรางวัล</button></div>
+  <div><h2>จับฉลากของขวัญ</h2><p id="welcome"></p><button id="enter" class="main">เริ่มจับรางวัล</button><button id="toSwap">จับแลกของขวัญ</button></div>
   <aside id="roof"></aside>
 </section>
 <main id="sky"></main>
@@ -190,6 +202,13 @@ dialog button,dialog button.main{font-size:16px;margin:4px 0 4px 8px}
 <section id="win" aria-live="assertive">
   <div id="big"></div>
   <div id="acts"><button id="next" class="main">รางวัลต่อไป</button><button id="redo">ไม่อยู่ จับใหม่</button></div>
+</section>
+
+<section id="swap" hidden>
+  <nav><button id="again">เริ่มวงใหม่</button><button id="leave">กลับ</button></nav>
+  <h2 id="swapT"></h2><p id="swapS" aria-live="polite"></p>
+  <div id="ring"></div>
+  <button id="spin" class="main"></button><button id="skip">ไม่อยู่ จับใหม่</button>
 </section>
 
 <dialog id="dlg">
@@ -216,7 +235,8 @@ let S = {
   names: range(18, i => 'ชื่อ ' + (i + 1)),
   prizes: range(9, i => i < 8 ? 'รางวัลที่ ' + (i + 1) : 'รางวัลใหญ่'),   // the last line is always the grand prize
   hosts: [],            // give the presents away, never drawn; up to two
-  results: [], away: {}
+  results: [], away: {},
+  chain: [], closed: false      // the gift swap: each person gets the gift of the next one; closed once the last got the first one's
 };
 const KEY = 'gift-draw', DRAFT = KEY + '-draft';
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -243,7 +263,7 @@ const setLists = (names, prizes) => {
   const won = S.results.map(at);
   if (won.length && (prizes.length < S.prizes.length || won.indexOf(-1) >= 0 || new Set(won).size < won.length)) return false;
   const move = o => { const m = {}; Object.keys(o).forEach(id => { const j = id[0] === 'h' ? id : at(id); if (j !== -1) m[j] = o[id]; }); return m; };
-  S.away = move(S.away); S.results = won; S.names = names; S.prizes = prizes;
+  S.away = move(S.away); S.results = won; S.chain = S.chain.map(id => isHost(id) ? id : at(id)).filter(id => id !== -1); S.names = names; S.prizes = prizes;
   return true;
 };
 const finished = () => S.results.length >= S.prizes.length;
@@ -876,6 +896,100 @@ $('next').onclick = once(() => {
 $('redo').onclick = () => { if (!busy) { S.away[S.results.pop()] = 1; save(); close(); } };
 $('check').onclick = () => { if (!busy) { clearTimeout(auto); ready = true; draw(); } };      // someone arrived late or left
 
+// ---- Gift swap. Everyone who is here, hosts too, brought one gift. One person is drawn to start; whoever's gift they
+// draw goes next, and so on, and the last one gets the first one's gift. So it is one ring: nobody can draw their own.
+let shown = false, spots = {};
+const swapping = () => !$('swap').hidden;
+const spare = () => range(S.names.length, i => i).concat(HOSTS()).filter(id => !S.away[id] && S.chain.indexOf(id) < 0);
+const ring = () => {
+  const W = innerWidth, H = innerHeight, tall = W < H, u = parseFloat(document.documentElement.style.getPropertyValue('--u')), box = $('ring');
+  S.chain = S.chain.filter(id => nameOf(id));                        // a host may have been taken off the list
+  const c = S.chain, n = c.length, rest = spare(), done = S.closed, me = done ? c[n - 1] : shown ? c[n - 2] : c[n - 1], from = done ? c[0] : c[n - 1];
+  const put = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; box.appendChild(el); return el; };
+  const grid = (ids, top, height, each) => {                         // people as large as the space allows
+    let best = {k: 0, c: 1};
+    for (let m = 1; m <= ids.length; m++) { const k = Math.min(W * .96 / m, height / Math.ceil(ids.length / m) * .72); if (k > best.k) best = {k, c: m}; }
+    const rows = Math.ceil(ids.length / best.c), cw = Math.min(W * .96 / best.c, u * 19), ch = height / rows;
+    ids.forEach((id, k) => {
+      const at = Math.floor(k / best.c), inRow = at < rows - 1 ? best.c : ids.length - at * best.c, el = each(id, cw * .95, ch * .97, k);
+      put(el, W / 2 + (k % best.c - inRow / 2) * cw + cw * .025, top + ch * at);
+      el.style.setProperty('--d', -(k * 2.3 % 6) + 's'); spots[id] = el;
+    });
+  };
+  box.textContent = ''; spots = {};
+  const end = done && !shown, top = u * 12.5, tallness = H * (tall ? .25 : .34), low = H - u * 8.5;
+  if (end) {                                                         // who got whose, in the order drawn
+    grid(c, u * 12, low - u * 12, (id, w, h, k) => { const el = figure(id, w, h * .74, h * .26, 'ได้ของ ' + label(c[(k + 1) % n])); el.classList.add('yay'); return el; });
+  } else {
+    const plate = tallness * .2, h = tallness - plate, w = W * (tall ? .36 : .25), xs = tall ? [.2, .8] : [.3, .7];
+    const big = (id, x, got) => put(figure(id, w, h, plate, got), W * x - w / 2, top);
+    const mid = (text, x, size) => { const d = document.createElement('div'); d.className = 'mid'; d.textContent = text; d.style.cssText = `width:${W * .26}px;height:${h}px;font-size:${size}px`; return put(d, W * x - W * .13, top); };
+    if (me === undefined) { if (n) big(from, .5).classList.add('yay'); else put(gift(h * .9, true), W / 2 - h * .45, top + h * .2); }
+    else if (shown) {
+      big(me, xs[0], 'ได้ของ ' + label(from)).classList.add('yay'); big(from, xs[1]).classList.add('yay'); mid('ได้ของจาก', .5, u * (tall ? 2.2 : 3.4));
+      const g = box.querySelector('.fig .box');                      // the gift flies over from its giver
+      if (!calm) g.animate([{transform: `translate(${W * (xs[1] - xs[0])}px,0)`}, {transform: `translate(${W * (xs[1] - xs[0]) / 2}px,-60%) rotate(-12deg)`}, {transform: 'none'}], {duration: FAST ? 50 : 900, easing: 'ease-in-out'});
+    } else { big(me, xs[0]); mid('?', xs[1], h * .7); put(gift(h * .6, false), W / 2 - h * .3, top + h * .5).classList.add('now'); }
+    grid(c.concat(rest).sort((a, b) => (isHost(a) ? 999 + +a[1] : a) - (isHost(b) ? 999 + +b[1] : b)), top + tallness + u * 1.2, low - top - tallness - u * 1.2, (id, cw, ch) => {
+      const el = figure(id, cw, ch * .8, ch * .2); if (c.indexOf(id) >= 0) el.classList.add('drawn'); return el;
+    });
+  }
+  const few = !n && rest.length < 2, next = c[n - 1];
+  $('swapT').textContent = end ? 'แลกของขวัญครบทุกคนแล้ว' : !n ? 'จับฉลากแลกของขวัญ' : n < 2 ? 'เริ่มที่ ' + label(next) : shown ? `${label(me)} ได้ของ ${label(from)}` : `${label(me)} ได้ของใคร`;
+  $('swapS').textContent = end ? `${n} คน ได้ของคนละชิ้น` : few ? 'ต้องมีอย่างน้อย 2 คน' : !n ? `${rest.length} คน  จับได้ของใคร คนนั้นจับต่อ` : done ? 'ครบวงพอดี' : rest.length ? `เหลือ ${rest.length} คน` : `เหลือของชิ้นสุดท้าย ของ ${label(c[0])}`;
+  $('spin').textContent = end ? 'กลับหน้าแรก' : done ? 'ดูผลทั้งหมด' : !n ? 'จับคนแรก' : `${label(next)} จับต่อ`;
+  $('spin').disabled = busy || few; $('leave').disabled = $('again').disabled = busy;
+  $('again').style.display = n ? '' : 'none'; $('again').textContent = 'เริ่มวงใหม่';
+  $('skip').style.display = !busy && shown && !done && (rest.length || n > 1) ? '' : 'none';
+};
+const spin = async () => {
+  if (busy) return;
+  if (S.closed) { if (shown) { shown = false; ring(); $('spin').focus(); } else leave(); return; }
+  const rest = spare();
+  if (!S.chain.length && rest.length < 2) return;
+  busy = true; shown = false; wake(); ring();
+  const pick = rest.length ? rest[rnd(rest.length)] : S.chain[0];
+  if (rest.length > 1) {                                             // the light hops between those left, slowing down, and stops on the one
+    band('quick', 105);
+    const hops = 16; let was = -1;
+    for (let k = 0; k < hops; k++) {
+      const others = rest.filter(id => id !== was && (k < hops - 2 || id !== pick)), now = k === hops - 1 || !others.length ? pick : others[rnd(others.length)];
+      if (spots[was]) spots[was].classList.remove('hot');
+      spots[now].classList.add('hot'); was = now; bell(scale[k % 5] * .5);
+      if (k === hops - 6) band.level = 1;
+      await wait(80 + k * k * 2.4);
+    }
+    hush(.12);
+  } else { spots[pick].classList.remove('drawn'); spots[pick].classList.add('hot'); for (let k = 0; k < 3; k++) { drum(); await wait(450); } }
+  await wait(500);
+  if (rest.length) S.chain.push(pick); else S.closed = true;
+  save(); shown = true; ring();
+  fanfare(S.closed ? 'build' : 'quick'); burst();
+  await wait(1000);
+  busy = false; rouse();
+};
+const rouse = () => {                                                // wake the buttons without drawing the people again
+  $('spin').disabled = $('leave').disabled = $('again').disabled = false;
+  $('skip').style.display = S.closed ? 'none' : ''; $('spin').focus();
+};
+const swap = () => {
+  if (busy) return;
+  clearTimeout(auto); wake(); shown = false;
+  $('swap').hidden = false; document.body.classList.add('swap'); ring(); $('spin').focus();
+};
+const leave = () => {
+  if (busy) return;
+  hush(.5); $('swap').hidden = true; document.body.classList.remove('swap'); draw(); $($('home').hidden ? 'go' : 'enter').focus();
+};
+$('toSwap').onclick = $('swap2').onclick = once(swap);
+$('spin').onclick = once(spin); $('leave').onclick = once(leave);
+$('skip').onclick = once(() => { if (!busy && S.chain.length) { S.away[S.chain.pop()] = 1; shown = false; save(); ring(); $('spin').focus(); } });
+$('again').onclick = e => {                        // two presses, as for the prizes
+  if (busy) return;
+  if (e.target.textContent !== 'กดอีกครั้งเพื่อล้าง') { e.target.textContent = 'กดอีกครั้งเพื่อล้าง'; return; }
+  S.chain = []; S.closed = shown = false; save(); ring(); $('spin').focus();
+};
+
 // ---- Canvas: paper scraps on a win
 const cv = $('fx'), cx = cv.getContext('2d');
 let bits = [], falling = false;      // the canvas runs only while paper is in the air, at half resolution: TVs are slow
@@ -940,7 +1054,7 @@ $('full').onclick = () => {
 // Arrows move to the nearest button, or person on the check screen. Space, Enter, or a slide clicker's "next" drives the whole show.
 const ARROWS = {37: [-1, 0], 38: [0, -1], 39: [1, 0], 40: [0, 1]};
 const step = d => {
-  const layer = $('dlg').open ? ['#dlg'] : !$('home').hidden ? ['#home'] : $('win').classList.contains('on') ? ['#acts'] : ['header', '#sky'];
+  const layer = $('dlg').open ? ['#dlg'] : swapping() ? ['#swap'] : !$('home').hidden ? ['#home'] : $('win').classList.contains('on') ? ['#acts'] : ['header', '#sky'];
   const all = Array.from(document.querySelectorAll(layer.map(l => l + ' button,' + l + ' [tabindex]').join())).filter(e => !e.disabled && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
   const mid = e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
   if (all.indexOf(document.activeElement) < 0) { const e = all.filter(x => x.classList.contains('main'))[0] || all[0]; if (e) e.focus(); return; }
@@ -959,9 +1073,9 @@ addEventListener('keydown', e => {
   if (e.key !== 'PageDown' && t.tagName === 'BUTTON') return;
   e.preventDefault();
   if (e.key !== 'PageDown' && t.getAttribute('data-k')) { t.click(); return; }
-  if (!$('home').hidden) $('enter').click(); else if (!busy) $($('win').classList.contains('on') ? 'next' : 'go').click();
+  if (swapping()) $('spin').click(); else if (!$('home').hidden) $('enter').click(); else if (!busy) $($('win').classList.contains('on') ? 'next' : 'go').click();
 });
-addEventListener('resize', () => { if (!busy && !$('win').classList.contains('on')) draw(); });
+addEventListener('resize', () => { if (!busy && !$('win').classList.contains('on')) { draw(); if (swapping()) ring(); } });
 
 // Online at /gift, the lists come from a shared copy that phones edit at /gift/edit. A list is taken once per saved
 // version, so an edit made on this screen stays until a phone saves again.
@@ -979,7 +1093,7 @@ const pull = async () => {
   const same = d.rev === S.rev && String(d.hosts) === String(S.hosts) && S.seen;   // an older page may have noted rev without the rest
   if (!d.rev || same || busy || $('dlg').open || $('win').classList.contains('on')) return;
   if (!setLists(d.names, d.prizes)) return;
-  S.hosts = d.hosts; S.rev = d.rev; mark(d.looks || {}); save(); draw();
+  S.hosts = d.hosts; S.rev = d.rev; mark(d.looks || {}); save(); draw(); if (swapping()) ring();
 };
 if (location.pathname.indexOf('/gift') === 0) { pull(); setInterval(pull, 5000); }
 
