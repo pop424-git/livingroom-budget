@@ -71,7 +71,9 @@ button:disabled{opacity:.35;cursor:default}
 .prize{transition:opacity .8s}
 .prize.now .glow{opacity:.9}
 body.tense .prize:not(.now){opacity:.3}
-.won{position:absolute;height:calc(var(--u)*2.8);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;background:rgba(255,250,240,.72);color:#6b5136;border-radius:3px 3px 0 0;overflow-wrap:anywhere}
+.won .in{animation:joy .8s ease-in-out infinite}
+.won .plate{border-radius:3px 3px 0 0}
+@keyframes joy{0%,100%{transform:scale(1.06,.93)}18%{transform:none}50%{transform:translateY(-9%) rotate(3deg)}82%{transform:none}}
 body.tense .won{opacity:.35}
 .man{position:absolute;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .5s;transform-origin:50% 90%}
 .man .in{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:50% 85%;animation:hop 7s ease-in-out infinite}
@@ -181,18 +183,123 @@ const isGrand = p => p === S.prizes.length - 1;
 
 // ---- Sound
 let ac;
-const wake = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} };
+const wake = () => { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); studio(); } ac.resume(); } catch (e) {} };
 const tone = (f, len, vol, type, at) => {
   if (!ac) return;
   const t = ac.currentTime + (at || 0), o = ac.createOscillator(), g = ac.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
   if (type === 'triangle') o.frequency.exponentialRampToValueAtTime(f / 2, t + len);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + len);
 };
 const bell = (f, at) => { tone(f, 1.6, .16, 'sine', at); tone(f * 2.76, .7, .05, 'sine', at); };
 const drum = () => tone(110, .35, .5, 'triangle');
-const scale = [523, 587, 659, 784, 880];
+const scale = [587, 698, 784, 880, 1047], cheer = [587, 740, 880, 1175, 1480];
+
+// ---- Music, all played live by the browser. band() loops while the crowd thins: light plucks for early prizes, bass and
+// strings for the two before last, a full orchestra for the grand prize. band.level adds parts as the crowd thins
+// (0 crowd, 1 last few, 2 final two). It cuts to silence just before the answer, then fanfare() plays.
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+let out, room, hiss, part = null, timer;
+const studio = () => {                             // mixer: everything through one limiter, plus a hall echo
+  out = ac.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 12; out.attack.value = .001;
+  const master = ac.createGain(); master.gain.value = .7;   // headroom, so drum hits never distort
+  out.connect(master); master.connect(ac.destination);
+  const R = ac.sampleRate, ir = ac.createBuffer(1, R * 2, R), d = ir.getChannelData(0);
+  hiss = ac.createBuffer(1, R, R);
+  const n = hiss.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+  const wet = ac.createGain(); wet.gain.value = .3;
+  room = ac.createConvolver(); room.buffer = ir; room.connect(wet); wet.connect(out);
+};
+const newPart = () => { const g = ac.createGain(); g.connect(out); g.connect(room); return g; };
+const hush = len => {                              // fade the current piece; the echo rings on
+  clearInterval(timer);
+  if (!part) return;
+  const g = part; part = null;
+  g.gain.setValueAtTime(1, ac.currentTime); g.gain.linearRampToValueAtTime(0, ac.currentTime + len);
+  setTimeout(() => g.disconnect(), len * 1000 + 2500);
+};
+// kind: pluck, string, brass
+const note = (kind, m, t, len, vol) => {
+  const g = ac.createGain(), f = ac.createBiquadFilter(), pluck = kind === 'pluck', brass = kind === 'brass', rise = pluck ? .005 : brass ? .04 : .02;
+  f.type = 'lowpass'; f.frequency.setValueAtTime(pluck ? 3000 : brass ? 500 : 1500, t);
+  if (brass) f.frequency.linearRampToValueAtTime(2600, t + .09);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + rise);
+  if (!pluck) g.gain.setValueAtTime(vol, t + Math.max(rise, len * .6));
+  g.gain.linearRampToValueAtTime(0, t + len);
+  (pluck ? [0] : [-7, 7]).forEach(c => {
+    const o = ac.createOscillator(); o.type = pluck ? 'triangle' : 'sawtooth';
+    o.frequency.value = hz(m); o.detune.value = c; o.connect(f); o.start(t); o.stop(t + len + .02);
+  });
+  f.connect(g); g.connect(part);
+};
+const timpani = (t, vol) => {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(55, t + .12);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .7);
+  o.connect(g); g.connect(part); o.start(t); o.stop(t + .7);
+};
+const cymbal = (t, len, vol) => {
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = hiss; s.loop = true; f.type = 'highpass'; f.frequency.value = 6000;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  s.connect(f); f.connect(g); g.connect(part); s.start(t); s.stop(t + len);
+};
+const BARS = [[50, 53, 57], [46, 53, 58], [43, 50, 58], [45, 52, 57]];      // Dm, Bb, Gm, A without its third
+const RUN = [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 2, 1, 2];
+const band = (style, stepMs) => {
+  if (!ac) return;
+  hush(.1); part = newPart(); band.level = 0;
+  const grand = style === 'grand', quick = style === 'quick', len = stepMs / 1000;
+  let i = 0, t = ac.currentTime + .08;
+  const play = () => {
+    for (; t < ac.currentTime + .3; t += len, i++) {
+      const s = i % 16, ch = BARS[(i >> 4) % 4], up = band.level, root = ch[0];
+      if (quick) {
+        if (s % 2 === 0) note('pluck', ch[RUN[s]] + 24, t, .22, .2);
+        if (s % 8 === 0) note('pluck', root, t, .5, .4);
+      } else {
+        note('string', ch[RUN[s]] + (grand ? 0 : 12), t, len * .9, (s % 4 ? .035 : .06) * (grand ? 1.5 : 1));
+        if (s % 8 === 0) note('string', root - 12, t, len * 7.5, grand ? .13 : .09);
+        if (up > 0) ch.forEach(m => s === 0 && note('string', m + 12, t, len * 15.5, .035));
+      }
+      if (up > 0 || grand) cymbal(t, .05, s % 4 === 2 ? .05 : .018);
+      if (up > 0 && s % 8 === 0) timpani(t, quick ? .3 : .55);
+      if (grand) {
+        if (s === 0 || s === 6 || s === 12) timpani(t, .6);
+        if (s === 0 && i % 64 === 0) cymbal(t, 2, .16);
+        if (up > 0 && (s === 0 || s === 12)) ch.forEach(m => note('brass', m + 12, t, len * (s ? 3.5 : 10), .05));
+        if (up > 1 && s % 2 === 0) note('pluck', ch[RUN[15 - s]] + 36, t, .3, .1);
+      }
+      if (up > 1) timpani(t, .1 + .2 * (s / 16));                          // roll
+    }
+  };
+  play(); timer = setInterval(play, 60);
+};
+const CHORD = {Bb: [46, 53, 58, 62, 65], C: [48, 55, 60, 64, 67], D: [50, 57, 62, 66, 69], G: [43, 55, 59, 62, 67], A: [45, 57, 61, 64, 69]};
+// The grand prize's own theme: [chord, beats], and its tune as [note, beats]
+const THEME = [['Bb', 2], ['C', 2], ['D', 4], ['G', 2], ['A', 2], ['Bb', 2], ['C', 2], ['D', 6]];
+const TUNE = [[74, 1], [74, .5], [74, .5], [76, 2], [78, 1.5], [81, .5], [81, 2], [83, 1], [81, .5], [79, .5], [76, 1], [81, 1], [82, 1.5], [81, .5], [79, 1], [84, 1], [86, 6]];
+const fanfare = style => {
+  if (!ac) return;
+  hush(.1); part = newPart();
+  const grand = style === 'grand', beat = grand ? .44 : .17, loud = {quick: .04, build: .06, grand: .1}[style];
+  let t = ac.currentTime + .03;
+  const start = t;
+  (grand ? THEME : [['Bb', 1], ['C', 1], ['D', 8]]).forEach(([name, n], k, all) => {
+    const len = n * beat;
+    CHORD[name].forEach(m => { note('brass', m, t, len * .97, loud); if (grand) note('string', m + 12, t, len, .05); });
+    if (style !== 'quick') timpani(t, .6);
+    if (grand) for (let b = 1; b < n; b++) timpani(t + b * beat, b % 2 ? .25 : .45);
+    if (k === all.length - 1 || (grand && k % 2 === 0)) cymbal(t, 2.2, grand ? .2 : .1);
+    t += len;
+  });
+  if (!grand) return;
+  t = start;
+  TUNE.forEach(([m, n]) => { note('brass', m, t, n * beat * .95, .2); note('pluck', m + 12, t, .6, .2); t += n * beat; });
+};
 
 // ---- Wrapping paper: gold blocks of trees, reindeer and snowflakes, crossed by zigzag and diamond strips
 const deer = ['.#.#............','.#.#.#..........','.#####..........','...##...........','.####...........','#####...........','...###..........','...##########...','...############.','...##########.#.','...##########...','...##.....##....','...#.#....#.#...','...#.#....#.#...','...#.#....#.#...'];
@@ -355,7 +462,7 @@ const draw = () => {
   men = {}; gifts = []; sky.textContent = '';
   const put = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; sky.appendChild(el); return el; };
 
-  // The shelf: one box per prize, the grand prize largest. A box that has been won leaves a small name card.
+  // The shelf: one box per prize, the grand prize largest. A box that has been won makes room for its happy winner.
   let top = head;
   if (!done) {
     const n = S.prizes.length, zone = H * .215, unit = Math.min(wide / (n + .5), zone * .88 / TALL / 1.45), shelf = head + zone;
@@ -364,9 +471,11 @@ const draw = () => {
     S.prizes.forEach((p, i) => {
       const cell = unit * (isGrand(i) ? 1.45 : 1), w = cell * .92;
       if (i < now) {
-        const c = document.createElement('div'); c.className = 'won'; c.textContent = label(S.results[i]);
-        c.style.width = w + 'px'; c.style.fontSize = fit(c.textContent, w * .9, u * 2.6, u * 1.2) + 'px';
-        put(c, x + (cell - w) / 2, shelf - u * 2.8);
+        const id = S.results[i], plate = u * 2.5, h = Math.min(zone * .86 - plate, w * 1.3);
+        const el = put(figure(id, w, h, plate), x + (cell - w) / 2, shelf - h - plate);
+        el.classList.add('won', 'yay');
+        el.firstChild.style.animationDelay = -(i * .31 % .8) + 's';
+        if (i === now - 1 && !calm) el.animate([{opacity: 0, transform: 'translateY(60%) scale(.5)'}, {opacity: 1, transform: 'none'}], {duration: 600, easing: 'cubic-bezier(.3,1.5,.5,1)'});
       } else {
         const g = put(gift(w, isGrand(i), p), x + (cell - w) / 2, shelf - w * TALL);
         g.classList.add('prize'); if (i === now && !ready) g.classList.add('now');
@@ -400,12 +509,12 @@ const draw = () => {
 };
 
 // ---- Pace. Early prizes move briskly, the two before the grand prize build up, the grand prize takes its time.
-// sweep: total ms to clear the crowd; last: how many get a beat each, of `beat` ms; flips: glow jumps between the
+// tick: ms per sixteenth note of the music; sweep: total ms to clear the crowd; last: how many get a beat each, of `beat` ms; flips: glow jumps between the
 // final two; hold: silence before the answer; rattle: shakes before the lid opens
 const PACE = {
-  quick: {sweep: 1500, last: 3, beat: 420, flips: 5, step: 14, hold: 400, fly: 600, rattle: 1, rest: 600},
-  build: {sweep: 2000, last: 4, beat: 750, flips: 8, step: 11, hold: 700, fly: 750, rattle: 2, rest: 700},
-  grand: {sweep: 3200, last: 5, beat: 1500, flips: 14, step: 6, hold: 1800, fly: 1000, rattle: 5, rest: 1100}
+  quick: {name: 'quick', tick: 105, sweep: 1500, last: 3, beat: 420, flips: 5, step: 14, hold: 400, fly: 600, rattle: 1, rest: 600},
+  build: {name: 'build', tick: 94, sweep: 2000, last: 4, beat: 750, flips: 8, step: 11, hold: 700, fly: 750, rattle: 2, rest: 700},
+  grand: {name: 'grand', tick: 94, sweep: 3200, last: 5, beat: 1500, flips: 14, step: 6, hold: 1800, fly: 1000, rattle: 5, rest: 1100}
 };
 const paceOf = p => PACE[isGrand(p) ? 'grand' : p >= S.prizes.length - 3 ? 'build' : 'quick'];
 
@@ -418,18 +527,22 @@ const run = async () => {
   const ids = pool(), win = ids[rnd(ids.length)], out = shuffle(ids.filter(i => i !== win));
   let n = ids.length;
   const grand = isGrand(S.results.length), P = paceOf(S.results.length), crowd = Math.max(1, n - P.last);
+  band(P.name, P.tick);
   if (grand) for (let k = 0; k < 8; k++) { drum(); await wait(400 - k * 40); }
   drum(); await wait(350);
   for (const id of out) {
+    if (n === P.last) band.level = 1;
     if (n === P.last && P !== PACE.quick) document.body.classList.add('tense');
     if (n === 2) {                                 // final two: the glow jumps between them, slowing down
       const two = shuffle([id, win]);
+      band.level = 2;
       $('sub').textContent = 'สองคนสุดท้าย';
       for (let k = 0; k < P.flips; k++) {
         two.forEach((t, j) => { men[t].classList.toggle('hot', j === k % 2); men[t].classList.toggle('weak', j !== k % 2); });
         drum(); await wait(160 + k * k * P.step);
       }
       two.forEach(t => men[t].classList.remove('hot', 'weak'));
+      hush(.12);                                   // silence before the answer
       await wait(P.hold);
     }
     men[id].classList.add('off');
@@ -476,17 +589,17 @@ const reveal = async id => {
     await wait(isGrand(p) ? 760 - k * 80 : 430);
   }
   big.classList.add('open');
-  [523, 659, 784, 1046, 1318].forEach((f, i) => bell(f, i * .11));
+  fanfare(P.name); cheer.forEach((f, i) => bell(f, i * .11));
   burst();
   if (isGrand(p)) for (let k = 0; k < 3; k++) {
     await wait(900); burst();
-    [523, 659, 784, 1046, 1318].forEach((f, i) => bell(f * (k % 2 ? 1 : 1.125), i * .08));
   }
   await wait(P.rest);
   $('acts').style.visibility = ''; $('next').focus();
 };
 
 const close = () => {
+  hush(.8);
   $('win').classList.remove('on'); document.body.classList.remove('tense');
   ['go', 'edit'].forEach(i => $(i).disabled = false);
   draw(); $(finished() ? 'edit' : 'go').focus();
