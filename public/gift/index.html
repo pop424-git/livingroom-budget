@@ -87,6 +87,16 @@ body.tense .won{opacity:.35}
 /* Only the picture moves; the press target around it stays still */
 @keyframes cute{0%,20%,40%,60%,100%{transform:none}10%,30%,50%{transform:scale(1.025,.97)}66%{transform:scale(1.09,.88)}72%{transform:translateY(-9%) scale(.95,1.06)}78%{transform:scale(1.07,.91)}83%{transform:translateY(-4%) scale(.98,1.02)}88%{transform:scale(1.03,.96)}93%{transform:none}}
 @keyframes breathe{0%,100%{transform:none}50%{transform:scale(1.025,.97)}}
+/* The child on the roof: runs across and back, leaning into the run, with a small bounce per step */
+.man.run{animation:lap var(--lap) ease-in-out infinite}
+.run .fig{transform-origin:50% 80%;animation:lean var(--lap) ease-in-out infinite}
+.man.run .in{animation:bounce .2s ease-in-out infinite alternate}
+.step{position:absolute;left:-6.9%;top:-6.6%;width:113.8%;height:106.6%;animation:step .4s step-end infinite}
+.step+.step{opacity:0;animation-delay:-.2s}
+@keyframes lap{0%,100%{transform:translateX(calc(var(--run)*-1))}50%{transform:translateX(var(--run))}}
+@keyframes lean{0%,50%,100%{transform:none}8%,42%{transform:rotate(9deg)}58%,92%{transform:rotate(-9deg)}}
+@keyframes bounce{from{transform:none}to{transform:translateY(-4%)}}
+@keyframes step{0%{opacity:1}50%{opacity:0}}
 /* While drawing, only the lit person cheers, so the crowd just breathes */
 body.tense .man:not(.host):not(.won):not(.off) .in{animation:breathe 1.6s ease-in-out infinite}
 .off .in,.gone .in{animation:none}
@@ -150,7 +160,7 @@ textarea{display:block;width:100%;height:42vh;margin-top:4px;padding:10px;border
 #msg{min-height:1.5em;margin:10px 0;color:#a11325}
 dialog div.row{display:flex;flex-wrap:wrap;justify-content:flex-end}
 dialog button,dialog button.main{font-size:16px;margin:4px 0 4px 8px}
-@media (prefers-reduced-motion:reduce){.in,.man img{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.in,.man img,.man.run,.man.run .in,.run .fig{animation:none!important}}
 </style>
 </head>
 <body>
@@ -500,9 +510,12 @@ const drawing = id => {
 
   // Legs, then skirt or trousers
   const shoe = col => both(fill('M38 126Q36.500 119 43 119 49.500 119 48 126Z', col) + stroke('M38.400 125.300H47.600', '#fff', 1.3)), leg = col => both(fill('M39 102H47V121H39Z', col));
+  // Children's legs are one group per side, so a running child can lift them in turn
+  const kidLeg = col => fill('M39 102H47V121H39Z', skin) + fill('M39 115h8v6h-8z', CREAM) + fill('M38 126Q36.500 119 43 119 49.500 119 48 126Z', col) + stroke('M38.400 125.300H47.600', '#fff', 1.3);
+  const kidLegs = col => `<g class="lf">${kidLeg(col)}</g>` + mirror(`<g class="rt">${kidLeg(col)}</g>`);
   const trousers = ['#3c4a60', '#6b5443', '#4d5a4a', '#55506b'][v % 4];
-  const legs = kid && girl ? leg(skin) + both(fill('M39 115h8v6h-8z', CREAM)) + shoe('#c8323a') + fill('M34 92H66L77 111Q72 116 67 112 62 117 56 113 50 118 44 113 38 117 33 112 28 116 23 111Z', shirt) + stroke('M38 97L33 109M46 98L44 110M54 98L56 110M62 97L67 109', fold, 1.1, .55)
-    : kid ? leg(skin) + both(fill('M39 115h8v6h-8z', CREAM)) + shoe('#2f66a8') + fill('M33 98H67L68 113H52L50 107 48 113H32Z', trousers)
+  const legs = kid && girl ? kidLegs('#c8323a') + fill('M34 92H66L77 111Q72 116 67 112 62 117 56 113 50 118 44 113 38 117 33 112 28 116 23 111Z', shirt) + stroke('M38 97L33 109M46 98L44 110M54 98L56 110M62 97L67 109', fold, 1.1, .55)
+    : kid ? kidLegs('#2f66a8') + fill('M33 98H67L68 113H52L50 107 48 113H32Z', trousers)
     : girl && old ? shoe('#8a5a3a') + fill('M32 97H68L70 120Q50 124 30 120Z', '#7b3450') + stroke('M31.5 114.500Q50 118.500 69 114.500', '#edc46a', 2.6) + stroke('M31.800 110Q50 114 68.500 110', '#edc46a', 1) + [38, 46, 54, 62].map(x => `<path fill="#edc46a" stroke="none" d="M${x} 101l2.200 2.700-2.200 2.700-2.200-2.700z"/>`).join('')   // pha thung
     : girl && v % 2 === 0 ? leg(skin) + shoe('#a8683c') + fill('M33 96H67L74 115Q50 121 26 115Z', '#fff3de') + stroke('M39 101L35 114M47 102L46 116M54 102L55 116M61 101L65 114', '#c9ab83', 1.1, .8)
     : leg(trousers) + shoe(old ? '#6b4630' : '#f6efe4');
@@ -544,12 +557,14 @@ ${ink(atHead, 2.2, `<g fill="${skin}">${skull}</g>${cheeks}${stroke('M49.200 52.
 ${ink(atBody, 3, up)}</svg>`;
 };
 const MOODS = {calm: '.up,.laugh,.sad', joy: '.down,.open,.smile,.sad', sad: '.up,.laugh,.smile'}, drawn = {};
+const STEPS = ['lf', 'rt'].map(leg => MOODS.joy + `{display:none}.${leg}{transform:translateY(-7px)}.none`);      // two pictures of a run: one leg up, then the other
+const picture = (svg, name, hide) => {
+  const at = svg.indexOf('>') + 1;
+  return `<img class="${name}" alt="" decoding="sync" draggable="false" src="data:image/svg+xml,${encodeURIComponent(svg.slice(0, at) + `<style>${hide}{display:none}.halo *{fill:#fff!important;stroke:#fff!important;stroke-width:var(--w)!important;opacity:1!important}.halo .a{fill:none!important;stroke-width:var(--a)!important}.halo .a+path,.halo .a+path+path{fill:none!important}</style>` + svg.slice(at))}">`;
+};
 const person = id => {
   const k = kindOf(id), key = [k.sex, k.age, k.tiny, variant(id), isHost(id)].join();
-  if (!drawn[key]) {
-    const svg = drawing(id), at = svg.indexOf('>') + 1;
-    drawn[key] = Object.keys(MOODS).map(m => `<img class="${m}" alt="" decoding="sync" draggable="false" src="data:image/svg+xml,${encodeURIComponent(svg.slice(0, at) + `<style>${MOODS[m]}{display:none}.halo *{fill:#fff!important;stroke:#fff!important;stroke-width:var(--w)!important;opacity:1!important}.halo .a{fill:none!important;stroke-width:var(--a)!important}.halo .a+path,.halo .a+path+path{fill:none!important}</style>` + svg.slice(at))}">`).join('');
-  }
+  if (!drawn[key]) { const svg = drawing(id); drawn[key] = Object.keys(MOODS).map(m => picture(svg, m, MOODS[m])).join(''); }
   return drawn[key];
 };
 // One person of height h with a name plate below; winners hold their box and get a second line
@@ -665,12 +680,16 @@ const draw = () => {
     el.classList.add('yay'); el.style.bottom = u * 2 + 'px'; el.style[i ? 'right' : 'left'] = u * 3 + 'px';
     el.firstChild.style.animationDelay = -i * 3 + 's'; door.appendChild(el);
   });
-  // The smallest child (the first name marked under 7) cheers from the roof. Places are in pixels of the 1920 x 1080 picture, which covers the screen
+  // The smallest child (the first name marked under 7) runs left and right on the roof. Places are in pixels of the 1920 x 1080 picture, which covers the screen
   const roof = $('roof'), star = range(S.names.length, i => i).filter(i => kindOf(i).tiny)[0];
   roof.textContent = '';
   if (star !== undefined) {
-    const z = Math.max(W / 1920, H / 1080), rh = 250 * z, rp = 42 * z, rw = 220 * z, el = figure(star, rw, rh, rp);
-    el.classList.add('yay'); el.style.left = W / 2 + (tall ? 0 : 400) * z - rw / 2 + 'px'; el.style.top = H / 2 - 70 * z - rh + 'px';
+    const z = Math.max(W / 1920, H / 1080), rh = 250 * z, rp = 42 * z, rw = 220 * z, el = figure(star, rw, rh, rp),
+      run = Math.min(600 * z, W / 2 - rw / 2);      // as far as the roof, or the screen, goes
+    const svg = drawing(star);
+    el.querySelector('.fig').innerHTML = STEPS.map(hide => picture(svg, 'step', hide)).join('');
+    el.classList.add('run'); el.style.setProperty('--run', run + 'px'); el.style.setProperty('--lap', Math.max(4, run / z / 65) + 's');
+    el.style.left = W / 2 - rw / 2 + 'px'; el.style.top = H / 2 - 50 * z - rh + 'px';
     roof.appendChild(el);
   }
   $('welcome').textContent = S.hosts.length ? HOSTS().map(label).join(' และ ') + ' ยินดีต้อนรับ' : '';
