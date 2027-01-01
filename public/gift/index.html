@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จับฉลากของขวัญ</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="A prize draw for a party, made for a TV screen. Each person is a cartoon character, standing below a shelf of gift boxes in gold knit-pattern paper, in a calm Japanese-style living room reached by a 3D walk through the front door of a house; a check screen shows all prizes and names first; people drop out one by one until the winner jumps out of the prize box. Names and prizes are editable. Also known as a lucky draw, raffle or random name picker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mitr:wght@400;500&display=swap">
+<style>
+/* Old TV browsers: no clamp(), min(), inset, flex gap or optional chaining. --u is set by script (1% of a 16:9 frame).
+   --gold and --red are the wrapping papers, drawn by script. */
+:root{--u:10px;--floor:22vh;--side:120px;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#e6d8bb;color:#3b2818;font:400 16px/1.4 Mitr,"Leelawadee UI",Tahoma,sans-serif}
+.scene,#fx,#dark{position:fixed;left:0;width:100%;pointer-events:none}
+#fx,#dark,#room{top:0;height:100%}
+#room{background:linear-gradient(100deg,#f0e5cc,#e3d3b2 60%,#d9c7a3)}
+#room div{position:absolute}
+#slat{left:calc(var(--side) - var(--u)*.6);right:calc(var(--side) - var(--u)*.6);bottom:var(--floor);background:repeating-linear-gradient(90deg,#d3a875 0,#c4965f calc(var(--u)*.75),#835c35 calc(var(--u)*.76),#9a6f43 calc(var(--u)*1.1));box-shadow:calc(var(--u)*.5) calc(var(--u)*.3) calc(var(--u)*1) rgba(70,40,10,.3)}
+#pane{left:0;width:calc(var(--u)*3.4);top:17%;height:30%;border:calc(var(--u)*.7) solid #6f4327;border-left:0;background:linear-gradient(#fff,#eef3e4 70%,#c9d8ae)}
+#pane::before{content:"";position:absolute;left:0;right:calc(var(--u)*-1.2);top:calc(var(--u)*-1.4);height:72%;background:repeating-linear-gradient(#d9a765 0,#c08a48 calc(var(--u)*.55),rgba(255,255,255,.9) calc(var(--u)*.56),rgba(255,255,255,.9) calc(var(--u)*.95))}
+#veil{right:0;width:calc(var(--u)*3.6);top:16%;bottom:38%;background:repeating-linear-gradient(90deg,#f6ecd8 0,#e9dabb calc(var(--u)*.9),#c9b58e calc(var(--u)*1.55),#f6ecd8 calc(var(--u)*1.6))}
+#veil::before{content:"";position:absolute;right:0;left:calc(var(--u)*-.8);top:calc(var(--u)*-.5);height:calc(var(--u)*.8);background:#fbf5e8;box-shadow:0 2px 4px rgba(70,40,10,.3)}
+#planks{left:0;right:0;bottom:0;height:var(--floor);background:repeating-linear-gradient(90deg,rgba(90,50,15,.28) 0,rgba(90,50,15,.28) 2px,transparent 2px,transparent calc(var(--u)*13)),linear-gradient(#b98750,#cf9f68);border-top:calc(var(--u)*.6) solid #a87443}
+#dark{background:#1d1007;opacity:0;transition:opacity 1.4s}
+body.grand #dark{opacity:.55}
+body.tense #dark{opacity:.78}
+body.grand header,body.tense header{color:#fff6e4}
+#lamp{position:fixed;left:57%;top:0;width:calc(var(--u)*7.4);height:calc(var(--u)*6);margin-left:calc(var(--u)*-3);z-index:1;pointer-events:none}
+#lamp svg{position:absolute;width:100%;height:100%}
+#lamp i{position:absolute;left:-250%;width:600%;top:-180%;height:600%;background:radial-gradient(closest-side,rgba(255,221,160,.6),rgba(255,205,130,.2) 45%,rgba(255,205,130,0));opacity:.3;transition:opacity 1.4s}
+body.grand #lamp i,body.tense #lamp i{opacity:1}
+body.tall #pane,body.tall #veil,body.tall #lamp{display:none}
+#home{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:#1d1007;overflow:hidden;transition:opacity .6s}
+#home video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+#walk{opacity:0;transition:opacity .4s}
+#home.in #walk{opacity:1}
+#home.out{opacity:0;pointer-events:none}
+#home div{position:absolute;left:0;right:0;top:0;padding:4vh 0 9vh;text-align:center;color:#fff;background:linear-gradient(rgba(18,44,82,.75),rgba(18,44,82,0));transition:opacity .4s}
+#home.in div{opacity:0}
+#home h2{margin:0 0 calc(var(--u)*.8);font:400 calc(var(--u)*5.4)/1.35 Chonburi,Mitr,serif}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*.9) calc(var(--u)*2.5);z-index:3}
+header>div{display:flex;align-items:baseline;flex-wrap:wrap}
+h1{margin:0 calc(var(--u)*1.6) 0 0;font:400 calc(var(--u)*3.4)/1.35 Chonburi,Mitr,"Leelawadee UI",serif;overflow-wrap:anywhere}
+body.grand h1{font-size:calc(var(--u)*4.2)}
+#sub{margin:0;font-size:calc(var(--u)*1.7)}
+nav{display:flex;flex:none;margin-left:16px}
+button{min-height:44px;margin-left:calc(var(--u)*1);padding:.45em 1.1em;border:2px solid #6f4327;border-radius:8px;background:#fffaf0;color:#3b2818;font:500 calc(var(--u)*1.5)/1.3 Mitr,"Leelawadee UI",sans-serif;cursor:pointer}
+button.main{background:#b3172a;border-color:#b3172a;color:#fff;font-size:calc(var(--u)*2)}
+button:focus{outline:4px solid #6f4327;outline-offset:4px}
+#win button:focus,#home button:focus{outline-color:#fff}
+button:disabled{opacity:.35;cursor:default}
+#sky{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2}
+.shelf{position:absolute;left:calc(var(--side) - var(--u)*1.2);right:calc(var(--side) - var(--u)*1.2);height:calc(var(--u)*.8);border-radius:2px;background:linear-gradient(#e6bf8c,#b98550);box-shadow:0 calc(var(--u)*.5) calc(var(--u)*.6) rgba(50,25,5,.5)}
+.box{position:absolute;transition:transform .8s cubic-bezier(.4,0,.3,1),opacity .7s;transform-origin:50% 100%}
+.box .in{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:50% 100%;animation:hop 7s ease-in-out infinite}
+.glow{position:absolute;left:-40%;top:-40%;width:180%;height:180%;background:radial-gradient(closest-side,rgba(255,232,170,.85),rgba(255,222,140,0));opacity:0;transition:opacity .4s}
+.face,.lid{position:absolute;background-image:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,0) 30%,rgba(60,30,0,0) 65%,rgba(60,30,0,.35)),var(--paper)}
+.face{left:4%;right:4%;top:32%;bottom:0;border-radius:0 0 3px 3px}
+.lid{left:0;right:0;top:16%;height:18%;border-radius:3px;box-shadow:0 3px 5px rgba(50,25,0,.45)}
+.face::before,.lid::before{content:"";position:absolute;left:43%;width:14%;top:0;bottom:0;background:linear-gradient(90deg,#d42a3e,#a01224)}
+.box{--paper:var(--gold)}.box.red{--paper:var(--red)}
+.box.red .face::before,.box.red .lid::before{background:linear-gradient(90deg,#f0d690,#b88a30)}
+.lid svg{position:absolute;left:32%;width:36%;bottom:94%;overflow:visible;fill:#c41e33}
+.box.red .lid svg{fill:#e0bb62}
+.name{position:absolute;left:8%;right:8%;top:41%;height:51%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fffdf8;color:#4a0d14;border-radius:5px;box-shadow:0 2px 5px rgba(50,25,0,.4);font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.name small{font-weight:400}
+@keyframes hop{0%,88%,100%{transform:none}91%{transform:translateY(-5%) rotate(-3deg)}94%{transform:rotate(2deg)}97%{transform:rotate(-1deg)}}
+.prize{transition:opacity .8s}
+.prize.now .glow{opacity:.9}
+body.tense .prize:not(.now){opacity:.3}
+.won{position:absolute;height:calc(var(--u)*2.8);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;background:rgba(255,250,240,.72);color:#6b5136;border-radius:3px 3px 0 0;overflow-wrap:anywhere}
+body.tense .won{opacity:.35}
+.man{position:absolute;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .5s;transform-origin:50% 90%}
+.man .in{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:50% 85%;animation:hop 7s ease-in-out infinite}
+.man .fig{position:absolute;top:0}
+.man svg,.jump svg{display:block;width:100%;height:100%}
+.man .box svg{width:36%;height:auto}
+.plate{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2;font-weight:500;background:#fffdf8;color:#4a0d14;border-radius:calc(var(--u)*.7);box-shadow:0 2px 5px rgba(50,25,0,.35);overflow-wrap:anywhere}
+.plate small{font-weight:400;color:#6b5136}
+.up,.sad,.laugh{display:none}
+.hot .up,.yay .up,.hot .laugh,.yay .laugh,.off .sad{display:inline}
+.hot .down,.yay .down,.hot .smile,.yay .smile,.off .smile{display:none}
+.man.off{opacity:.24;transform:scale(.84)}
+.man.off .in{animation:none}
+.man.hot{transform:scale(1.16);z-index:4}
+.man.hot .glow{opacity:1}
+.man.weak{opacity:.55}
+body.ready .man{cursor:pointer}
+body.ready #lamp{display:none}
+.jump{position:absolute;bottom:0;transform:scale(.3);transform-origin:50% 100%;transition:transform .8s .1s cubic-bezier(.2,1.6,.4,1)}
+#big.open .jump{transform:translateY(-22%)}
+#win{position:fixed;top:0;left:0;right:0;bottom:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(29,16,7,.74)}
+#win.on{display:flex}
+#big{position:relative;flex:none}
+#big .in{animation:none}
+#big .glow{transition:opacity 1s}
+#big.open .glow{opacity:1}
+#big .lid{transition:transform .9s cubic-bezier(.2,.7,.3,1),opacity .9s}
+#big.open .lid{transform:translate(70%,-190%) rotate(50deg);opacity:0}
+#card{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2% 4%;background:#fffdf8;color:#a11325;border-radius:12px;font-family:Chonburi,Mitr,"Leelawadee UI",serif;line-height:1.3;overflow-wrap:anywhere;opacity:0;transform:translateX(-40%) scale(.2);transition:transform .9s cubic-bezier(.2,1.2,.4,1),opacity .3s}
+#card small{color:#3b2818;font-family:Mitr,"Leelawadee UI",sans-serif}
+#big.open #card{opacity:1;transform:none}
+#acts{display:flex;margin-top:calc(var(--u)*1.4);z-index:1}
+dialog{width:760px;max-width:94vw;max-height:94vh;overflow:auto;border:0;border-radius:12px;padding:24px;background:#fffdf8;color:#2b2110}
+dialog::backdrop{background:rgba(29,16,7,.7)}
+dialog h2{margin:0 0 8px;font:400 28px/1.35 Chonburi,Mitr,serif}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));grid-gap:16px}
+textarea{display:block;width:100%;height:42vh;margin-top:4px;padding:10px;border:2px solid #a88438;border-radius:8px;background:#fff;color:#2b2110;font:16px/1.6 Mitr,"Leelawadee UI",sans-serif;resize:vertical}
+#msg{min-height:1.5em;margin:10px 0;color:#a11325}
+dialog div.row{display:flex;flex-wrap:wrap;justify-content:flex-end}
+dialog button,dialog button.main{font-size:16px;margin:4px 0 4px 8px}
+@media (prefers-reduced-motion:reduce){.in{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="room" class="scene"><div id="planks"></div><div id="pane"></div><div id="veil"></div><div id="slat"></div></div>
+<div id="dark"></div>
+<div id="lamp" aria-hidden="true"><i></i><svg viewBox="0 0 110 90"><path stroke="#4a2c18" stroke-width="1.6" d="M55 0V34"/><rect x="50" y="30" width="10" height="11" rx="2" fill="#4a2c18"/><path fill="#fff8e8" d="M8 74Q8 40 55 39 102 40 102 74 90 84 55 84 20 84 8 74Z"/><path fill="#f3d9ae" d="M8 74Q20 64 55 64 90 64 102 74 90 84 55 84 20 84 8 74Z"/><ellipse cx="55" cy="74" rx="38" ry="7" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="3" d="M18 62Q22 50 38 46"/></svg></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header>
+  <div><h1 id="title"></h1><p id="sub" aria-live="polite"></p></div>
+  <nav><button id="edit">รายชื่อ</button><button id="full">เต็มจอ</button><button id="go" class="main">จับรางวัล</button></nav>
+</header>
+<section id="home" hidden>
+  <video id="loop" src="house-loop.mp4" poster="house-loop.jpg" autoplay muted loop playsinline></video>
+  <video id="walk" src="house-enter.mp4" preload="auto" muted playsinline></video>
+  <div><h2>จับฉลากของขวัญ</h2><button id="enter" class="main">เริ่มจับรางวัล</button></div>
+</section>
+<main id="sky"></main>
+
+<section id="win" aria-live="assertive">
+  <div id="big"></div>
+  <div id="acts"><button id="next" class="main">รางวัลต่อไป</button><button id="redo">ไม่อยู่ จับใหม่</button></div>
+</section>
+
+<dialog id="dlg">
+  <h2>รายชื่อและรางวัล</h2>
+  <div class="cols">
+    <label>ชื่อคน บรรทัดละ 1 คน ต่อท้ายด้วย (ช) (ญ) (ดช) (ดญ) เพื่อเลือกตัวการ์ตูน<textarea id="names"></textarea></label>
+    <label>รางวัล จับจากบนลงล่าง บรรทัดสุดท้ายคือรางวัลใหญ่<textarea id="prizes"></textarea></label>
+  </div>
+  <p id="msg" role="status"></p>
+  <div class="row"><button id="reset">ล้างผล เริ่มใหม่</button><button id="cancel">ยกเลิก</button><button id="save" class="main">บันทึก</button></div>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const range = (n, f) => Array.from({length: n}, (_, i) => f(i));
+const FAST = location.hash === '#fast';           // rehearsal: same draw, about 20x quicker
+const wait = ms => new Promise(r => setTimeout(r, FAST ? ms / 20 : ms));
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---- State. results[p] = index of the person who won prize p; skipped = absent people.
+// EDIT HERE to ship the real lists inside the file.
+let S = {
+  names: range(18, i => 'ชื่อ ' + (i + 1)),
+  prizes: range(9, i => i < 8 ? 'รางวัลที่ ' + (i + 1) : 'รางวัลใหญ่'),   // the last line is always the grand prize
+  results: [], skipped: []
+};
+const KEY = 'gift-draw', DRAFT = KEY + '-draft';
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const store = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} };
+S = load(KEY) || S;
+const save = () => store(KEY, S);
+
+// Unbiased random integer in [0,n)
+const rnd = n => {
+  const a = new Uint32Array(1), top = Math.floor(2 ** 32 / n) * n;
+  do crypto.getRandomValues(a); while (a[0] >= top);
+  return a[0] % n;
+};
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pool = () => range(S.names.length, i => i).filter(i => S.results.indexOf(i) < 0 && S.skipped.indexOf(i) < 0);
+const finished = () => S.results.length >= S.prizes.length;
+const isGrand = p => p === S.prizes.length - 1;
+
+// ---- Sound
+let ac;
+const wake = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} };
+const tone = (f, len, vol, type, at) => {
+  if (!ac) return;
+  const t = ac.currentTime + (at || 0), o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+  if (type === 'triangle') o.frequency.exponentialRampToValueAtTime(f / 2, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len);
+};
+const bell = (f, at) => { tone(f, 1.6, .16, 'sine', at); tone(f * 2.76, .7, .05, 'sine', at); };
+const drum = () => tone(110, .35, .5, 'triangle');
+const scale = [523, 587, 659, 784, 880];
+
+// ---- Wrapping paper: gold blocks of trees, reindeer and snowflakes, crossed by zigzag and diamond strips
+const deer = ['.#.#............','.#.#.#..........','.#####..........','...##...........','.####...........','#####...........','...###..........','...##########...','...############.','...##########.#.','...##########...','...##.....##....','...#.#....#.#...','...#.#....#.#...','...#.#....#.#...'];
+const paper = (base, shine) => {
+  const C = 96, c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = c.height = C * 3;
+  const g = x.createLinearGradient(0, 0, C * 3, C * 3);
+  g.addColorStop(0, base); g.addColorStop(.5, shine); g.addColorStop(1, base);
+  x.fillStyle = g; x.fillRect(0, 0, C * 3, C * 3);
+  x.fillStyle = x.strokeStyle = '#fff';
+  const tree = (ox, oy) => {
+    [1, 3, 5, 7, 3, 5, 7, 9, 5, 7, 9, 11, 13, 3, 3].forEach((w, r) => x.fillRect(ox + C / 2 - w * 2.4, oy + 12 + r * 4.8, w * 4.8, 5));
+  };
+  const stag = (ox, oy) => deer.forEach((row, r) => row.split('').forEach((p, k) => p === '#' && x.fillRect(ox + 10 + k * 4.8, oy + 12 + r * 4.8, 5, 5)));
+  const flake = (ox, oy, R) => {
+    x.lineWidth = R / 7;
+    for (let k = 0; k < 8; k++) {
+      x.save(); x.translate(ox + C / 2, oy + C / 2); x.rotate(k * Math.PI / 4); x.beginPath();
+      x.moveTo(0, 0); x.lineTo(0, -R); x.moveTo(-R * .24, -R * .92); x.lineTo(0, -R * .66); x.lineTo(R * .24, -R * .92); x.stroke(); x.restore();
+    }
+  };
+  const half = C / 2;
+  const zig = (ox, oy) => {
+    x.lineWidth = 2.4;
+    for (let r = 0; r < 7; r++) { x.beginPath(); for (let k = 0; k <= 12; k++) x.lineTo(ox + k * 4, oy + 3 + r * 7 + (k % 2) * 4); x.stroke(); }
+  };
+  const gems = (ox, oy) => {
+    x.lineWidth = 3;
+    [[.5, .22], [.5, .78], [.22, .5], [.78, .5]].forEach(p => [11, 5].forEach(s => {
+      const a = ox + p[0] * half, b = oy + p[1] * half;
+      x.beginPath(); x.moveTo(a, b - s); x.lineTo(a + s, b); x.lineTo(a, b + s); x.lineTo(a - s, b); x.closePath(); x.stroke();
+    }));
+  };
+  const strip = (ox, oy) => { gems(ox, oy); zig(ox + half, oy); zig(ox, oy + half); gems(ox + half, oy + half); };
+  tree(0, 0); flake(C, 0, 34); stag(0, C); tree(C, C);
+  strip(C * 2, 0); strip(C * 2, C); strip(0, C * 2); strip(C, C * 2); flake(C * 2, C * 2, 42);
+  return `url(${c.toDataURL()})`;
+};
+document.documentElement.style.setProperty('--gold', paper('#a67a26', '#c99d45'));
+document.documentElement.style.setProperty('--red', paper('#a11325', '#c9283c'));
+
+// ---- Gift boxes
+const width = s => Math.max(1, s.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length);   // Thai marks take no width
+// ponytail: text sized by longest word and word count, measure it if names ever overflow
+const fit = (s, w, h, max) => {                    // best of one line, or one word per line
+  const size = a => Math.min(max, h / a.length / 1.3, w * 1.5 / Math.max.apply(null, a.map(width)));
+  return Math.max(size([s]), size(s.split(/\s+/)));
+};
+const bow = '<svg viewBox="0 0 100 46" aria-hidden="true"><path d="M50 40Q8 52 4 26 4-4 24 4 42 12 50 40ZM50 40Q92 52 96 26 96-4 76 4 58 12 50 40Z"/><path fill="#000" opacity=".22" d="M50 40Q22 42 16 26 16 12 26 14 40 20 50 40ZM50 40Q78 42 84 26 84 12 74 14 60 20 50 40Z"/><rect x="41" y="28" width="18" height="18" rx="5"/></svg>';
+const TALL = .84;                                   // box height against its width
+const gift = (w, red, name, sub) => {
+  const h = w * TALL;
+  const el = document.createElement('div');
+  el.className = 'box' + (red ? ' red' : '');
+  el.innerHTML = `<div class="in"><div class="glow"></div><div class="face"></div><div class="lid">${bow}</div></div>`;
+  el.style.width = w + 'px'; el.style.height = h + 'px';
+  el.querySelectorAll('.face,.lid').forEach(f => f.style.backgroundSize = `auto,${w * .62}px`);
+  if (name) {
+    const tag = document.createElement('div');
+    tag.className = 'name'; tag.textContent = name;
+    tag.style.fontSize = fit(name, w * .78, h * (sub ? .32 : .48), h * .27) + 'px';
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; s.style.fontSize = Math.min(w * .1, w * 1.1 / width(sub)) + 'px'; tag.appendChild(s); }
+    el.firstChild.appendChild(tag);
+  }
+  return el;
+};
+
+// ---- Cartoon people, drawn from the name. A tag after the name decides: (ช) (ญ) man, woman; (ดช) (ดญ) boy, girl;
+// an age may follow, as in (ดญ5). Without a tag, family words such as ปู่ ย่า ลุง ป้า do. Names are seen from the youngest child.
+const TAG = /\s*[(（]\s*(ดช|ดญ|ช|ญ)\s*(\d*)\s*[)）]\s*$/;
+const label = id => S.names[id].replace(TAG, '');
+const WORDS = [['ปู่', 'm', 'old'], ['ตา', 'm', 'old'], ['ย่า', 'f', 'old'], ['ยาย', 'f', 'old'], ['พ่อ', 'm', 'adult'], ['ลุง', 'm', 'adult'],
+  ['แม่', 'f', 'adult'], ['ป้า', 'f', 'adult'], ['พี่', '', 'kid'], ['น้อง', '', 'kid']];
+const kindOf = id => {
+  const t = TAG.exec(S.names[id]), w = WORDS.filter(x => S.names[id].indexOf(x[0]) === 0)[0] || ['', '', 'adult'];
+  const sex = t ? (t[1].slice(-1) === 'ช' ? 'm' : 'f') : w[1] || (id % 2 ? 'f' : 'm');
+  const age = t && t[1].length > 1 ? 'kid' : t && w[2] === 'kid' ? 'adult' : w[2];
+  return {sex, age, tiny: age === 'kid' && t && +t[2] > 0 && +t[2] < 7};
+};
+// People of one kind get different looks in turn; a click on the check screen moves on to the next
+const variant = id => {
+  const k = kindOf(id), same = i => { const o = kindOf(i); return o.sex === k.sex && o.age === k.age; };
+  return range(id, i => i).filter(same).length + (S.looks && S.looks[id] || 0);
+};
+const fringe = '<path d="M25 42Q24 15 50 15 76 15 75 42 62 31 50 31 36 31 25 42Z"/>', cap = '<path d="M23 46Q20 13 50 13 80 13 77 46 73 30 50 29 27 30 23 46Z"/>';
+const swept = '<path d="M24 44Q19 15 46 12 82 9 77 44 72 34 65 25 46 37 24 44Z"/>', parted = '<path d="M25 44Q25 15 50 15 75 15 75 44 66 38 58 25 46 38 25 44Z"/>';
+const spiky = '<path d="M24 42L22 26 31 26 32 14 42 19 50 8 58 18 69 13 69 25 79 26 76 42Q68 30 50 30 32 30 24 42Z"/>';
+const curls = '<circle cx="26" cy="33" r="9"/><circle cx="35" cy="22" r="10"/><circle cx="49" cy="17" r="11"/><circle cx="64" cy="21" r="10"/><circle cx="74" cy="32" r="9"/>';
+const long = '<path d="M19 46Q17 11 50 11 83 11 81 46V80Q66 87 50 87 34 87 19 80Z"/>', bob = '<path d="M19 44Q17 11 50 11 83 11 81 44V62Q75 70 67 64H33Q25 70 19 62Z"/>';
+const bun = '<circle cx="50" cy="10" r="11"/>', tails = '<circle cx="15" cy="56" r="11"/><circle cx="85" cy="56" r="11"/>', pony = '<path d="M70 20Q98 16 92 66 84 74 82 60 84 42 68 34Z"/>';
+const puffs = '<circle cx="22" cy="42" r="9"/><circle cx="78" cy="42" r="9"/>';
+const HAIR = {                                        // [behind the head, in front of it]
+  'm adult': [['', swept], ['', cap], ['', spiky], ['', curls]],
+  'f adult': [[long, parted], [bob, fringe], [pony, swept], [bun, cap], [long, fringe]],
+  'm kid': [['', spiky], ['', cap], ['', fringe]],
+  'f kid': [[tails, fringe], [pony, fringe], [bob, parted], [long, fringe]],
+  'm old': [['', '<path d="M23 50Q17 36 27 26 28 38 27 50ZM77 50Q83 36 73 26 72 38 73 50ZM42 19Q50 14 58 19 50 17 42 19Z"/>'], ['', swept]],
+  'f old': [[bun, cap], [puffs, curls], [bob, swept], [bun, parted]]
+};
+const DARK = ['#2b1a12', '#4a2c18', '#171310', '#5d3820'], GREY = ['#d8d4cd', '#b4afa8', '#ece8e1', '#9d9891'], SKIN = ['#f6d2b0', '#eabf96', '#f3c9a3', '#e0b088'];
+const WEAR = {m: ['#4f7f8f', '#c8473a', '#7a9a5c', '#3e5a78'], f: ['#d98a8a', '#e0a33a', '#9a6a8a', '#5f9a94', '#c8473a']};
+const person = id => {
+  const {sex, age, tiny} = kindOf(id), v = variant(id), old = age === 'old', kid = age === 'kid', girl = sex === 'f';
+  const styles = HAIR[sex + ' ' + age], st = styles[v % styles.length], hair = (old ? GREY : DARK)[v % 4], skin = SKIN[(v + (girl ? 0 : 1)) % 4];
+  const wear = WEAR[sex], shirt = wear[(v + (old ? 2 : kid ? 1 : 0)) % wear.length], glasses = old ? v % 2 === 0 : !kid && v % 3 === 1;
+  const size = tiny ? .72 : kid ? .84 : old ? .95 : 1, headSize = tiny ? 1.2 : kid ? 1.1 : 1;
+  const arm = (c, d, x, y) => `<g class="${c}"><path d="${d}" fill="none" stroke="${shirt}" stroke-width="11" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5.5" fill="${skin}"/><circle cx="${100 - x}" cy="${y}" r="5.5" fill="${skin}"/></g>`;
+  const shoes = '<path fill="#fff" d="M31 126q0-7 8-7h9v7zM69 126q0-7-8-7h-9v7z"/>';
+  const legs = girl && old ? `${shoes}<path fill="#6d3b52" d="M32 98H68L70 121H30Z"/><path fill="none" stroke="#e6bf6a" stroke-width="2.4" d="M30.5 115H69.5M31 109H69" stroke-dasharray="4 3"/>`   // pha thung
+    : girl && (kid || v % 2 === 0) ? `<path fill="${skin}" d="M39 104h8v18h-8zM53 104h8v18h-8z"/>${shoes}<path fill="${shirt}" d="M34 92H66L75 113Q50 119 25 113Z"/><path fill="#fff" opacity=".35" d="M26.300 110Q50 116 73.700 110L75 113Q50 119 25 113Z"/>`
+    : `<path fill="${old ? '#7b6a58' : v % 2 ? '#5b4a3c' : '#39495c'}" d="M35 98h30v24H53v-16h-6v16H35z"/>${shoes}`;
+  const lash = girl ? '<path fill="none" stroke="#2b1a12" stroke-width="1.8" stroke-linecap="round" d="M38.3 45.4L34.6 44.6M38.3 47.6L34.8 48.4M61.7 45.4L65.4 44.6M61.7 47.6L65.2 48.4"/>' : '';
+  const aged = old ? `<path fill="none" stroke="#a8694a" stroke-width="1.5" stroke-linecap="round" opacity=".7" d="M33 50Q31 52 32 54M67 50Q69 52 68 54M43 33Q50 31 57 33"/><path fill="none" stroke="${hair}" stroke-width="3" stroke-linecap="round" d="M36 39Q41 36 45 39M55 39Q59 36 64 39"/>` : '';
+  const beard = old && !girl ? `<path fill="${hair}" d="M50 52Q43 49 38 55 44 57 50 55 56 57 62 55 57 49 50 52Z"/>` : '';
+  const ribbon = girl && kid ? '<path fill="#c41e33" d="M66 20L56 13V27ZM66 20L76 13V27Z"/><circle cx="66" cy="20" r="3.5" fill="#a01224"/>' : '';
+  const neck = old && girl ? '<path fill="none" stroke="#fff6e4" stroke-width="2.600" stroke-dasharray=".1 4" stroke-linecap="round" d="M40 72Q50 84 60 72"/>' : old ? '<path fill="#fff6e4" d="M43 70L50 82 57 70Z"/>' : '';
+  return `<svg viewBox="0 0 100 130" aria-hidden="true"><ellipse cx="50" cy="125" rx="${30 * size}" ry="4.5" fill="#3a1c00" opacity=".28"/>
+<g transform="translate(50 126) scale(${size}) translate(-50 -126)"><g transform="translate(50 70) scale(${headSize}) translate(-50 -70)" fill="${hair}">${st[0]}</g>
+${legs}
+${arm('down', 'M33 82L26 98M67 82L74 98', 25, 102)}${arm('up', 'M33 82L17 64M67 82L83 64', 13, 60)}
+<path fill="${shirt}" d="M30 82Q31 71 43 70H57Q69 71 70 82L68 107H32Z"/><path fill="#3a1c00" opacity=".12" d="M60 70Q69 72 70 82L68 107H59Z"/><path fill="${skin}" d="M43 64h14v7q-7 7-14 0z"/>${neck}
+<g transform="translate(50 70) scale(${headSize}) translate(-50 -70)"><circle cx="24" cy="47" r="5" fill="${skin}"/><circle cx="76" cy="47" r="5" fill="${skin}"/><circle cx="50" cy="44" r="26" fill="${skin}"/>
+<circle cx="35" cy="54" r="4.5" fill="#ef8f7c" opacity=".55"/><circle cx="65" cy="54" r="4.5" fill="#ef8f7c" opacity=".55"/>
+<g fill="#2b1a12"><ellipse cx="41" cy="46" rx="2.8" ry="3.8"/><ellipse cx="59" cy="46" rx="2.8" ry="3.8"/></g><circle cx="42" cy="44.6" r="1.1" fill="#fff"/><circle cx="60" cy="44.6" r="1.1" fill="#fff"/>${lash}${aged}
+<path class="smile" d="M43 57Q50 63 57 57" fill="none" stroke="#7a2e1e" stroke-width="2.6" stroke-linecap="round"/><path class="sad" d="M43 62Q50 55 57 62" fill="none" stroke="#7a2e1e" stroke-width="2.6" stroke-linecap="round"/><path class="laugh" d="M41 55H59Q58 67 50 67 42 67 41 55Z" fill="#8a2418"/>${beard}
+<g fill="${hair}">${st[1]}</g>${ribbon}${glasses ? '<g fill="#fff" fill-opacity=".25" stroke="#3b2818" stroke-width="2"><circle cx="40" cy="46" r="8"/><circle cx="60" cy="46" r="8"/><path d="M48 46h4"/></g>' : ''}</g></g></svg>`;
+};
+// One person of height h with a name plate below; winners hold their box and get a second line
+const figure = (id, cw, h, plate, prize, red) => {
+  const el = document.createElement('div'), tag = document.createElement('div'), fw = h / 1.3;
+  el.className = 'man'; el.style.width = cw + 'px'; el.style.height = h + plate + 'px';
+  el.innerHTML = `<div class="in"><div class="glow"></div><div class="fig">${person(id)}</div></div>`;
+  const fig = el.querySelector('.fig');
+  fig.style.cssText = `width:${fw}px;height:${h}px;left:${(cw - fw) / 2}px`;
+  if (prize) { const b = gift(fw * .52, red); b.style.left = fw * .24 + 'px'; b.style.top = h * .6 + 'px'; fig.appendChild(b); }
+  tag.className = 'plate'; tag.textContent = label(id); tag.style.height = plate + 'px';
+  tag.style.fontSize = fit(label(id), cw * .86, plate * (prize ? .56 : .92), plate * (prize ? .42 : .6)) + 'px';
+  if (prize) { const s = document.createElement('small'); s.textContent = prize; s.style.fontSize = fit(prize, cw * .86, plate * .4, plate * .28) + 'px'; tag.appendChild(s); }
+  el.appendChild(tag);
+  return el;
+};
+
+let men = {}, gifts = [], busy = false, ready = !S.results.length, pop = false;
+const show = (el, delay) => { if (pop && !calm) el.animate([{opacity: 0, transform: 'translateY(30%) scale(.6)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {opacity: 1, transform: 'none'}], {duration: 380, delay, easing: 'ease-out', fill: 'backwards'}); };
+const draw = () => {
+  const W = innerWidth, H = innerHeight, tall = W < H, root = document.documentElement.style;
+  const u = tall ? W / 56 : Math.min(W / 100, H / 56.25), side = u * (tall ? 2 : 5), wide = W - side * 2;
+  document.body.classList.toggle('tall', tall);
+  root.setProperty('--u', u + 'px'); root.setProperty('--side', side + 'px'); root.setProperty('--floor', H * .45 + 'px');
+  const done = finished(), left = pool(), now = S.results.length, sky = $('sky');
+  document.body.classList.toggle('ready', ready);
+  document.body.classList.toggle('grand', !ready && (done || isGrand(now)));
+  $('title').textContent = ready ? 'เช็กความพร้อม' : done ? 'ครบทุกรางวัลแล้ว' : S.prizes[now];
+  $('sub').textContent = ready ? `${S.prizes.length} รางวัล  ${S.names.length} คน  กดที่ตัวการ์ตูนเพื่อเปลี่ยนตัว` : done ? 'ยินดีด้วย' : `จับครั้งที่ ${now + 1} จาก ${S.prizes.length}  มีลุ้น ${left.length} คน`;
+  $('go').textContent = ready ? 'พร้อมแล้ว' : 'จับรางวัล';
+  $('go').disabled = done || !left.length;
+  $('go').style.display = done ? 'none' : '';
+  const head = Math.max(document.querySelector('header').offsetHeight, u * 6.4);
+  $('slat').style.top = head + 'px';
+  men = {}; gifts = []; sky.textContent = '';
+  const put = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; sky.appendChild(el); return el; };
+
+  // The shelf: one box per prize, the grand prize largest. A box that has been won leaves a small name card.
+  let top = head;
+  if (!done) {
+    const n = S.prizes.length, zone = H * .215, unit = Math.min(wide / (n + .5), zone * .88 / TALL / 1.45), shelf = head + zone;
+    const s = document.createElement('div'); s.className = 'shelf'; put(s, 0, shelf); s.style.left = '';
+    let x = W / 2 - unit * (n + .45) / 2;
+    S.prizes.forEach((p, i) => {
+      const cell = unit * (isGrand(i) ? 1.45 : 1), w = cell * .92;
+      if (i < now) {
+        const c = document.createElement('div'); c.className = 'won'; c.textContent = label(S.results[i]);
+        c.style.width = w + 'px'; c.style.fontSize = fit(c.textContent, w * .9, u * 2.6, u * 1.2) + 'px';
+        put(c, x + (cell - w) / 2, shelf - u * 2.8);
+      } else {
+        const g = put(gift(w, isGrand(i), p), x + (cell - w) / 2, shelf - w * TALL);
+        g.classList.add('prize'); if (i === now && !ready) g.classList.add('now');
+        g.firstChild.style.animationDelay = -(i * 2.9 % 7) + 's';
+        gifts[i] = g; show(g, i * 110);
+      }
+      x += cell;
+    });
+    top = shelf + u * 1.6;
+  }
+
+  // The people, as large as rows allow
+  const ids = done ? S.results : left, area = H - top - u * .8;
+  let best = {k: 0, c: 1};
+  for (let c = 1; c <= ids.length; c++) {
+    const k = Math.min(wide / c, area / Math.ceil(ids.length / c) * .62);
+    if (k > best.k) best = {k, c};
+  }
+  const rows = Math.ceil(ids.length / best.c), cw = Math.min(wide / best.c, u * 19), ch = area / rows;
+  const plate = Math.min(ch * (done ? .25 : .19), u * (done ? 5.4 : 3.6)), h = Math.min(ch * .97 - plate, cw * 1.5);
+  ids.forEach((id, k) => {
+    const r = Math.floor(k / best.c), inRow = r < rows - 1 ? best.c : ids.length - r * best.c;
+    const el = figure(id, cw * .96, h, plate, done ? S.prizes[k] : '', isGrand(k));
+    put(el, W / 2 + (k % best.c - inRow / 2) * cw + cw * .02, top + ch * (r + 1) - h - plate);
+    el.firstChild.style.animationDelay = -(k * 2.3 % 7) + 's';
+    if (done) el.classList.add('yay');
+    if (ready) el.onclick = () => { S.looks = S.looks || {}; S.looks[id] = (S.looks[id] || 0) + 1; save(); el.querySelector('svg').outerHTML = person(id); };
+    men[id] = el; show(el, (ready ? S.prizes.length * 110 + 150 : 0) + k * 45);
+  });
+  cv.width = W; cv.height = H; pop = false;
+};
+
+// ---- Pace. Early prizes move briskly, the two before the grand prize build up, the grand prize takes its time.
+// sweep: total ms to clear the crowd; last: how many get a beat each, of `beat` ms; flips: glow jumps between the
+// final two; hold: silence before the answer; rattle: shakes before the lid opens
+const PACE = {
+  quick: {sweep: 1500, last: 3, beat: 420, flips: 5, step: 14, hold: 400, fly: 600, rattle: 1, rest: 600},
+  build: {sweep: 2000, last: 4, beat: 750, flips: 8, step: 11, hold: 700, fly: 750, rattle: 2, rest: 700},
+  grand: {sweep: 3200, last: 5, beat: 1500, flips: 14, step: 6, hold: 1800, fly: 1000, rattle: 5, rest: 1100}
+};
+const paceOf = p => PACE[isGrand(p) ? 'grand' : p >= S.prizes.length - 3 ? 'build' : 'quick'];
+
+// ---- The draw: winner is chosen first, then everyone else fades in random order
+const run = async () => {
+  if (ready) { ready = false; pop = true; wake(); bell(784); draw(); $('go').focus(); return; }
+  if (busy || finished() || !pool().length) return;
+  busy = true; wake();
+  ['go', 'edit'].forEach(i => $(i).disabled = true);
+  const ids = pool(), win = ids[rnd(ids.length)], out = shuffle(ids.filter(i => i !== win));
+  let n = ids.length;
+  const grand = isGrand(S.results.length), P = paceOf(S.results.length), crowd = Math.max(1, n - P.last);
+  if (grand) for (let k = 0; k < 8; k++) { drum(); await wait(400 - k * 40); }
+  drum(); await wait(350);
+  for (const id of out) {
+    if (n === P.last && P !== PACE.quick) document.body.classList.add('tense');
+    if (n === 2) {                                 // final two: the glow jumps between them, slowing down
+      const two = shuffle([id, win]);
+      $('sub').textContent = 'สองคนสุดท้าย';
+      for (let k = 0; k < P.flips; k++) {
+        two.forEach((t, j) => { men[t].classList.toggle('hot', j === k % 2); men[t].classList.toggle('weak', j !== k % 2); });
+        drum(); await wait(160 + k * k * P.step);
+      }
+      two.forEach(t => men[t].classList.remove('hot', 'weak'));
+      await wait(P.hold);
+    }
+    men[id].classList.add('off');
+    n--;
+    if (n === 1) men[win].classList.add('hot');
+    bell(scale[n % 5] * (n < P.last ? .5 : 1));
+    if (n > 1) $('sub').textContent = `เหลือ ${n} คน`;
+    await wait(n >= P.last ? P.sweep / crowd : n > 1 ? P.beat : 300);
+  }
+  S.results.push(win); save();
+  await reveal(win);
+  busy = false;
+};
+
+const reveal = async id => {
+  const p = S.results.length - 1, big = $('big'), P = paceOf(p), from = gifts[p].getBoundingClientRect();
+  const W = innerWidth, H = innerHeight, tall = W < H;
+  const bw = tall ? W * .9 : W * .88, bh = H * .78, w = tall ? W * .5 : H * .44;            // stage, and the box on it
+  const cw = tall ? bw : bw - w * 1.15, ch = tall ? H * .22 : H * .46;                      // name card beside (or above) it
+  const el = gift(w, isGrand(p)), card = document.createElement('div'), prize = document.createElement('small'), man = document.createElement('div');
+  big.className = ''; big.textContent = ''; big.style.width = bw + 'px'; big.style.height = bh + 'px';
+  el.style.left = (tall ? (bw - w) / 2 : 0) + 'px'; el.style.bottom = 0;
+  const mh = w * 1.5;                                                                       // the winner, standing in the box
+  man.className = 'jump yay'; man.innerHTML = person(id);
+  man.style.cssText = `width:${mh / 1.3}px;height:${mh}px;left:${(w - mh / 1.3) / 2}px`;
+  el.firstChild.insertBefore(man, el.querySelector('.face'));
+  card.id = 'card'; card.textContent = label(id); prize.textContent = S.prizes[p]; card.appendChild(prize);
+  card.style.cssText = `right:0;top:${tall ? 0 : (bh - ch) / 2}px;width:${cw}px;height:${ch}px;font-size:${fit(label(id), cw * .86, ch * .66, ch * .42)}px`;
+  prize.style.fontSize = fit(S.prizes[p], cw * .86, ch * .2, ch * .15) + 'px';
+  big.appendChild(el); big.appendChild(card);
+  $('acts').style.visibility = 'hidden';
+  $('next').textContent = finished() ? 'ดูผลทั้งหมด' : 'รางวัลต่อไป';
+  $('redo').disabled = !pool().length;
+  gifts[p].style.visibility = 'hidden';
+  $('win').classList.add('on');
+  const to = el.getBoundingClientRect();
+  const dx = from.left + from.width / 2 - to.left - to.width / 2, dy = from.bottom - to.bottom;
+  el.animate([{transform: `translate(${dx}px,${dy}px) scale(${from.width / w})`}, {transform: 'none'}],
+    {duration: FAST ? 50 : P.fly, easing: 'cubic-bezier(.3,0,.2,1)'});
+  await wait(P.fly + 50);
+  for (let k = 0; k < P.rattle; k++) {          // something is rattling inside
+    drum();
+    if (!FAST) el.animate([0, -5, 5, -3, 2, 0].map(a => ({transform: `rotate(${a}deg)`})), {duration: 380});
+    await wait(isGrand(p) ? 760 - k * 80 : 430);
+  }
+  big.classList.add('open');
+  [523, 659, 784, 1046, 1318].forEach((f, i) => bell(f, i * .11));
+  burst();
+  if (isGrand(p)) for (let k = 0; k < 3; k++) {
+    await wait(900); burst();
+    [523, 659, 784, 1046, 1318].forEach((f, i) => bell(f * (k % 2 ? 1 : 1.125), i * .08));
+  }
+  await wait(P.rest);
+  $('acts').style.visibility = ''; $('next').focus();
+};
+
+const close = () => {
+  $('win').classList.remove('on'); document.body.classList.remove('tense');
+  ['go', 'edit'].forEach(i => $(i).disabled = false);
+  draw(); $(finished() ? 'edit' : 'go').focus();
+};
+// Opening: the house turns slowly until the button is pressed, then we walk in and stop at the TV. Press again to skip.
+const arrive = () => {
+  if ($('home').classList.contains('out')) return;
+  $('home').classList.add('out'); pop = true; draw(); $('go').focus();
+  setTimeout(() => { $('home').hidden = true; $('loop').pause(); $('walk').pause(); }, 700);
+};
+const enter = () => {
+  if ($('home').classList.contains('in') || calm) return arrive();
+  wake(); bell(659); bell(523, .45);               // doorbell
+  const v = $('walk');
+  v.playbackRate = 1.5; v.onended = v.onerror = arrive;
+  const p = v.play(); if (p) p.catch(arrive);
+  $('home').classList.add('in');
+  setTimeout(() => { if (v.currentTime === 0) arrive(); }, 2500);   // clip missing or too slow to load
+};
+$('enter').onclick = enter;
+$('go').onclick = run;
+$('next').onclick = () => busy || close();
+$('redo').onclick = () => { if (!busy) { S.skipped.push(S.results.pop()); save(); close(); } };
+
+// ---- Canvas: paper scraps on a win
+const cv = $('fx'), cx = cv.getContext('2d');
+let bits = [];
+const burst = () => {
+  if (calm) return;
+  const u = innerWidth / 100, ox = innerWidth * (bits.length ? .2 + Math.random() * .6 : .5);
+  bits = bits.concat(range(150, i => ({x: ox, y: innerHeight * .5, vx: (Math.random() - .5) * u * 1.9, vy: -Math.random() * u * 1.3 - u * .2,
+    a: Math.random() * 6, s: u * (.5 + Math.random() * .7), c: ['#c41e33', '#d9b054', '#fff', '#c87a1c'][i % 4]})));
+};
+let last = 0;
+const frame = t => {
+  const d = Math.min(3, (t - last) / 16.7); last = t;
+  const W = cv.width, H = cv.height;
+  cx.clearRect(0, 0, W, H);
+  for (const b of bits) {
+    b.vy += W * .00022 * d; b.vx *= .985; b.x += b.vx * d; b.y += b.vy * d; b.a += .07 * d;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.scale(1, Math.abs(Math.sin(b.a * 1.7)) + .1);
+    cx.fillStyle = b.c; cx.fillRect(-b.s, -b.s * .6, b.s * 2, b.s * 1.2); cx.restore();
+  }
+  cv.style.zIndex = bits.length ? 6 : 1;
+  bits = bits.filter(b => b.y < H + 40);
+  requestAnimationFrame(frame);
+};
+
+// ---- Edit lists
+const lines = id => $(id).value.split('\n').map(s => s.trim()).filter(Boolean);
+const fill = s => { $('names').value = s.names.join('\n'); $('prizes').value = s.prizes.join('\n'); };
+const openEdit = () => {
+  if (busy) return;
+  fill(load(DRAFT) || S);
+  $('msg').textContent = S.results.length ? `จับไปแล้ว ${S.results.length} รางวัล แก้คำผิดหรือเพิ่มต่อท้ายได้ ถ้าจะลบหรือสลับบรรทัด ให้ล้างผลก่อน` : '';
+  $('reset').textContent = 'ล้างผล เริ่มใหม่';
+  $('dlg').showModal();
+};
+$('edit').onclick = openEdit;
+['names', 'prizes'].forEach(i => $(i).oninput = () => store(DRAFT, {names: lines('names'), prizes: lines('prizes')}));
+$('cancel').onclick = () => $('dlg').close();
+$('dlg').onclose = () => store(DRAFT, null);
+$('save').onclick = () => {
+  const names = lines('names'), prizes = lines('prizes'), started = S.results.length + S.skipped.length;
+  const bad = !prizes.length ? 'ใส่รางวัลอย่างน้อย 1 อย่าง'
+    : names.length < prizes.length ? `มี ${names.length} คน แต่มี ${prizes.length} รางวัล คนต้องไม่น้อยกว่ารางวัล`
+    : started && (names.length < S.names.length || prizes.length < S.prizes.length) ? 'เริ่มจับแล้ว ลบบรรทัดไม่ได้ ให้กดล้างผลก่อน' : '';
+  if (bad) { $('msg').textContent = bad; return; }
+  S.names = names; S.prizes = prizes; save(); $('dlg').close(); draw(); $('go').focus();
+};
+$('reset').onclick = e => {                        // two presses, so a stray click never wipes results
+  if (e.target.textContent !== 'กดอีกครั้งเพื่อล้างผล') { e.target.textContent = 'กดอีกครั้งเพื่อล้างผล'; return; }
+  S.results = []; S.skipped = []; ready = true; save(); draw();
+  e.target.textContent = 'ล้างผล เริ่มใหม่'; $('msg').textContent = 'ล้างผลแล้ว';
+};
+
+$('full').onclick = () => {
+  const d = document, r = d.documentElement;
+  try {
+    const p = d.fullscreenElement ? d.exitFullscreen() : (r.requestFullscreen || r.webkitRequestFullscreen).call(r);
+    if (p) p.catch(() => {});
+  } catch (e) {}
+};
+// Space, Enter, or a slide clicker's "next" drives the whole show
+addEventListener('keydown', e => {
+  if ($('dlg').open || e.repeat || ['Enter', ' ', 'PageDown'].indexOf(e.key) < 0) return;
+  if (e.key !== 'PageDown' && e.target.tagName === 'BUTTON') return;
+  e.preventDefault();
+  if (!$('home').hidden) { enter(); return; }
+  if (!busy) $('win').classList.contains('on') ? close() : run();
+});
+addEventListener('resize', () => { if (!busy && !$('win').classList.contains('on')) draw(); });
+
+// Online at /gift, the lists come from a shared copy that phones edit at /gift/edit. A list is taken once per saved
+// version, so an edit made on this screen stays until a phone saves again.
+const pull = async () => {
+  let d; try { d = await (await fetch('/api/gift', {cache: 'no-store'})).json(); } catch (e) { return; }
+  if (!d.rev || d.rev === S.rev || busy || $('dlg').open || $('win').classList.contains('on')) return;
+  const added = S.names.every((n, i) => n === d.names[i]);
+  // results point at positions in the list, so once the draw has started only people added at the end are safe
+  if ((S.results.length || S.skipped.length) && !(added && d.prizes.length === S.prizes.length)) return;
+  if (!added) S.looks = {};
+  S.names = d.names; S.prizes = d.prizes; S.rev = d.rev; save(); draw();
+};
+if (location.pathname.indexOf('/gift') === 0) { pull(); setInterval(pull, 5000); }
+
+draw(); $('go').focus(); requestAnimationFrame(frame);
+if (!S.results.length) { $('home').hidden = false; $('enter').focus(); }
+}
+</script>
+</body>
+</html>

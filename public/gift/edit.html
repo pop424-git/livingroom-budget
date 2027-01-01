@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>แก้รายชื่อจับฉลาก</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mitr:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:560px;padding:20px 16px 130px;background:#f3ead9;color:#3a281b;font:400 17px/1.5 Mitr,"Leelawadee UI",Tahoma,sans-serif}
+h1{font:400 28px/1.4 Chonburi,Mitr,serif;margin:0}
+h2{font-size:20px;font-weight:500;margin:28px 0 8px}
+p{margin:4px 0;color:#6b5136}
+.row{display:flex;margin-bottom:8px}
+.row>*+*{margin-left:8px}
+input,select,button{font:inherit;color:inherit;height:48px;border:1px solid #c9b595;border-radius:8px;background:#fffdf8;padding:0 12px}
+input{flex:1;min-width:0;font-size:18px}
+select{width:112px;padding:0 6px}
+button{cursor:pointer}
+.del{width:48px;padding:0;color:#8a2418}
+.add{width:100%;border-style:dashed;background:none}
+.grand input{border:2px solid #b3152b}
+:focus-visible{outline:3px solid #b3152b;outline-offset:1px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fffaf0;border-top:1px solid #dccbae;padding:10px 16px 16px}
+#bar>div{max-width:528px;margin:auto}
+#msg{min-height:26px;color:#3a281b}
+#save{width:100%;background:#b3152b;border-color:#b3152b;color:#fff;font-weight:500}
+#save:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<h1>แก้รายชื่อจับฉลาก</h1>
+<p>บันทึกแล้วจอทีวีเปลี่ยนตามเอง ถ้าเริ่มจับแล้ว เพิ่มคนต่อท้ายได้อย่างเดียว</p>
+<h2>รายชื่อ <span id="count"></span></h2>
+<div id="names"></div><button class="add" id="addName">เพิ่มคน</button>
+<h2>ของรางวัล</h2>
+<p>จับจากบนลงล่าง ช่องสุดท้ายคือรางวัลใหญ่</p>
+<div id="prizes"></div><button class="add" id="addPrize">เพิ่มรางวัล</button>
+<div id="bar"><div><p id="msg" role="status">กำลังโหลด</p><button id="save" disabled>บันทึก</button></div></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const TAG = /\s*[(（]\s*(ดช|ดญ|ช|ญ)\s*(\d*)\s*[)）]\s*$/;       // same tags as index.html
+const KINDS = [['', 'อัตโนมัติ'], ['(ช)', 'ผู้ชาย'], ['(ญ)', 'ผู้หญิง'], ['(ดช)', 'เด็กชาย'], ['(ดญ)', 'เด็กหญิง'], ['(ดช5)', 'ดช. เล็ก'], ['(ดญ5)', 'ดญ. เล็ก']];
+let rev = 0;
+const say = t => { $('msg').textContent = t; };
+const values = id => Array.from($(id).children).map(r => {
+  const text = r.querySelector('input').value.trim(), kind = r.querySelector('select');
+  return text && text + (kind ? kind.value : '');
+}).filter(Boolean);
+const mark = () => {
+  $('count').textContent = values('names').length + ' คน';
+  Array.from($('prizes').children).forEach((r, i, all) => r.classList.toggle('grand', i === all.length - 1));
+};
+const changed = () => { mark(); $('save').disabled = false; say('ยังไม่ได้บันทึก'); };
+const row = (id, value) => {
+  const r = document.createElement('div'), input = document.createElement('input'), del = document.createElement('button');
+  const t = id === 'names' && TAG.exec(value);
+  r.className = 'row'; input.maxLength = 60; input.value = t ? value.replace(TAG, '') : value;
+  input.setAttribute('aria-label', id === 'names' ? 'ชื่อ' : 'รางวัล');
+  r.appendChild(input);
+  if (id === 'names') {
+    const s = document.createElement('select'), small = t && t[1].length > 1 && +t[2] > 0 && +t[2] < 7;
+    s.setAttribute('aria-label', 'ตัวการ์ตูน');
+    KINDS.forEach(k => s.add(new Option(k[1], k[0])));
+    s.value = t ? `(${t[1]}${small ? 5 : ''})` : '';
+    r.appendChild(s);
+  }
+  del.className = 'del'; del.textContent = 'ลบ'; del.onclick = () => { r.remove(); changed(); };
+  r.appendChild(del); $(id).appendChild(r);
+  return input;
+};
+const load = async () => {
+  try {
+    const d = await (await fetch('/api/gift', {cache: 'no-store'})).json();
+    rev = d.rev; $('names').textContent = $('prizes').textContent = '';
+    d.names.forEach(n => row('names', n)); d.prizes.forEach(p => row('prizes', p));
+    mark(); $('save').disabled = true;
+    say(location.hash.length > 1 ? 'รายชื่อล่าสุด' : 'ลิงก์นี้ดูได้อย่างเดียว ใช้ลิงก์แก้ไขฉบับเต็มเพื่อบันทึก');
+  } catch (e) { say('โหลดไม่ได้ เช็กอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'); }
+};
+document.body.oninput = changed;
+$('addName').onclick = () => { row('names', '').focus(); changed(); };
+$('addPrize').onclick = () => { row('prizes', '').focus(); changed(); };
+$('save').onclick = async () => {
+  const names = values('names'), prizes = values('prizes');
+  if (!prizes.length) return say('ใส่รางวัลอย่างน้อย 1 อย่าง');
+  if (names.length < prizes.length) return say(`มี ${names.length} คน แต่มี ${prizes.length} รางวัล คนต้องไม่น้อยกว่ารางวัล`);
+  $('save').disabled = true; say('กำลังบันทึก');
+  let status = 0;
+  try {
+    const r = await fetch('/api/gift', {method: 'PUT', headers: {'Content-Type': 'application/json', 'X-Gift-Key': location.hash.slice(1)}, body: JSON.stringify({names, prizes, rev})});
+    status = r.status;
+    if (r.ok) { rev = (await r.json()).rev; return say('บันทึกแล้ว'); }
+  } catch (e) {}
+  $('save').disabled = false;
+  say(status === 403 ? 'ลิงก์นี้ไม่มีสิทธิ์แก้ ใช้ลิงก์แก้ไขฉบับเต็ม' : status === 409 ? 'มีคนอื่นเพิ่งแก้ โหลดหน้านี้ใหม่ก่อนแก้อีกครั้ง' : 'บันทึกไม่ได้ ลองอีกครั้ง');
+};
+load();
+}
+</script>
+</body>
+</html>
