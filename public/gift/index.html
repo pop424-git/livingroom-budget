@@ -476,6 +476,7 @@ const SHIRTS = ['#c8322f', '#e8792b', '#efc02f', '#4f9d4a', '#5fb4e0', '#2f55a4'
 const WEAR = {m: [5, 0, 3, 4, 1], f: [7, 2, 6, 3, 4]};
 const shirtOf = id => {
   const k = kindOf(id), wear = WEAR[k.sex];
+  if (k.tiny) return 0;                               // the smallest wear red
   return wear[(variant(id) + {old: 2, mid: 3, kid: 1, adult: 0}[k.age]) % wear.length];
 };
 const mix = (a, b, t) => '#' + [1, 3, 5].map(i => ('0' + Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16)).slice(-2)).join('');
