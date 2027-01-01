@@ -31,7 +31,7 @@ button{cursor:pointer}
 </head>
 <body>
 <h1>แก้รายชื่อจับฉลาก</h1>
-<p>บันทึกแล้วจอทีวีเปลี่ยนตามเอง ถ้าเริ่มจับแล้ว เพิ่มคนต่อท้ายได้อย่างเดียว</p>
+<p>บันทึกแล้วจอทีวีเปลี่ยนตามเอง เริ่มจับแล้วก็แก้ได้ ยกเว้นลบคนที่ได้รางวัลไปแล้ว</p>
 <h2>รายชื่อ <span id="count"></span></h2>
 <div id="names"></div><button class="add" id="addName">เพิ่มคน</button>
 <h2>ของรางวัล</h2>
@@ -45,7 +45,7 @@ button{cursor:pointer}
 {
 const $ = id => document.getElementById(id);
 const TAG = /\s*[(（]\s*(ดช|ดญ|ช|ญ)\s*(\d*)\s*[)）]\s*$/;       // same tags as index.html
-const KINDS = [['', 'อัตโนมัติ'], ['(ช)', 'ผู้ชาย'], ['(ญ)', 'ผู้หญิง'], ['(ดช)', 'เด็กชาย'], ['(ดญ)', 'เด็กหญิง'], ['(ดช5)', 'ดช. เล็ก'], ['(ดญ5)', 'ดญ. เล็ก']];
+const KINDS = [['', 'อัตโนมัติ'], ['(ช)', 'ผู้ชาย'], ['(ญ)', 'ผู้หญิง'], ['(ช55)', 'ชาย 50+'], ['(ญ55)', 'หญิง 50+'], ['(ช70)', 'ชาย 65+'], ['(ญ70)', 'หญิง 65+'], ['(ดช)', 'เด็กชาย'], ['(ดญ)', 'เด็กหญิง'], ['(ดช5)', 'ดช. เล็ก'], ['(ดญ5)', 'ดญ. เล็ก']];
 let rev = 0;
 const say = t => { $('msg').textContent = t; };
 const values = id => Array.from($(id).children).map(r => {
@@ -64,10 +64,10 @@ const row = (id, value) => {
   input.setAttribute('aria-label', id === 'prizes' ? 'รางวัล' : 'ชื่อ');
   r.appendChild(input);
   if (id !== 'prizes') {
-    const s = document.createElement('select'), small = t && t[1].length > 1 && +t[2] > 0 && +t[2] < 7;
+    const s = document.createElement('select'), n = t ? +t[2] : 0, kid = t && t[1].length > 1;
     s.setAttribute('aria-label', 'ตัวการ์ตูน');
     KINDS.forEach(k => s.add(new Option(k[1], k[0])));
-    s.value = t ? `(${t[1]}${small ? 5 : ''})` : '';
+    s.value = t ? `(${t[1]}${kid ? (n > 0 && n < 7 ? 5 : '') : n >= 65 ? 70 : n >= 40 ? 55 : ''})` : '';
     r.appendChild(s);
   }
   del.className = 'del'; del.textContent = 'ลบ'; del.onclick = () => { r.remove(); changed(); };

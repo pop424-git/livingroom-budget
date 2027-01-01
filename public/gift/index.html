@@ -47,7 +47,7 @@ header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justi
 header>div{display:flex;align-items:baseline;flex-wrap:wrap}
 h1{margin:0 calc(var(--u)*1.6) 0 0;font:400 calc(var(--u)*3.4)/1.35 Chonburi,Mitr,"Leelawadee UI",serif;overflow-wrap:anywhere}
 body.grand h1{font-size:calc(var(--u)*4.2)}
-#sub{margin:0;font-size:calc(var(--u)*1.7)}
+#sub{margin:0;white-space:pre-line;line-height:1.4;font-size:calc(var(--u)*1.7)}
 nav{display:flex;flex:none;margin-left:16px}
 button{min-height:44px;margin-left:calc(var(--u)*1);padding:.45em 1.1em;border:2px solid #6f4327;border-radius:8px;background:#fffaf0;color:#3b2818;font:500 calc(var(--u)*1.5)/1.3 Mitr,"Leelawadee UI",sans-serif;cursor:pointer}
 button.main{background:#b3172a;border-color:#b3172a;color:#fff;font-size:calc(var(--u)*2)}
@@ -93,6 +93,11 @@ body.tense .won{opacity:.35}
 .man.hot .glow{opacity:1}
 .man.weak{opacity:.55}
 body.ready .man{cursor:pointer}
+.guest .plate::after{content:"มา";position:absolute;right:calc(var(--u)*-.2);top:calc(var(--u)*-1);padding:0 .5em;border-radius:1em;background:#3f7d3a;color:#fff;font-size:calc(var(--u)*1.15);line-height:1.6}
+.gone .plate::after{content:"ไม่มา";background:#77716a}
+.gone .in{animation:none}
+.gone .fig{filter:grayscale(1);opacity:.4}
+.gone .plate{background:#d5d0c8;color:#77716a}
 body.ready #lamp{display:none}
 .jump{position:absolute;bottom:0;transform:scale(.3);transform-origin:50% 100%;transition:transform .8s .1s cubic-bezier(.2,1.6,.4,1)}
 body.tense .host .in{animation:joy .6s ease-in-out infinite}
@@ -132,7 +137,7 @@ dialog button,dialog button.main{font-size:16px;margin:4px 0 4px 8px}
 
 <header>
   <div><h1 id="title"></h1><p id="sub" aria-live="polite"></p></div>
-  <nav><button id="edit">รายชื่อ</button><button id="full">เต็มจอ</button><button id="go" class="main">จับรางวัล</button></nav>
+  <nav><button id="check">เช็กคน</button><button id="edit">รายชื่อ</button><button id="full">เต็มจอ</button><button id="go" class="main">จับรางวัล</button></nav>
 </header>
 <section id="home" hidden>
   <video id="loop" src="house-loop.mp4" poster="house-loop.jpg" autoplay muted loop playsinline></video>
@@ -165,13 +170,13 @@ const FAST = location.hash === '#fast';           // rehearsal: same draw, about
 const wait = ms => new Promise(r => setTimeout(r, FAST ? ms / 20 : ms));
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-// ---- State. results[p] = index of the person who won prize p; skipped = absent people.
+// ---- State. results[p] = index of the person who won prize p; away = people who are not here, shirts = shirt colours picked on the check screen.
 // EDIT HERE to ship the real lists inside the file.
 let S = {
   names: range(18, i => 'ชื่อ ' + (i + 1)),
   prizes: range(9, i => i < 8 ? 'รางวัลที่ ' + (i + 1) : 'รางวัลใหญ่'),   // the last line is always the grand prize
   hosts: [],            // give the presents away, never drawn; up to two
-  results: [], skipped: []
+  results: [], away: {}, shirts: {}
 };
 const KEY = 'gift-draw', DRAFT = KEY + '-draft';
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -186,7 +191,21 @@ const rnd = n => {
   return a[0] % n;
 };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const pool = () => range(S.names.length, i => i).filter(i => S.results.indexOf(i) < 0 && S.skipped.indexOf(i) < 0);
+const pool = () => range(S.names.length, i => i).filter(i => S.results.indexOf(i) < 0 && !S.away[i]);
+// Swap in edited lists. Results, absences and shirts follow each person by name; a renamed line keeps its place.
+// Returns false, changing nothing, if someone who already won would be lost.
+const setLists = (names, prizes) => {
+  const bare = n => n.replace(TAG, ''), old = S.names.map(bare), now = names.map(bare);      // a changed (ญ55) is still the same person
+  const at = id => {
+    const j = names.indexOf(S.names[id]) >= 0 ? names.indexOf(S.names[id]) : now.indexOf(old[id]);
+    return j >= 0 ? j : now.length === old.length && old.indexOf(now[id]) < 0 ? +id : -1;
+  };
+  const won = S.results.map(at);
+  if (won.length && (prizes.length < S.prizes.length || won.indexOf(-1) >= 0 || new Set(won).size < won.length)) return false;
+  const move = o => { const m = {}; Object.keys(o).forEach(id => { const j = id[0] === 'h' ? id : at(id); if (j !== -1) m[j] = o[id]; }); return m; };
+  S.away = move(S.away); S.shirts = move(S.shirts); S.results = won; S.names = names; S.prizes = prizes;
+  return true;
+};
 const finished = () => S.results.length >= S.prizes.length;
 const isGrand = p => p === S.prizes.length - 1;
 
@@ -377,7 +396,7 @@ const gift = (w, red, name, sub) => {
 };
 
 // ---- Cartoon people, drawn from the name. A tag after the name decides: (ช) (ญ) man, woman; (ดช) (ดญ) boy, girl;
-// an age may follow, as in (ดญ5). Without a tag, family words such as ปู่ ย่า ลุง ป้า do. Names are seen from the youngest child.
+// an age may follow, as in (ดญ5) for a small child, (ญ55) for not so old, (ช70) for old. Without a tag, family words such as ปู่ ย่า ลุง ป้า do. Names are seen from the youngest child.
 const TAG = /\s*[(（]\s*(ดช|ดญ|ช|ญ)\s*(\d*)\s*[)）]\s*$/;
 const isHost = id => typeof id === 'string';
 const HOSTS = () => range(S.hosts.length, i => 'h' + i);
@@ -388,13 +407,13 @@ const WORDS = [['ปู่', 'm', 'old'], ['ตา', 'm', 'old'], ['ย่า', 
 const kindOf = id => {
   const t = TAG.exec(nameOf(id)), w = WORDS.filter(x => nameOf(id).indexOf(x[0]) === 0)[0] || ['', '', 'adult'];
   const sex = t ? (t[1].slice(-1) === 'ช' ? 'm' : 'f') : w[1] || (id % 2 ? 'f' : 'm');
-  const age = t && t[1].length > 1 ? 'kid' : t && w[2] === 'kid' ? 'adult' : w[2];
+  const n = t ? +t[2] : 0, age = t && t[1].length > 1 ? 'kid' : n >= 65 ? 'old' : n >= 40 ? 'mid' : n ? 'adult' : t && w[2] === 'kid' ? 'adult' : w[2];
   return {sex, age, tiny: age === 'kid' && t && +t[2] > 0 && +t[2] < 7};
 };
-// People of one kind get different looks in turn; a click on the check screen moves on to the next
+// People of one kind get different looks in turn
 const variant = id => {
   const k = kindOf(id), same = i => { const o = kindOf(i); return o.sex === k.sex && o.age === k.age; };
-  return (isHost(id) ? (k.sex === 'f' ? 4 : 2) : range(id, i => i).filter(same).length) + (S.looks && S.looks[id] || 0);
+  return isHost(id) ? (k.sex === 'f' ? 4 : 2) : range(id, i => i).filter(same).length;
 };
 const fringe = '<path d="M25 42Q24 15 50 15 76 15 75 42 62 31 50 31 36 31 25 42Z"/>', cap = '<path d="M23 46Q20 13 50 13 80 13 77 46 73 30 50 29 27 30 23 46Z"/>';
 const swept = '<path d="M24 44Q19 15 46 12 82 9 77 44 72 34 65 25 46 37 24 44Z"/>', parted = '<path d="M25 44Q25 15 50 15 75 15 75 44 66 38 58 25 46 38 25 44Z"/>';
@@ -404,19 +423,29 @@ const long = '<path d="M19 46Q17 11 50 11 83 11 81 46V80Q66 87 50 87 34 87 19 80
 const bun = '<circle cx="50" cy="10" r="11"/>', tails = '<circle cx="15" cy="56" r="11"/><circle cx="85" cy="56" r="11"/>', pony = '<path d="M70 20Q98 16 92 66 84 74 82 60 84 42 68 34Z"/>';
 const puffs = '<circle cx="22" cy="42" r="9"/><circle cx="78" cy="42" r="9"/>';
 const HAIR = {                                        // [behind the head, in front of it]
-  'm adult': [['', swept], ['', cap], ['', spiky], ['', curls]],
+  'm adult': [['', swept], ['', cap], ['', spiky], ['', curls], ['', fringe]],
   'f adult': [[long, parted], [bob, fringe], [pony, swept], [bun, cap], [long, fringe]],
   'm kid': [['', spiky], ['', cap], ['', fringe]],
   'f kid': [[tails, fringe], [pony, fringe], [bob, parted], [long, fringe]],
   'm old': [['', '<path d="M23 50Q17 36 27 26 28 38 27 50ZM77 50Q83 36 73 26 72 38 73 50ZM42 19Q50 14 58 19 50 17 42 19Z"/>'], ['', swept]],
+  'm mid': [['', swept], ['', cap]],
+  'f mid': [[bob, parted], [puffs, curls], [bun, swept], [bob, fringe]],
   'f old': [[bun, cap], [puffs, curls], [bob, swept], [bun, parted]]
 };
+const MID = ['#4d433d', '#6b5f57', '#38302c', '#5b4a3e'];
 const DARK = ['#2b1a12', '#4a2c18', '#171310', '#5d3820'], GREY = ['#d8d4cd', '#b4afa8', '#ece8e1', '#9d9891'], SKIN = ['#f6d2b0', '#eabf96', '#f3c9a3', '#e0b088'];
-const WEAR = {m: ['#4f7f8f', '#c8473a', '#7a9a5c', '#3e5a78'], f: ['#d98a8a', '#e0a33a', '#9a6a8a', '#5f9a94', '#c8473a']};
+// red, orange, yellow, green, sky, blue, purple, pink, brown, white, grey, black: a click on the check screen moves to the next
+const SHIRTS = ['#c8322f', '#e8792b', '#efc02f', '#4f9d4a', '#5fb4e0', '#2f55a4', '#8154a8', '#ec8fb0', '#8a5a36', '#fbfaf5', '#9a9a98', '#2d2b2e'];
+const WEAR = {m: [5, 0, 3, 4, 1], f: [7, 2, 6, 3, 4]};
+const shirtOf = id => {
+  if (id in S.shirts) return S.shirts[id];
+  const k = kindOf(id), wear = WEAR[k.sex];
+  return wear[(variant(id) + {old: 2, mid: 3, kid: 1, adult: 0}[k.age]) % wear.length];
+};
 const person = id => {
-  const {sex, age, tiny} = kindOf(id), v = variant(id), old = age === 'old', kid = age === 'kid', girl = sex === 'f';
-  const styles = HAIR[sex + ' ' + age], st = styles[v % styles.length], hair = (old ? GREY : DARK)[v % 4], skin = SKIN[(v + (girl ? 0 : 1)) % 4];
-  const wear = WEAR[sex], shirt = wear[(v + (old ? 2 : kid ? 1 : 0)) % wear.length], glasses = old ? v % 2 === 0 : !kid && v % 3 === 1;
+  const {sex, age, tiny} = kindOf(id), v = variant(id), old = age === 'old', mid = age === 'mid', kid = age === 'kid', girl = sex === 'f';
+  const styles = HAIR[sex + ' ' + age], st = styles[v % styles.length], hair = (old ? GREY : mid ? MID : DARK)[v % 4], skin = SKIN[(v + (girl ? 0 : 1)) % 4];
+  const shirt = SHIRTS[shirtOf(id)], glasses = old || mid ? v % 2 === 0 : !kid && v % 3 === 1;
   const size = tiny ? .72 : kid ? .84 : old ? .95 : 1, headSize = tiny ? 1.2 : kid ? 1.1 : 1;
   const arm = (c, d, x, y) => `<g class="${c}"><path d="${d}" fill="none" stroke="${shirt}" stroke-width="11" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5.5" fill="${skin}"/><circle cx="${100 - x}" cy="${y}" r="5.5" fill="${skin}"/></g>`;
   const shoes = '<path fill="#fff" d="M31 126q0-7 8-7h9v7zM69 126q0-7-8-7h-9v7z"/>';
@@ -424,10 +453,11 @@ const person = id => {
     : girl && (kid || v % 2 === 0) ? `<path fill="${skin}" d="M39 104h8v18h-8zM53 104h8v18h-8z"/>${shoes}<path fill="${shirt}" d="M34 92H66L75 113Q50 119 25 113Z"/><path fill="#fff" opacity=".35" d="M26.300 110Q50 116 73.700 110L75 113Q50 119 25 113Z"/>`
     : `<path fill="${old ? '#7b6a58' : v % 2 ? '#5b4a3c' : '#39495c'}" d="M35 98h30v24H53v-16h-6v16H35z"/>${shoes}`;
   const lash = girl ? '<path fill="none" stroke="#2b1a12" stroke-width="1.8" stroke-linecap="round" d="M38.3 45.4L34.6 44.6M38.3 47.6L34.8 48.4M61.7 45.4L65.4 44.6M61.7 47.6L65.2 48.4"/>' : '';
-  const aged = old ? `<path fill="none" stroke="#a8694a" stroke-width="1.5" stroke-linecap="round" opacity=".7" d="M33 50Q31 52 32 54M67 50Q69 52 68 54M43 33Q50 31 57 33"/><path fill="none" stroke="${hair}" stroke-width="3" stroke-linecap="round" d="M36 39Q41 36 45 39M55 39Q59 36 64 39"/>` : '';
+  const aged = old ? `<path fill="none" stroke="#a8694a" stroke-width="1.5" stroke-linecap="round" opacity=".7" d="M33 50Q31 52 32 54M67 50Q69 52 68 54M43 33Q50 31 57 33"/><path fill="none" stroke="${hair}" stroke-width="3" stroke-linecap="round" d="M36 39Q41 36 45 39M55 39Q59 36 64 39"/>` : mid ? '<path fill="none" stroke="#a8694a" stroke-width="1.4" stroke-linecap="round" opacity=".55" d="M33 51Q31.500 52.500 32 54M67 51Q68.500 52.500 68 54"/>' : '';
   const beard = old && !girl ? `<path fill="${hair}" d="M50 52Q43 49 38 55 44 57 50 55 56 57 62 55 57 49 50 52Z"/>` : '';
   const ribbon = girl && kid ? '<path fill="#c41e33" d="M66 20L56 13V27ZM66 20L76 13V27Z"/><circle cx="66" cy="20" r="3.5" fill="#a01224"/>' : '';
-  const neck = old && girl ? '<path fill="none" stroke="#fff6e4" stroke-width="2.600" stroke-dasharray=".1 4" stroke-linecap="round" d="M40 72Q50 84 60 72"/>' : old ? '<path fill="#fff6e4" d="M43 70L50 82 57 70Z"/>' : '';
+  const grey = mid ? '<path fill="none" stroke="#c9c3ba" stroke-width="2.200" stroke-linecap="round" d="M60 20Q69 25 73 35M65 19Q73 24 76 32"/>' : '';      // a few grey hairs
+  const neck = (old || mid) && girl ? '<path fill="none" stroke="#fff6e4" stroke-width="2.600" stroke-dasharray=".1 4" stroke-linecap="round" d="M40 72Q50 84 60 72"/>' : old || mid ? '<path fill="#fff6e4" d="M43 70L50 82 57 70Z"/>' : '';
   const apron = isHost(id) ? '<path fill="none" stroke="#b3152b" stroke-width="4" d="M42 70L41 84M58 70L59 84"/><path fill="#b3152b" d="M38 81H62V92H67L69 114H31L33 92H38Z"/><path fill="none" stroke="#e6bf6a" stroke-width="3" d="M33 92H67"/><path fill="#fff" d="M50 79.500L54 85H46ZM50 82.500L55 89H45ZM40 96L43 101H37ZM60 96L63 101H57ZM50 96L53 101H47Z"/><path fill="none" stroke="#fff" stroke-width="1.800" d="M32 109L35 105 38 109 41 105 44 109 47 105 50 109 53 105 56 109 59 105 62 109 65 105 68 109"/>' : '';
   return `<svg viewBox="0 0 100 130" aria-hidden="true"><ellipse cx="50" cy="125" rx="${30 * size}" ry="4.5" fill="#3a1c00" opacity=".28"/>
 <g transform="translate(50 126) scale(${size}) translate(-50 -126)"><g transform="translate(50 70) scale(${headSize}) translate(-50 -70)" fill="${hair}">${st[0]}</g>
@@ -438,7 +468,7 @@ ${arm('down', 'M33 82L26 98M67 82L74 98', 25, 102)}${arm('up', 'M33 82L17 64M67 
 <circle cx="35" cy="54" r="4.5" fill="#ef8f7c" opacity=".55"/><circle cx="65" cy="54" r="4.5" fill="#ef8f7c" opacity=".55"/>
 <g fill="#2b1a12"><ellipse cx="41" cy="46" rx="2.8" ry="3.8"/><ellipse cx="59" cy="46" rx="2.8" ry="3.8"/></g><circle cx="42" cy="44.6" r="1.1" fill="#fff"/><circle cx="60" cy="44.6" r="1.1" fill="#fff"/>${lash}${aged}
 <path class="smile" d="M43 57Q50 63 57 57" fill="none" stroke="#7a2e1e" stroke-width="2.6" stroke-linecap="round"/><path class="sad" d="M43 62Q50 55 57 62" fill="none" stroke="#7a2e1e" stroke-width="2.6" stroke-linecap="round"/><path class="laugh" d="M41 55H59Q58 67 50 67 42 67 41 55Z" fill="#8a2418"/>${beard}
-<g fill="${hair}">${st[1]}</g>${ribbon}${glasses ? '<g fill="#fff" fill-opacity=".25" stroke="#3b2818" stroke-width="2"><circle cx="40" cy="46" r="8"/><circle cx="60" cy="46" r="8"/><path d="M48 46h4"/></g>' : ''}</g></g></svg>`;
+<g fill="${hair}">${st[1]}</g>${grey}${ribbon}${glasses ? '<g fill="#fff" fill-opacity=".25" stroke="#3b2818" stroke-width="2"><circle cx="40" cy="46" r="8"/><circle cx="60" cy="46" r="8"/><path d="M48 46h4"/></g>' : ''}</g></g></svg>`;
 };
 // One person of height h with a name plate below; winners hold their box and get a second line
 const figure = (id, cw, h, plate, prize, red) => {
@@ -455,7 +485,11 @@ const figure = (id, cw, h, plate, prize, red) => {
   return el;
 };
 
-const restyle = (el, id) => { el.onclick = () => { S.looks = S.looks || {}; S.looks[id] = (S.looks[id] || 0) + 1; save(); el.querySelector('svg').outerHTML = person(id); }; };
+const restyle = (el, id) => { el.onclick = () => { S.shirts[id] = (shirtOf(id) + 1) % SHIRTS.length; save(); el.querySelector('svg').outerHTML = person(id); }; };
+const attend = (el, id) => {
+  el.classList.add('guest'); el.classList.toggle('gone', !!S.away[id]);
+  el.querySelector('.plate').onclick = e => { e.stopPropagation(); if (S.away[id]) delete S.away[id]; else S.away[id] = 1; save(); draw(); };
+};
 let men = {}, gifts = [], busy = false, ready = !S.results.length, pop = false;
 const show = (el, delay) => { if (pop && !calm) el.animate([{opacity: 0, transform: 'translateY(30%) scale(.6)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {opacity: 1, transform: 'none'}], {duration: 380, delay, easing: 'ease-out', fill: 'backwards'}); };
 const draw = () => {
@@ -463,13 +497,15 @@ const draw = () => {
   const u = tall ? W / 56 : Math.min(W / 100, H / 56.25), side = u * (tall ? 2 : 5), wide = W - side * 2;
   document.body.classList.toggle('tall', tall);
   root.setProperty('--u', u + 'px'); root.setProperty('--side', side + 'px'); root.setProperty('--floor', H * .45 + 'px');
-  const done = finished(), left = pool(), now = S.results.length, sky = $('sky');
+  const done = finished() && !ready, left = pool(), now = S.results.length, sky = $('sky');
   document.body.classList.toggle('ready', ready);
   document.body.classList.toggle('grand', !ready && (done || isGrand(now)));
   $('title').textContent = ready ? 'เช็กความพร้อม' : done ? 'ครบทุกรางวัลแล้ว' : S.prizes[now];
-  $('sub').textContent = ready ? `${S.prizes.length} รางวัล  ${S.names.length} คน  กดที่ตัวการ์ตูนเพื่อเปลี่ยนตัว` : done ? 'ยินดีด้วย' : `จับครั้งที่ ${now + 1} จาก ${S.prizes.length}  มีลุ้น ${left.length} คน`;
+  const short = S.prizes.length - now - left.length, all = S.names.length - now;
+  $('sub').textContent = ready ? (short > 0 ? `คนน้อยกว่ารางวัลที่เหลือ ${short} คน` : `${S.prizes.length - now} รางวัล  มา ${left.length} จาก ${all} คน`) + '\nกดที่ตัว เปลี่ยนสีเสื้อ  กดที่ชื่อ มา/ไม่มา' : done ? 'ยินดีด้วย' : `จับครั้งที่ ${now + 1} จาก ${S.prizes.length}  มีลุ้น ${left.length} คน`;
   $('go').textContent = ready ? 'พร้อมแล้ว' : 'จับรางวัล';
-  $('go').disabled = done || !left.length;
+  $('go').disabled = done || !left.length || (ready && short > 0);
+  $('check').style.display = ready || done ? 'none' : '';
   $('go').style.display = done ? 'none' : '';
   const head = Math.max(document.querySelector('header').offsetHeight, u * 6.4);
   $('slat').style.top = head + 'px';
@@ -509,7 +545,7 @@ const draw = () => {
   // The people, as large as rows allow
   // At the end, a group photo: the grand prize winner stands between the hosts
   const wins = S.results.slice(), last = wins.length - 1, crew = HOSTS();
-  const ids = !done ? left : wins.slice(0, Math.max(0, last - 1)).concat(crew[0] || [], wins[last], crew[1] || [], wins.slice(Math.max(0, last - 1), last)), area = H - top - u * .8;
+  const ids = ready ? range(S.names.length, i => i).filter(i => wins.indexOf(i) < 0) : !done ? left : wins.slice(0, Math.max(0, last - 1)).concat(crew[0] || [], wins[last], crew[1] || [], wins.slice(Math.max(0, last - 1), last)), area = H - top - u * .8;
   let best = {k: 0, c: 1};
   for (let c = 1; c <= ids.length; c++) {
     const k = Math.min(wide / c, area / Math.ceil(ids.length / c) * .62);
@@ -523,7 +559,7 @@ const draw = () => {
     put(el, W / 2 + (k % best.c - inRow / 2) * cw + cw * .02, top + ch * (r + 1) - h - plate);
     el.firstChild.style.animationDelay = -(k * 2.3 % 7) + 's';
     if (done) el.classList.add('yay');
-    if (ready) restyle(el, id);
+    if (ready) { restyle(el, id); attend(el, id); }
     men[id] = el; show(el, (ready ? S.prizes.length * 110 + 150 : 0) + k * 45);
   });
   cv.width = W; cv.height = H; pop = false;
@@ -551,10 +587,11 @@ const paceOf = p => PACE[isGrand(p) ? 'grand' : p >= S.prizes.length - 3 ? 'buil
 
 // ---- The draw: winner is chosen first, then everyone else fades in random order
 const run = async () => {
+  if (ready && $('go').disabled) return;
   if (ready) { ready = false; pop = true; wake(); bell(784); draw(); $('go').focus(); return; }
   if (busy || finished() || !pool().length) return;
   busy = true; wake();
-  ['go', 'edit'].forEach(i => $(i).disabled = true);
+  ['go', 'edit', 'check'].forEach(i => $(i).disabled = true);
   const ids = pool(), win = ids[rnd(ids.length)], out = shuffle(ids.filter(i => i !== win));
   let n = ids.length;
   const grand = isGrand(S.results.length), P = paceOf(S.results.length), crowd = Math.max(1, n - P.last);
@@ -639,7 +676,7 @@ const reveal = async id => {
 const close = () => {
   hush(.8);
   $('win').classList.remove('on'); document.body.classList.remove('tense');
-  ['go', 'edit'].forEach(i => $(i).disabled = false);
+  ['go', 'edit', 'check'].forEach(i => $(i).disabled = false);
   draw(); $(finished() ? 'edit' : 'go').focus();
 };
 // Opening: the house turns slowly until the button is pressed, then we walk in and stop at the TV. Press again to skip.
@@ -660,7 +697,8 @@ const enter = () => {
 $('enter').onclick = enter;
 $('go').onclick = run;
 $('next').onclick = () => busy || close();
-$('redo').onclick = () => { if (!busy) { S.skipped.push(S.results.pop()); save(); close(); } };
+$('redo').onclick = () => { if (!busy) { S.away[S.results.pop()] = 1; save(); close(); } };
+$('check').onclick = () => { if (!busy) { ready = true; draw(); } };      // someone arrived late or left
 
 // ---- Canvas: paper scraps on a win
 const cv = $('fx'), cx = cv.getContext('2d');
@@ -692,7 +730,7 @@ const fill = s => { $('names').value = s.names.join('\n'); $('prizes').value = s
 const openEdit = () => {
   if (busy) return;
   fill(load(DRAFT) || S);
-  $('msg').textContent = S.results.length ? `จับไปแล้ว ${S.results.length} รางวัล แก้คำผิดหรือเพิ่มต่อท้ายได้ ถ้าจะลบหรือสลับบรรทัด ให้ล้างผลก่อน` : '';
+  $('msg').textContent = S.results.length ? `จับไปแล้ว ${S.results.length} รางวัล แก้ได้ ยกเว้นลบคนที่ได้รางวัลไปแล้ว` : '';
   $('reset').textContent = 'ล้างผล เริ่มใหม่';
   $('dlg').showModal();
 };
@@ -701,16 +739,16 @@ $('edit').onclick = openEdit;
 $('cancel').onclick = () => $('dlg').close();
 $('dlg').onclose = () => store(DRAFT, null);
 $('save').onclick = () => {
-  const names = lines('names'), prizes = lines('prizes'), started = S.results.length + S.skipped.length;
+  const names = lines('names'), prizes = lines('prizes');
   const bad = !prizes.length ? 'ใส่รางวัลอย่างน้อย 1 อย่าง'
     : names.length < prizes.length ? `มี ${names.length} คน แต่มี ${prizes.length} รางวัล คนต้องไม่น้อยกว่ารางวัล`
-    : started && (names.length < S.names.length || prizes.length < S.prizes.length) ? 'เริ่มจับแล้ว ลบบรรทัดไม่ได้ ให้กดล้างผลก่อน' : '';
+    : !setLists(names, prizes) ? 'ลบคนที่ได้รางวัลไปแล้ว หรือลบรางวัลหลังเริ่มจับไม่ได้ ให้กดล้างผลก่อน' : '';
   if (bad) { $('msg').textContent = bad; return; }
-  S.names = names; S.prizes = prizes; save(); $('dlg').close(); draw(); $('go').focus();
+  save(); $('dlg').close(); draw(); $('go').focus();
 };
 $('reset').onclick = e => {                        // two presses, so a stray click never wipes results
   if (e.target.textContent !== 'กดอีกครั้งเพื่อล้างผล') { e.target.textContent = 'กดอีกครั้งเพื่อล้างผล'; return; }
-  S.results = []; S.skipped = []; ready = true; save(); draw();
+  S.results = []; ready = true; save(); draw();
   e.target.textContent = 'ล้างผล เริ่มใหม่'; $('msg').textContent = 'ล้างผลแล้ว';
 };
 
@@ -737,11 +775,8 @@ const pull = async () => {
   let d; try { d = await (await fetch('/api/gift', {cache: 'no-store'})).json(); } catch (e) { return; }
   const same = d.rev === S.rev && String(d.hosts) === String(S.hosts);   // an older page may have noted rev without the hosts
   if (!d.rev || same || busy || $('dlg').open || $('win').classList.contains('on')) return;
-  const added = S.names.every((n, i) => n === d.names[i]);
-  // results point at positions in the list, so once the draw has started only people added at the end are safe
-  if ((S.results.length || S.skipped.length) && !(added && d.prizes.length === S.prizes.length)) return;
-  if (!added) S.looks = {};
-  S.names = d.names; S.prizes = d.prizes; S.hosts = d.hosts; S.rev = d.rev; save(); draw();
+  if (!setLists(d.names, d.prizes)) return;
+  S.hosts = d.hosts; S.rev = d.rev; save(); draw();
 };
 if (location.pathname.indexOf('/gift') === 0) { pull(); setInterval(pull, 5000); }
 
