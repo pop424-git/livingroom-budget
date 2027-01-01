@@ -77,12 +77,18 @@ button:disabled{opacity:.35;cursor:default}
 .prize{transition:opacity .8s}
 .prize.now .glow{opacity:.9}
 body.tense .prize:not(.now){opacity:.3}
-.won .in{animation:joy .8s ease-in-out infinite}
+.man.won .in{animation:joy .8s ease-in-out infinite}
 .won .plate{border-radius:3px 3px 0 0}
 @keyframes joy{0%,100%{transform:scale(1.06,.93)}18%{transform:none}50%{transform:translateY(-9%) rotate(3deg)}82%{transform:none}}
 body.tense .won{opacity:.35}
 .man{position:absolute;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .5s;transform-origin:50% 90%}
-.man .in{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:50% 85%}
+.man .in{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:50% 85%;animation:cute 6s ease-in-out var(--d,0s) infinite}
+/* Only the picture moves; the press target around it stays still */
+@keyframes cute{0%,20%,40%,60%,100%{transform:none}10%,30%,50%{transform:scale(1.025,.97)}66%{transform:scale(1.09,.88)}72%{transform:translateY(-9%) scale(.95,1.06)}78%{transform:scale(1.07,.91)}83%{transform:translateY(-4%) scale(.98,1.02)}88%{transform:scale(1.03,.96)}93%{transform:none}}
+@keyframes breathe{0%,100%{transform:none}50%{transform:scale(1.025,.97)}}
+/* While drawing, only the lit person cheers, so the crowd just breathes */
+body.tense .man:not(.host):not(.won):not(.off) .in{animation:breathe 1.6s ease-in-out infinite}
+.off .in,.gone .in{animation:none}
 .man .fig{position:absolute;top:0}
 .man .box svg{width:36%;height:auto}
 .plate{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2;font-weight:500;background:#fffdf8;color:#4a0d14;border-radius:calc(var(--u)*.7);box-shadow:0 2px 5px rgba(50,25,0,.35);overflow-wrap:anywhere}
@@ -90,6 +96,14 @@ body.tense .won{opacity:.35}
 /* The picture is a little larger than its slot: room for bows, buns and raised hands */
 .calm,.joy,.sad{position:absolute;left:-6.9%;top:-6.6%;width:113.8%;height:106.6%}
 .joy,.sad{display:none}
+/* Each hop comes with raised hands and a laugh: the two pictures swap while in the air */
+.man .calm{animation:rest 6s step-end var(--d,0s) infinite}
+.man .joy{display:block;opacity:0;animation:cheer 6s step-end var(--d,0s) infinite}
+@keyframes rest{0%,90%{opacity:1}68%{opacity:0}}
+@keyframes cheer{0%,90%{opacity:0}68%{opacity:1}}
+body.tense .man img,.off img,.gone img{animation:none}
+.hot .joy,.yay .joy,body.tense .hot .joy,body.tense .yay .joy{opacity:1;animation:none}
+.off .joy,.gone .joy{display:none}
 .hot .joy,.yay .joy,.off .sad{display:block}
 .hot .calm,.yay .calm,.off .calm{display:none}
 .man.off{opacity:.24;transform:scale(.84)}
@@ -135,7 +149,7 @@ textarea{display:block;width:100%;height:42vh;margin-top:4px;padding:10px;border
 #msg{min-height:1.5em;margin:10px 0;color:#a11325}
 dialog div.row{display:flex;flex-wrap:wrap;justify-content:flex-end}
 dialog button,dialog button.main{font-size:16px;margin:4px 0 4px 8px}
-@media (prefers-reduced-motion:reduce){.in{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.in,.man img{animation:none!important}}
 </style>
 </head>
 <body>
@@ -421,7 +435,9 @@ const kindOf = id => {
 // People of one kind get different looks in turn
 const variant = id => {
   const k = kindOf(id), same = i => { const o = kindOf(i); return o.sex === k.sex && o.age === k.age; };
-  return isHost(id) ? (k.sex === 'f' ? 4 : 2) : range(id, i => i).filter(same).length;
+  if (isHost(id)) return k.sex === 'f' ? 4 : 2;
+  const n = range(id, i => i).filter(same).length;
+  return k.sex === 'f' && k.age === 'adult' && n > 3 ? n + 1 : n;      // the fifth look belongs to the hostess
 };
 // Hair for a head centred on 50,44: [outline, strands]. Fronts are drawn over the face, BACK behind it.
 const mirror = s => `<g transform="translate(100 0) scale(-1 1)">${s}</g>`, both = s => s + mirror(s), shape = d => `<path d="${d}"/>`;
@@ -443,7 +459,7 @@ const BACK = {
 };
 const HAIR = {                                        // [behind the head, in front of it]
   'm adult': [['', swept], ['', cap], ['', spiky], ['', curls], ['', fringe]],
-  'f adult': [['long', parted], ['bob', fringe], ['pony', swept], ['bun', middle], ['long', fringe]],
+  'f adult': [['long', parted], ['bob', fringe], ['pony', swept], ['bun', middle], ['long', fringe], ['pony', parted]],
   'm kid': [['', spiky], ['', cap], ['', fringe]],
   'f kid': [['tails', fringe], ['pony', fringe], ['bob', parted], ['long', fringe]],
   'm old': [['', bald], ['', swept]],
@@ -632,6 +648,7 @@ const draw = () => {
     put(el, W / 2 + (k % best.c - inRow / 2) * cw + cw * .02, top + ch * (r + 1) - h - plate);
     if (done) el.classList.add('yay');
     if (ready) attend(el, id);
+    el.style.setProperty('--d', -(k * 2.3 % 6) + 's');
     men[id] = el;
   });
   const again = held && sky.querySelector(`[data-k="${held}"]`); if (again) again.focus();

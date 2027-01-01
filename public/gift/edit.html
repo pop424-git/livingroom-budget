@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>แก้รายชื่อจับฉลาก</title>
+<title>จัดการคนจับฉลาก</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mitr:wght@400;500&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -14,11 +14,10 @@ h2{font-size:20px;font-weight:500;margin:28px 0 8px}
 p{margin:4px 0;color:#6b5136}
 .row{display:flex;margin-bottom:8px}
 .row>*+*{margin-left:8px}
-.person{flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #dccbae}
-.person input{flex:1 1 60%}
-.person .kind{margin:8px 0 0;flex:1}
-.person .del{margin-top:8px}
-.come{width:84px;background:#3f7d3a;border-color:#3f7d3a;color:#fff;font-weight:500}
+.person{flex-wrap:wrap}
+.person .kind{display:none;order:9;flex:1 0 100%;margin:8px 0 6px}
+.person.open .kind{display:block}
+.come{width:80px;padding:0;background:#3f7d3a;border-color:#3f7d3a;color:#fff;font-weight:500}
 .away .come{background:#8a837a;border-color:#8a837a}
 .away input{color:#8a837a;background:#e9e2d5}
 input,select,button{font:inherit;color:inherit;height:48px;border:1px solid #c9b595;border-radius:8px;background:#fffdf8;padding:0 12px}
@@ -37,9 +36,9 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
-<h1>แก้รายชื่อจับฉลาก</h1>
-<p>กดบันทึกแล้วจอทีวีเปลี่ยนตามใน 5 วินาที เริ่มจับแล้วก็แก้ได้ ยกเว้นลบคนที่ได้รางวัลไปแล้ว</p>
-<p>ใครไม่มา กดปุ่ม มา ให้เป็น ไม่มา</p>
+<h1>จัดการคนจับฉลาก</h1>
+<p>กด มา เพื่อสลับเป็น ไม่มา แตะชื่อเพื่อแก้ชื่อหรือเปลี่ยนตัวการ์ตูน</p>
+<p>บันทึกให้เอง จอทีวีเปลี่ยนตามใน 5 วินาที คนที่ได้รางวัลแล้วลบไม่ได้</p>
 <h2>รายชื่อ <span id="count"></span></h2>
 <div id="names"></div><button class="add" id="addName">เพิ่มคน</button>
 <h2>ของรางวัล</h2>
@@ -54,7 +53,7 @@ button{cursor:pointer}
 const $ = id => document.getElementById(id);
 const TAG = /\s*[(（]\s*(ดช|ดญ|ช|ญ)\s*(\d*)\s*[)）]\s*$/;       // same tags as index.html
 const KINDS = [['', 'อัตโนมัติ'], ['(ช)', 'ผู้ชาย'], ['(ญ)', 'ผู้หญิง'], ['(ช55)', 'ชาย 50+'], ['(ญ55)', 'หญิง 50+'], ['(ช70)', 'ชาย 65+'], ['(ญ70)', 'หญิง 65+'], ['(ดช)', 'เด็กชาย'], ['(ดญ)', 'เด็กหญิง'], ['(ดช5)', 'ดช. เล็ก'], ['(ดญ5)', 'ดญ. เล็ก']];
-let rev = 0;
+let rev = 0, dirty = false, busy = false;
 const say = t => { $('msg').textContent = t; };
 const values = id => Array.from($(id).children).map(r => {
   const text = r.querySelector('input').value.trim(), kind = r.querySelector('.kind');
@@ -75,7 +74,7 @@ const mark = () => {
   $('count').textContent = `มา ${all.filter(r => !r.classList.contains('away')).length} จาก ${all.length} คน`;
   Array.from($('prizes').children).forEach((r, i, all) => r.classList.toggle('grand', i === all.length - 1));
 };
-const changed = () => { mark(); $('save').disabled = false; say('ยังไม่ได้บันทึก'); };
+const changed = () => { mark(); dirty = true; $('save').disabled = false; say('ยังไม่ได้บันทึก'); };
 const row = (id, value, look) => {
   const r = document.createElement('div'), input = document.createElement('input'), del = document.createElement('button');
   const t = id !== 'prizes' && TAG.exec(value);
@@ -84,51 +83,67 @@ const row = (id, value, look) => {
   r.appendChild(input);
   if (id !== 'prizes') {
     const s = document.createElement('select'), n = t ? +t[2] : 0, kid = t && t[1].length > 1;
+    input.onfocus = () => { document.querySelectorAll('.open').forEach(o => o.classList.remove('open')); r.classList.add('open'); };
     s.className = 'kind'; r.classList.add('person');
     if (id === 'names') {
       const b = document.createElement('button'), show = () => { const off = r.classList.contains('away'); b.textContent = off ? 'ไม่มา' : 'มา'; b.setAttribute('aria-pressed', !off); };
       b.className = 'come'; r.classList.toggle('away', !!(look && look.away)); show();
-      b.onclick = () => { r.classList.toggle('away'); show(); changed(); };
-      r.appendChild(b);
+      b.onclick = () => { r.classList.toggle('away'); show(); changed(); save(); };
+      r.insertBefore(b, input);
     }
     s.setAttribute('aria-label', 'ตัวการ์ตูน');
     KINDS.forEach(k => s.add(new Option(k[1], k[0])));
     s.value = t ? `(${t[1]}${kid ? (n > 0 && n < 7 ? 5 : '') : n >= 65 ? 70 : n >= 40 ? 55 : ''})` : '';
     r.appendChild(s);
   }
-  del.className = 'del'; del.textContent = 'ลบ'; del.onclick = () => { r.remove(); changed(); };
+  del.className = 'del'; del.textContent = 'ลบ'; del.onclick = () => {
+    const name = input.value.trim();
+    if (name && !confirm('ลบ ' + name + ' ใช่ไหม')) return;
+    r.remove(); if (name) { changed(); save(); }
+  };
   if (id !== 'hosts') r.appendChild(del);
   $(id).appendChild(r);
   return input;
 };
+const fill = d => {
+  rev = d.rev; dirty = false; ['names', 'prizes', 'hosts'].forEach(i => { $(i).textContent = ''; });
+  const l = d.looks || {};
+  d.names.forEach(n => row('names', n, l[n])); d.prizes.forEach(p => row('prizes', p));
+  [0, 1].forEach(i => row('hosts', d.hosts[i] || '', l[d.hosts[i]]));
+  mark(); $('save').disabled = true;
+};
 const load = async () => {
   try {
     const d = await (await fetch('/api/gift', {cache: 'no-store'})).json();
-    rev = d.rev; ['names', 'prizes', 'hosts'].forEach(i => { $(i).textContent = ''; });
-    const l = d.looks || {};
-    d.names.forEach(n => row('names', n, l[n])); d.prizes.forEach(p => row('prizes', p));
-    [0, 1].forEach(i => row('hosts', d.hosts[i] || '', l[d.hosts[i]]));
-    mark(); $('save').disabled = true;
+    // another phone may have saved: follow it, but never under someone's fingers
+    if (d.rev === rev || dirty || busy || /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+    fill(d);
     say(location.hash.length > 1 ? 'รายชื่อล่าสุด' : 'ลิงก์นี้ดูได้อย่างเดียว ใช้ลิงก์แก้ไขฉบับเต็มเพื่อบันทึก');
-  } catch (e) { say('โหลดไม่ได้ เช็กอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'); }
+  } catch (e) { if (!rev) say('โหลดไม่ได้ เช็กอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่'); }
 };
 document.body.oninput = changed;
-$('addName').onclick = () => { row('names', '').focus(); changed(); };
-$('addPrize').onclick = () => { row('prizes', '').focus(); changed(); };
-$('save').onclick = async () => {
+document.body.onchange = () => save();          // a finished field saves itself
+$('addName').onclick = () => row('names', '').focus();
+$('addPrize').onclick = () => row('prizes', '').focus();
+const save = async () => {
+  if (busy) return;                               // the save under way picks up later changes when it ends
   const names = values('names'), prizes = values('prizes');
-  if (!prizes.length) return say('ใส่รางวัลอย่างน้อย 1 อย่าง');
-  if (names.length < prizes.length) return say(`มี ${names.length} คน แต่มี ${prizes.length} รางวัล คนต้องไม่น้อยกว่ารางวัล`);
-  $('save').disabled = true; say('กำลังบันทึก');
-  let status = 0;
+  if (!prizes.length) return say('ยังไม่บันทึก ต้องมีรางวัลอย่างน้อย 1 อย่าง');
+  if (names.length < prizes.length) return say(`ยังไม่บันทึก มี ${names.length} คน แต่มี ${prizes.length} รางวัล คนต้องไม่น้อยกว่ารางวัล`);
+  busy = true; dirty = false; $('save').disabled = true; say('กำลังบันทึก');
+  let status = 0, d = {};
   try {
     const r = await fetch('/api/gift', {method: 'PUT', headers: {'Content-Type': 'application/json', 'X-Gift-Key': location.hash.slice(1)}, body: JSON.stringify({names, prizes, hosts: values('hosts'), looks: looks(), rev})});
-    status = r.status;
-    if (r.ok) { rev = (await r.json()).rev; return say('บันทึกแล้ว'); }
+    status = r.status; d = await r.json();
   } catch (e) {}
-  $('save').disabled = false;
-  say(status === 403 ? 'ลิงก์นี้ไม่มีสิทธิ์แก้ ใช้ลิงก์แก้ไขฉบับเต็ม' : status === 409 ? 'มีคนอื่นเพิ่งแก้ โหลดหน้านี้ใหม่ก่อนแก้อีกครั้ง' : 'บันทึกไม่ได้ ลองอีกครั้ง');
+  busy = false;
+  if (status === 200) { rev = d.rev; say('บันทึกแล้ว'); return dirty ? save() : undefined; }
+  if (status === 409) { fill(d); return say('มีคนอื่นเพิ่งแก้ โหลดล่าสุดให้แล้ว ช่วยกดรายการเมื่อกี้อีกครั้ง'); }
+  dirty = true; $('save').disabled = false;
+  say(status === 403 ? 'ลิงก์นี้ไม่มีสิทธิ์แก้ ใช้ลิงก์แก้ไขฉบับเต็ม' : 'บันทึกไม่ได้ เช็กอินเทอร์เน็ตแล้วกดบันทึก');
 };
+$('save').onclick = save;
+setInterval(load, 5000);
 load();
 }
 </script>
