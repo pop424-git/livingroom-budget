@@ -579,9 +579,9 @@ const draw = () => {
 // tick: ms per sixteenth note of the music; sweep: total ms to clear the crowd; last: how many get a beat each, of `beat` ms; flips: glow jumps between the
 // final two; hold: silence before the answer; rattle: shakes before the lid opens
 const PACE = {
-  quick: {name: 'quick', tick: 105, sweep: 1500, last: 3, beat: 420, flips: 5, step: 14, hold: 400, fly: 600, rattle: 1, rest: 600},
-  build: {name: 'build', tick: 94, sweep: 2000, last: 4, beat: 750, flips: 8, step: 11, hold: 700, fly: 750, rattle: 2, rest: 700},
-  grand: {name: 'grand', tick: 94, sweep: 3200, last: 5, beat: 1500, flips: 14, step: 6, hold: 1800, fly: 1000, rattle: 5, rest: 1100}
+  quick: {name: 'quick', tick: 105, sweep: 2000, last: 4, beat: 700, flips: 7, step: 14, hold: 800, fly: 600, rattle: 2, rest: 600},
+  build: {name: 'build', tick: 94, sweep: 2600, last: 5, beat: 950, flips: 10, step: 10, hold: 1100, fly: 750, rattle: 3, rest: 700},
+  grand: {name: 'grand', tick: 94, sweep: 3800, last: 6, beat: 1700, flips: 16, step: 5.5, hold: 2400, fly: 1000, rattle: 5, rest: 1100}
 };
 const paceOf = p => PACE[isGrand(p) ? 'grand' : p >= S.prizes.length - 3 ? 'build' : 'quick'];
 
@@ -696,9 +696,15 @@ const enter = () => {
 };
 $('enter').onclick = enter;
 $('go').onclick = run;
-$('next').onclick = () => busy || close();
+// Everyone is seen together for a moment, then the next draw starts by itself, unless someone opened a list or the check screen
+let auto;
+$('next').onclick = () => {
+  if (busy) return;
+  close(); clearTimeout(auto);
+  if (!finished()) auto = setTimeout(() => { if (!ready && !busy && !$('dlg').open && !$('win').classList.contains('on')) run(); }, isGrand(S.results.length) ? 2200 : 1300);
+};
 $('redo').onclick = () => { if (!busy) { S.away[S.results.pop()] = 1; save(); close(); } };
-$('check').onclick = () => { if (!busy) { ready = true; draw(); } };      // someone arrived late or left
+$('check').onclick = () => { if (!busy) { clearTimeout(auto); ready = true; draw(); } };      // someone arrived late or left
 
 // ---- Canvas: paper scraps on a win
 const cv = $('fx'), cx = cv.getContext('2d');
