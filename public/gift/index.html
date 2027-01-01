@@ -92,6 +92,12 @@ body.tense .won{opacity:.35}
 .man.hot{transform:scale(1.16);z-index:4}
 .man.hot .glow{opacity:1}
 .man.weak{opacity:.55}
+body.duel .man:not(.duo),body.duel .prize:not(.now),body.duel .won{opacity:0}
+body.duel .prize.now{z-index:4}
+.man.duo{z-index:5}
+.man.duo.hot{transform:scale(1.1)}
+.man.duo.weak{opacity:.5;transform:scale(.92)}
+.man.duo.off{opacity:.2;transform:scale(.8)}
 body.ready .man{cursor:pointer}
 .guest .plate::after{content:"มา";position:absolute;right:calc(var(--u)*-.2);top:calc(var(--u)*-1);padding:0 .5em;border-radius:1em;background:#3f7d3a;color:#fff;font-size:calc(var(--u)*1.15);line-height:1.6}
 .gone .plate::after{content:"ไม่มา";background:#77716a}
@@ -585,6 +591,23 @@ const PACE = {
 };
 const paceOf = p => PACE[isGrand(p) ? 'grand' : p >= S.prizes.length - 3 ? 'build' : 'quick'];
 
+// The final two step forward, large on the left and right with the prize between them, while everyone else fades out
+const duel = two => {
+  const W = innerWidth, H = innerHeight, tall = W < H, u = parseFloat(document.documentElement.style.getPropertyValue('--u'));
+  const plate = u * (tall ? 5 : 6), h = H * (tall ? .32 : .58), cw = W * (tall ? .44 : .32), top = H * (tall ? .8 : .95) - h - plate;
+  const fly = (el, from, to) => el.animate([{transform: from}, {transform: to}], {duration: FAST ? 50 : 900, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards'});
+  document.body.classList.add('duel');
+  two.forEach((id, j) => {
+    const from = men[id].getBoundingClientRect(), el = figure(id, cw, h, plate), x = W * (j ? .76 : .24);
+    men[id].remove(); men[id] = el; el.classList.add('duo'); el.style.left = x - cw / 2 + 'px'; el.style.top = top + 'px'; $('sky').appendChild(el);
+    const k = from.height / (h + plate);                 // grows from where they were standing; origin is 50% 90%
+    fly(el, `translate(${from.left + from.width / 2 - x}px,${from.top + from.height * .9 - top - (h + plate) * .9}px) scale(${k})`, 'none');
+  });
+  const g = gifts[S.results.length], b = g.getBoundingClientRect(), k = (tall ? W * .3 : H * .3) / b.width;
+  const to = `translate(${W / 2 - b.left - b.width / 2}px,${H * (tall ? .3 : .6) - b.top - b.height / 2}px) scale(${k})`;
+  fly(g, 'none', to); g.style.transform = to; g.style.transformOrigin = '50% 50%';
+};
+
 // ---- The draw: winner is chosen first, then everyone else fades in random order
 const run = async () => {
   if (ready && $('go').disabled) return;
@@ -605,6 +628,7 @@ const run = async () => {
       const two = shuffle([id, win]);
       band.level = 2;
       $('sub').textContent = 'สองคนสุดท้าย';
+      duel(two); drum(); await wait(1000); drum(); await wait(500);
       for (let k = 0; k < P.flips; k++) {
         two.forEach((t, j) => { men[t].classList.toggle('hot', j === k % 2); men[t].classList.toggle('weak', j !== k % 2); });
         drum(); await wait(160 + k * k * P.step);
@@ -675,7 +699,7 @@ const reveal = async id => {
 
 const close = () => {
   hush(.8);
-  $('win').classList.remove('on'); document.body.classList.remove('tense');
+  $('win').classList.remove('on'); document.body.classList.remove('tense', 'duel');
   ['go', 'edit', 'check'].forEach(i => $(i).disabled = false);
   draw(); $(finished() ? 'edit' : 'go').focus();
 };
